@@ -35,7 +35,10 @@ def klient():
         _klient = httpx.Client(
             base_url=settings.DSPACE_SOLR_URL,
             timeout=httpx.Timeout(5.0, connect=1.0),
-            limits=httpx.Limits(max_keepalive_connections=8),
+            # Nowe połączenie z Solrem/REST kosztuje 25–50 ms (Jetty), samo
+            # zapytanie 1 ms. Domyślne 5 s bezczynności to przy małym ruchu prawie
+            # zawsze nowe połączenie; Jetty trzyma bezczynne 120 s, więc 60 s.
+            limits=httpx.Limits(max_keepalive_connections=8, keepalive_expiry=60),
         )
     return _klient
 
@@ -486,6 +489,24 @@ def rekordy_indeksu(
 
 
 # --- podpowiedzi przy pisaniu ---------------------------------------------------
+
+
+def ostatnio_dodane(limit=20) -> list[str]:
+    """UUID-y ostatnio dodanych rekordów, jak „Recent submissions” w Angularze.
+
+    Ten sam filtr widoczności co wyszukiwarka (filtry_stale), sortowanie po
+    dc.date.accessioned malejąco (homePage.recentSubmissions w Angularze).
+    """
+    dane = zapytaj(
+        [
+            ("q", "*:*"),
+            ("fl", "search.resourceid"),
+            ("rows", str(limit)),
+            ("sort", "dc.date.accessioned_dt desc"),
+            *filtry_stale(),
+        ]
+    )
+    return [d["search.resourceid"] for d in dane["response"]["docs"]]
 
 
 def zapytanie_podpowiedzi(tekst):

@@ -136,3 +136,17 @@ def test_podpowiedzi_krotki_tekst_i_zly_skladni(klient):
 def test_naglowek_ma_szukajke_z_podpowiedziami(klient):
     html = klient.get("/browse/author").content.decode()
     assert 'hx-get="/__turbo__/podpowiedzi"' in html
+
+
+def test_glowna_ostatnio_dodane_jak_rest(klient, rest):
+    """„Recent submissions” Angulara: discover posortowany po dc.date.accessioned."""
+    dane = rest.get(
+        "discover/search/objects?sort=dc.date.accessioned,DESC&dsoType=ITEM&size=20"
+    ).json()
+    oczekiwane = [
+        o["_embedded"]["indexableObject"]["uuid"]
+        for o in dane["_embedded"]["searchResult"]["_embedded"]["objects"]
+    ]
+    html = klient.get("/home").content.decode()
+    # Kolejność jak w REST; rekord bez skrótu (niepubliczny) by wypadł.
+    assert list(dict.fromkeys(_uuidy(html))) == oczekiwane

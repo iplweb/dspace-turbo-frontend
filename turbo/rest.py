@@ -23,7 +23,10 @@ def klient():
             _klient = httpx.Client(
                 base_url=settings.DSPACE_REST_URL,
                 timeout=httpx.Timeout(3.0, connect=1.0),
-                limits=httpx.Limits(max_keepalive_connections=8),
+                # Nowe połączenie z Solrem/REST kosztuje 25–50 ms (Jetty), samo
+                # zapytanie 1 ms. Domyślne 5 s bezczynności to przy małym ruchu prawie
+                # zawsze nowe połączenie; Jetty trzyma bezczynne 120 s, więc 60 s.
+                limits=httpx.Limits(max_keepalive_connections=8, keepalive_expiry=60),
             )
         return _klient
 

@@ -314,6 +314,13 @@ def strona_glowna(request):
     return HttpResponseRedirect("/home")
 
 
+def _odcisk_glownej(request):
+    from turbo.views_szukaj import generacja  # views_szukaj importuje views
+
+    return generacja()
+
+
+@cache_strony(_odcisk_glownej, ttl=300, max_age=60)
 def tymczasowa_glowna(request):
     """Do czasu fazy 3: lista ostatnich rekordów, żeby było co klikać."""
     rekordy = ostatnie_rekordy(jezyk_dspace(request.LANGUAGE_CODE), limit=20)

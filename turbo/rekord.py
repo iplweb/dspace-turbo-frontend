@@ -473,16 +473,13 @@ def _powiazania(uuid, jezyk):
     ]
 
 
-SQL_OSTATNIE = f"""
-    select i.uuid from item i
-     where i.discoverable and {stan_rekordu_sql("i")} = '{StanRekordu.PUBLICZNY}'
-     order by i.last_modified desc
-     limit %(limit)s
-"""
-
-
 def ostatnie_rekordy(jezyk, limit=40) -> list[Powiazany]:
-    uuidy = [str(w[0]) for w in wiersze(SQL_OSTATNIE, {"limit": limit})]
+    # Z Solra: sortowanie po item.last_modified w SQL (bez indeksu, z
+    # widocznością liczoną dla każdego wiersza) kosztowało ~135 ms przy 49 tys.
+    # rekordów. Skróty i tak przechodzą przez widoczność z bazy.
+    from turbo.solr import ostatnio_dodane
+
+    uuidy = ostatnio_dodane(limit)
     skroty = skroty_rekordow(uuidy, jezyk, z_opisem=True)
     return [skroty[u] for u in uuidy if u in skroty]
 
