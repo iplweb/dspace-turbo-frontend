@@ -1,15 +1,15 @@
 from django.urls import path, re_path
 
-from turbo import views
+from turbo import views, views_szukaj
 
 # Ścieżki Angulara, które Turbo odsyła do panelu (ta sama ścieżka i query).
-# communities/collections/search/browse/community-list/info: do czasu faz 2–3.
+# communities/collections/community-list/info: do czasu fazy 3.
 DO_PANELU = (
     "login|logout|register|forgot|mydspace|submit|import-external|workspaceitems"
     "|workflowitems|admin|access-control|processes|profile|notifications"
     "|suggestions|subscriptions|auditlogs|health|edit-items|external-login"
     "|review-account|email-confirmation|request-a-copy|statistics|reload"
-    "|communities|collections|search|browse|community-list|info"
+    "|communities|collections|community-list|info"
 )
 
 urlpatterns = [
@@ -28,6 +28,11 @@ urlpatterns = [
         {"pelny": True},
     ),
     re_path(r"^(items|entities)/.+$", views.do_panelu),
+    # Wyszukiwarka i przeglądanie
+    path("search", views_szukaj.szukaj),
+    path("search/<str:configuration>", views_szukaj.szukaj),
+    path("browse/<str:id>", views_szukaj.przegladaj),
+    re_path(r"^(search|browse)(/.*)?$", views.do_panelu),
     # Handle
     path("handle/<str:prefiks>/<str:sufiks>", views.handle),
     re_path(r"^handle/(?P<prefiks>[^/]+)/(?P<sufiks>[^/]+)/.*$", views.handle),

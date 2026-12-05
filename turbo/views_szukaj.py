@@ -1,0 +1,237 @@
+"""Wyszukiwarka (/search) i przeglądanie (/browse/<id>) — parametry jak w Angularze."""
+
+from django.core.cache import cache
+from django.http import Http404
+from django.shortcuts import render
+from django.utils.http import urlencode
+
+from turbo import solr
+from turbo.baza import wiersz
+from turbo.cache import cache_strony
+from turbo.metadane import jezyk_dspace
+from turbo.rekord import jako_uuid, skroty_rekordow
+from turbo.views import do_panelu
+
+NA_STRONIE = (10, 20, 40, 60, 80, 100)
+
+
+def generacja():
+    """Znacznik „coś się zmieniło w repozytorium” dla cache list.
+
+    max(item.last_modified), liczony najwyżej raz na 30 s. Zmiana dowolnego
+    rekordu odświeża wyszukiwarkę i przeglądanie w ciągu pół minuty.
+    """
+    klucz = "turbo:generacja"
+    if (g := cache.get(klucz)) is None:
+        g = str(wiersz("select max(last_modified) from item")[0])
+        cache.set(klucz, g, 30)
+    return g
+
+
+def _odcisk_listy(request, *args, **kwargs):
+    return generacja()
+
+
+def _liczba(get, klucz, domyslna, minimum=1, maksimum=None):
+    try:
+        wartosc = int(get.get(klucz, domyslna))
+    except ValueError:
+        return domyslna
+    wartosc = max(minimum, wartosc)
+    return min(wartosc, maksimum) if maksimum else wartosc
+
+
+def _adres(request, **zmiany):
+    """Bieżący adres ze zmienionymi parametrami (None = usuń parametr)."""
+    get = request.GET.copy()
+    for klucz, wartosc in zmiany.items():
+        klucz = klucz.replace("__", ".")
+        if wartosc is None:
+            get.pop(klucz, None)
+        else:
+            get[klucz] = wartosc
+    return f"{request.path}?{get.urlencode()}" if get else request.path
+
+
+def _paginacja(request, prefiks, strona, na_stronie, razem):
+    ostatnia = max(1, (razem + na_stronie - 1) // na_stronie)
+    okno = range(max(1, strona - 2), min(ostatnia, strona + 2) + 1)
+    return {
+        "strona": strona,
+        "ostatnia": ostatnia,
+        "razem": razem,
+        "od": (strona - 1) * na_stronie + 1 if razem else 0,
+        "do": min(strona * na_stronie, razem),
+        "poprzednia": _adres(request, **{f"{prefiks}__page": str(strona - 1)})
+        if strona > 1
+        else None,
+        "nastepna": _adres(request, **{f"{prefiks}__page": str(strona + 1)})
+        if strona < ostatnia
+        else None,
+        "strony": [
+            (n, _adres(request, **{f"{prefiks}__page": str(n)}), n == strona)
+            for n in okno
+        ],
+    }
+
+
+# --- wyszukiwarka ------------------------------------------------------------------
+
+
+@cache_strony(_odcisk_listy, ttl=300, max_age=30)
+def szukaj(request, configuration=None):
+    if configuration not in (None, "default"):
+        # Inne konfiguracje discovery (workspace, workflow, …) są w panelu.
+        return do_panelu(request)
+    get = request.GET
+    kfg = solr.konfiguracja()
+    zapytanie = get.get("query", "")
+    filtry = solr.filtry_z_adresu(get)
+    strona = _liczba(get, "spc.page", 1)
+    na_stronie = _liczba(get, "spc.rpp", 10, maksimum=100)
+    # Jak Angular: domyślnie pierwsza opcja sortowania konfiguracji (trafność).
+    pole_sort = get.get("spc.sf") or kfg.sortowania[0][0]
+    if pole_sort not in [n for n, _ in kfg.sortowania]:
+        pole_sort = kfg.sortowania[0][0]
+    kierunek = (
+        get.get("spc.sd") or dict(kfg.sortowania).get(pole_sort, "desc")
+    ).lower()
+    kierunek = "asc" if kierunek == "asc" else "desc"
+    scope = jako_uuid(get.get("scope", "")) or None
+
+    wynik = solr.szukaj(
+        zapytanie=zapytanie,
+        filtry=filtry,
+        scope=scope,
+        strona=strona,
+        na_stronie=na_stronie,
+        sortowanie=f"{solr.pole_sortowania(pole_sort)} {kierunek}",
+        rozwin=get.get("rozwin"),
+    )
+    skroty = skroty_rekordow(
+        wynik.uuidy, jezyk_dspace(request.LANGUAGE_CODE), z_opisem=True
+    )
+
+    aktywne = {(f.nazwa, f.wartosc) for f in filtry}
+    fasety = []
+    for wf in wynik.fasety:
+        wartosci = []
+        for w in wf.wartosci:
+            wybrana = (wf.faseta.nazwa, w.wartosc) in aktywne
+            get2 = request.GET.copy()
+            get2.pop("spc.page", None)
+            if not wybrana:
+                get2.appendlist(f"f.{wf.faseta.nazwa}", f"{w.wartosc},equals")
+            wartosci.append((w, f"{request.path}?{get2.urlencode()}", wybrana))
+        rozwin = _adres(request, rozwin=wf.faseta.nazwa) if wf.wiecej else None
+        fasety.append((wf.faseta.nazwa, wartosci, rozwin))
+
+    def bez_filtra(f):
+        get2 = request.GET.copy()
+        get2.pop("spc.page", None)
+        if f.wartosc.startswith("[") and f"f.{f.nazwa}.min" in get2:
+            get2.pop(f"f.{f.nazwa}.min", None)
+            get2.pop(f"f.{f.nazwa}.max", None)
+        else:
+            klucz, wartosc = f.parametr
+            pozostale = [
+                v for v in get2.getlist(klucz) if v not in (wartosc, f.wartosc)
+            ]
+            get2.setlist(klucz, pozostale)
+        return f"{request.path}?{get2.urlencode()}" if get2 else request.path
+
+    return render(
+        request,
+        "turbo/szukaj.html",
+        {
+            "zapytanie": zapytanie,
+            "scope": scope,
+            "wyniki": [skroty[u] for u in wynik.uuidy if u in skroty],
+            "fasety": fasety,
+            "filtry": [(f, bez_filtra(f)) for f in filtry],
+            "paginacja": _paginacja(request, "spc", strona, na_stronie, wynik.razem),
+            "sortowania": [
+                (
+                    n,
+                    k,
+                    _adres(request, spc__sf=n, spc__sd=k.upper(), spc__page=None),
+                    n == pole_sort and k == kierunek,
+                )
+                for n, domyslny in kfg.sortowania
+                for k in (("desc",) if n == "score" else ("asc", "desc"))
+            ],
+            "ukryte": [
+                (k, v)
+                for k in request.GET
+                if k not in ("query", "spc.page")
+                for v in request.GET.getlist(k)
+            ],
+        },
+    )
+
+
+# --- przeglądanie -------------------------------------------------------------------
+
+LITERY = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+@cache_strony(_odcisk_listy, ttl=300, max_age=30)
+def przegladaj(request, id):
+    kfg = solr.konfiguracja()
+    indeks = kfg.indeksy.get(id)
+    if indeks is None:
+        raise Http404
+    if indeks.rodzaj == "hierarchicalBrowse":
+        return do_panelu(request)  # słowniki kontrolowane: na razie panel
+    get = request.GET
+    strona = _liczba(get, "bbm.page", 1)
+    na_stronie = _liczba(get, "bbm.rpp", 20, maksimum=100)
+    malejaco = (get.get("bbm.sd") or indeks.porzadek).upper() == "DESC"
+    prefiks = (get.get("startsWith") or "").strip() or None
+    wartosc = get.get("value")
+    jezyk = jezyk_dspace(request.LANGUAGE_CODE)
+    kontekst = {
+        "indeks": indeks,
+        "prefiks": prefiks,
+        "wartosc": wartosc,
+        "litery": [
+            (lit, _adres(request, startsWith=lit, bbm__page=None)) for lit in LITERY
+        ],
+        "bez_prefiksu": _adres(request, startsWith=None, bbm__page=None),
+        "kierunki": [
+            ("Rosnąco", _adres(request, bbm__sd="ASC", bbm__page=None), not malejaco),
+            ("Malejąco", _adres(request, bbm__sd="DESC", bbm__page=None), malejaco),
+        ],
+    }
+
+    if indeks.rodzaj == "valueList" and wartosc is None:
+        # Lista wartości: facet.offset zamiast numeru strony.
+        wartosci, wiecej = solr.wartosci_indeksu(
+            indeks, od=(strona - 1) * na_stronie, ile=na_stronie, prefiks=prefiks
+        )
+        kontekst["wartosci"] = [
+            (w, f"/browse/{indeks.id}?{urlencode({'value': w.wartosc})}")
+            for w in wartosci
+        ]
+        kontekst["paginacja"] = {
+            "strona": strona,
+            "poprzednia": _adres(request, bbm__page=str(strona - 1))
+            if strona > 1
+            else None,
+            "nastepna": _adres(request, bbm__page=str(strona + 1)) if wiecej else None,
+        }
+        return render(request, "turbo/przegladaj_wartosci.html", kontekst)
+
+    uuidy, razem = solr.rekordy_indeksu(
+        indeks,
+        wartosc=wartosc,
+        prefiks=prefiks,
+        strona=strona,
+        na_stronie=na_stronie,
+        malejaco=malejaco,
+    )
+    skroty = skroty_rekordow(uuidy, jezyk, z_opisem=True)
+    kontekst["wyniki"] = [skroty[u] for u in uuidy if u in skroty]
+    kontekst["paginacja"] = _paginacja(request, "bbm", strona, na_stronie, razem)
+    kontekst["lata"] = indeks.typ_danych == "date"
+    return render(request, "turbo/przegladaj_rekordy.html", kontekst)

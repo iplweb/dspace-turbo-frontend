@@ -151,7 +151,7 @@ def test_stare_adresy_plikow(klient):
         "/admin/registries/metadata",
         "/workflowitems/12/edit",
         "/items/abc/edit",
-        "/search?query=test",
+        "/community-list",
         "/communities/abc",
     ],
 )

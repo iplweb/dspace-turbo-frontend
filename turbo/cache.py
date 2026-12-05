@@ -28,6 +28,7 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                     request.get_full_path(),
                     request.LANGUAGE_CODE,
                     request.headers.get("HX-Request", ""),
+                    settings.TURBO_WERSJA_WYGLADU,
                     # Embargo mija o północy, bez zmiany w bazie.
                     datetime.date.today().isoformat(),
                     stan,

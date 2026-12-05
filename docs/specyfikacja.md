@@ -333,7 +333,11 @@ w `postgres/initdb` plus jednorazowo na istniejących bazach.
    całych stron. Pomiar względem Angulara w `TODO.md`. Otwarte: metadane
    wirtualne encji (reguła wypierania z `TODO.md`), strona „wycofany” bez
    porównania z Angularem, tłumaczenie interfejsu na angielski.
-2. Wyszukiwarka i przeglądanie: Solr, fasety, parametry Angulara, HTMX.
+2. ✅ (2026-12-05) Wyszukiwarka (`/search`, parametry `spc.*`, `f.*`,
+   `f.dateIssued.min/.max`, `scope`) i przeglądanie (`/browse/<indeks>`,
+   `bbm.*`, `value`, `startsWith`) z Solra; fasety i sortowania z konfiguracji
+   discovery; HTMX (`hx-boost`) bez wymogu JS; motywy (`docs/motywy.md`).
+   Wyniki i kolejność zgodne z REST (`tests/test_szukaj.py`).
 3. Strona główna, lista zbiorów, zbiory, kolekcje, strony info, CMS.
 4. Podział turbo/panel: subdomena, Caddy, `dspace.ui.url`, CORS, test
    kompletu tras, wdrożenie na staging.

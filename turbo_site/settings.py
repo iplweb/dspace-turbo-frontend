@@ -30,6 +30,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -41,10 +42,37 @@ APPEND_SLASH = False
 ROOT_URLCONF = "turbo_site.urls"
 WSGI_APPLICATION = "turbo_site.wsgi.application"
 
+# Motyw: katalog z templates/ (podmienia dowolny szablon Turbo, zwykle
+# turbo/motyw.css, turbo/_naglowek.html, turbo/_stopka.html, turbo/_glowa.html)
+# i static/ (logo, fonty). Instrukcja: docs/motywy.md.
+TURBO_MOTYW = (
+    (BASE_DIR / _env("TURBO_MOTYW")).resolve() if _env("TURBO_MOTYW") else None
+)
+
+
+def _wersja_wygladu():
+    """Skrót plików motywu i szablonów: zmiana wyglądu = nowe klucze cache."""
+    import hashlib
+
+    skrot = hashlib.blake2b(digest_size=8)
+    katalogi = [BASE_DIR / "turbo" / "templates", BASE_DIR / "templates"]
+    if TURBO_MOTYW:
+        katalogi.append(TURBO_MOTYW)
+    for katalog in katalogi:
+        for plik in sorted(Path(katalog).rglob("*")):
+            if plik.is_file():
+                s = plik.stat()
+                skrot.update(f"{plik}:{s.st_mtime_ns}:{s.st_size}".encode())
+    return skrot.hexdigest()
+
+
+TURBO_WERSJA_WYGLADU = _wersja_wygladu()
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": ([TURBO_MOTYW / "templates"] if TURBO_MOTYW else [])
+        + [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -99,6 +127,16 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = _env("TURBO_STATIC_ROOT", str(BASE_DIR / "staticroot"))
+STATICFILES_DIRS = (
+    [TURBO_MOTYW / "static"]
+    if TURBO_MOTYW and (TURBO_MOTYW / "static").is_dir()
+    else []
+)
+# WhiteNoise serwuje też prosto z katalogów (motyw podmontowany po buildzie
+# obrazu nie wymaga collectstatic). Nazwy plików Turbo mają wersję, więc
+# cache przeglądarki może być długi.
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_MAX_AGE = 86400
 
 LOGGING = {
     "version": 1,

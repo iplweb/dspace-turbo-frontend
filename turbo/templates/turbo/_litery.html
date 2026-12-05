@@ -1,0 +1,5 @@
+<form class="litery" method="get">
+{% if lata %}<label>Od roku <input type="number" name="startsWith" value="{{ prefiks|default:'' }}" min="1000" max="2999"></label><button>Pokaż</button>
+{% else %}<a href="{{ bez_prefiksu }}"{% if not prefiks %} aria-current="true"{% endif %}>Wszystkie</a>{% for lit, url in litery %}<a href="{{ url }}"{% if prefiks|upper == lit %} aria-current="true"{% endif %}>{{ lit }}</a>{% endfor %}
+<input type="text" name="startsWith" value="{{ prefiks|default:'' }}" placeholder="Zaczyna się od…" aria-label="Zaczyna się od">{% endif %}
+</form>

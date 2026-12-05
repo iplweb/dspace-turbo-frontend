@@ -81,6 +81,9 @@ class Powiazany:
     typ: str | None
     data: str | None
     sciezka: str
+    autorzy: list[str] = field(default_factory=list)
+    abstrakt: str | None = None
+    miniatura: str | None = None
 
 
 @dataclass
@@ -333,22 +336,45 @@ ETYKIETY_RELACJI = {
 LIMIT_W_GRUPIE = 25
 
 
-def skroty_rekordow(uuidy, jezyk) -> dict[str, Powiazany]:
-    """Nazwa, typ, data i adres wielu rekordów — tylko publicznych."""
+POLA_OPISU = ("dc.contributor.author", "dc.creator", "dc.description.abstract")
+
+SQL_MINIATURY_WIELU = f"""
+    select distinct on (ib.item_id) ib.item_id, b.uuid
+      from item2bundle ib
+      join metadatavalue bn on bn.dspace_object_id = ib.bundle_id
+                           and bn.metadata_field_id = {DC_TITLE}
+                           and bn.text_value = 'THUMBNAIL'
+      join bundle2bitstream bb on bb.bundle_id = ib.bundle_id
+      join bitstream b on b.uuid = bb.bitstream_id
+     where ib.item_id = any(%(uuidy)s)
+       and {stan_pliku_sql("b")} = '{StanPliku.PUBLICZNY}'
+     order by ib.item_id, bb.bitstream_order
+"""
+
+
+def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
+    """Nazwa, typ, data i adres wielu rekordów — tylko publicznych.
+
+    ``z_opisem``: także autorzy, abstrakt i miniatura (listy wyników).
+    Stała liczba zapytań niezależnie od liczby rekordów.
+    """
     uuidy = sorted({str(u) for u in uuidy})
     if not uuidy:
         return {}
-    publiczne = {
+    publiczne = sorted(
         str(u)
         for u, s in wiersze(SQL_STANY_WIELU, {"uuidy": uuidy})
         if s == StanRekordu.PUBLICZNY
-    }
+    )
+    pola = list(POLA_POWIAZANYCH) + (list(POLA_OPISU) if z_opisem else [])
     md_wiersze = defaultdict(list)
-    for u, *reszta in wiersze(
-        SQL_METADANE_WIELU,
-        {"uuidy": sorted(publiczne), "pola": list(POLA_POWIAZANYCH)},
-    ):
+    for u, *reszta in wiersze(SQL_METADANE_WIELU, {"uuidy": publiczne, "pola": pola}):
         md_wiersze[str(u)].append(reszta)
+    miniatury = (
+        {str(i): str(b) for i, b in wiersze(SQL_MINIATURY_WIELU, {"uuidy": publiczne})}
+        if z_opisem
+        else {}
+    )
     wynik = {}
     for u in publiczne:
         md = przefiltruj(md_wiersze[u], rekord=True, jezyk=jezyk)
@@ -365,6 +391,13 @@ def skroty_rekordow(uuidy, jezyk) -> dict[str, Powiazany]:
             typ,
             pierwsza("dc.date.issued"),
             sciezka_rekordu(u, typ, url),
+            autorzy=[
+                w.wartosc
+                for p in ("dc.contributor.author", "dc.creator")
+                for w in md.get(p, [])
+            ],
+            abstrakt=pierwsza("dc.description.abstract"),
+            miniatura=miniatury.get(u),
         )
     return wynik
 

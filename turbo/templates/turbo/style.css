@@ -1,3 +1,4 @@
+/* Zmienne do nadpisania w motywie (turbo/motyw.css): --tlo --tekst --cichy --linia --akcent --akcent-tlo --karta, osobno dla trybu ciemnego. */
 :root{--tlo:#fbfaf7;--tekst:#1d1d1b;--cichy:#5d5b55;--linia:#e4e1d8;--akcent:#1f5c99;--akcent-tlo:#eaf1f8;--karta:#fff}
 @media (prefers-color-scheme:dark){:root{--tlo:#16171a;--tekst:#e9e7e1;--cichy:#a6a39b;--linia:#30323a;--akcent:#8fbdf0;--akcent-tlo:#1d2733;--karta:#1d1f23}}
 *{box-sizing:border-box}
@@ -7,6 +8,7 @@ a{color:var(--akcent);text-underline-offset:2px}
 .naglowek div,main,.stopka{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 .naglowek div{display:flex;justify-content:space-between;align-items:center;min-height:3.5rem}
 .naglowek a{text-decoration:none;color:var(--tekst);font-weight:650}
+.naglowek .logo{white-space:nowrap}
 .naglowek nav a{font-weight:400;color:var(--cichy);margin-left:1.25rem;font-size:.95rem}
 main{padding-top:1.5rem;padding-bottom:3rem}
 .okruszki{font-size:.88rem;color:var(--cichy);margin:0 0 1rem;padding:0;list-style:none;display:flex;flex-wrap:wrap}
@@ -34,3 +36,33 @@ td{word-break:break-word}
 .lista{list-style:none;padding:0;columns:2 26rem}
 .lista li{break-inside:avoid;padding:.35rem 0}
 .stopka{color:var(--cichy);font-size:.85rem;padding-top:1.5rem;padding-bottom:2rem;border-top:1px solid var(--linia)}
+.naglowek div{gap:1.25rem}
+.szukajka{flex:1;max-width:24rem}
+.szukajka input,.szukaj-glowne input,.litery input{width:100%;font:inherit;padding:.4rem .7rem;border:1px solid var(--linia);border-radius:6px;background:var(--tlo);color:var(--tekst)}
+.szukaj-glowne{display:flex;gap:.5rem;margin-bottom:1.5rem}
+button{font:inherit;padding:.4rem 1rem;border:1px solid var(--akcent);border-radius:6px;background:var(--akcent);color:var(--karta);cursor:pointer}
+.fasety ul{list-style:none;padding:0;margin:0 0 .3rem}
+.fasety li{padding:.15rem 0;font-size:.93rem}
+.fasety .wybrana a{font-weight:650;text-decoration:none}
+.filtry{display:flex;flex-wrap:wrap;gap:.4rem}
+.filtr{font-size:.85rem;background:var(--akcent-tlo);padding:.2rem .6rem;border-radius:99px;text-decoration:none}
+.pasek{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.5rem 0 1rem;font-size:.92rem}
+.pasek [aria-current],.litery [aria-current],.sortowanie [aria-current]{font-weight:700;text-decoration:none;color:var(--tekst)}
+.sortowanie{position:relative}
+.sortowanie summary{cursor:pointer;color:var(--akcent)}
+.sortowanie a{display:block;white-space:nowrap;padding:.1rem 0}
+.sortowanie[open]{background:var(--karta);border:1px solid var(--linia);border-radius:6px;padding:.3rem .7rem}
+.wyniki{list-style:none;padding:0;margin:0}
+.wyniki li{padding:.9rem 0;border-bottom:1px solid var(--linia)}
+.wyniki li.z-miniatura{display:grid;grid-template-columns:64px 1fr;gap:1rem}
+.wyniki img{width:64px;border:1px solid var(--linia);border-radius:4px;background:var(--karta)}
+.wyniki .typ{font-size:.68rem;vertical-align:.15em}
+.wyniki p{margin:.2rem 0 0}
+.skrot{font-size:.92rem}
+.pusto{display:block!important;color:var(--cichy)}
+.paginacja{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;align-items:center}
+.paginacja span{font-weight:700}
+.litery{display:flex;flex-wrap:wrap;gap:.35rem .55rem;align-items:center;margin-bottom:1rem}
+.litery input{width:12rem}
+.htmx-request #wyniki,#wyniki.htmx-request{opacity:.6;transition:opacity .15s}
+@media (max-width:52rem){.naglowek div{flex-wrap:wrap;padding-bottom:.6rem}.szukajka{order:3;max-width:none;flex-basis:100%}}

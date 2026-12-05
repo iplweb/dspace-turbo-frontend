@@ -1,18 +1,18 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="{{ request.LANGUAGE_CODE|default:'pl' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block tytul %}{{ nazwa_repozytorium }}{% endblock %}</title>
 {% block meta %}{% endblock %}
-<style>{% include "turbo/style.css" %}</style>
+{# CSS wbudowany w stronę: zero dodatkowych żądań. Motyw dopisuje swój po bazowym. #}
+<style>{% include "turbo/style.css" %}{% include "turbo/motyw.css" %}</style>
+<script src="{% static 'turbo/htmx-2.0.11.min.js' %}" defer></script>
+{% include "turbo/_glowa.html" %}
 </head>
 <body>
-<header class="naglowek"><div>
-<a href="/home">{{ nazwa_repozytorium }}</a>
-<nav><a href="/search">Szukaj</a><a href="/community-list">Zbiory</a><a href="/login">Zaloguj</a></nav>
-</div></header>
+{% include "turbo/_naglowek.html" %}
 <main>{% block tresc %}{% endblock %}</main>
-<footer class="stopka">{{ nazwa_repozytorium }} · DSpace Turbo</footer>
+{% include "turbo/_stopka.html" %}
 </body>
 </html>

@@ -1,0 +1,7 @@
+{% if paginacja.ostatnia > 1 or paginacja.poprzednia or paginacja.nastepna %}
+<nav class="paginacja" aria-label="Strony">
+{% if paginacja.poprzednia %}<a href="{{ paginacja.poprzednia }}" rel="prev">← Poprzednia</a>{% endif %}
+{% for n, url, biezaca in paginacja.strony %}{% if biezaca %}<span aria-current="page">{{ n }}</span>{% else %}<a href="{{ url }}">{{ n }}</a>{% endif %}{% endfor %}
+{% if paginacja.nastepna %}<a href="{{ paginacja.nastepna }}" rel="next">Następna →</a>{% endif %}
+</nav>
+{% endif %}

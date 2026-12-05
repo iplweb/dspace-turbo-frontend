@@ -55,6 +55,30 @@ część różnicy to sieć, ale nie rząd wielkości.
 - [ ] Redis zamiast LocMemCache (teraz każdy worker ma własny cache, więc
       pierwsze wejście trafia w zimny cache do 4 razy).
 
+### Pomiar fazy 2 (2026-12-05): wyszukiwarka i przeglądanie
+
+Serwer, bez cache (Solr + 3 zapytania SQL na listę): wyszukiwanie p50 4 ms
+(1 naraz) / 8–9 ms (8 naraz, ~900 req/s); rekordy autora 4 ms; lista autorów
+1 ms. Z cache: 0–1 ms, 7–17 tys. req/s. REST DSpace'a na to samo zapytanie:
+24–30 ms (sam endpoint `search/objects`, bez faset).
+
+Przeglądarka (czas do pierwszego wyniku na liście):
+
+| | Angular | Turbo |
+|---|---|---|
+| Szukaj „dengue” | 1150 ms, 85 żądań | 33–44 ms, 2 żądania |
+| Rekordy autora (190) | 610 ms, 75 żądań | 31–39 ms, 2 żądania |
+| Lista autorów | 520 ms, 56 żądań | 31 ms, 2 żądania |
+
+Drugie żądanie Turbo to htmx (cache przeglądarki na dobę).
+
+- [ ] htmx (52 KB) idzie bez kompresji: WhiteNoise kompresuje tylko przy
+      `collectstatic`. W obrazie: `collectstatic` + `CompressedStaticFilesStorage`
+      (17 KB gzip), albo kompresja w Caddy.
+- [ ] Autorzy na listach wyników z metadanych wirtualnych (relacje encji):
+      publikacje z autorami-encjami pokazują dziś tylko datę.
+- [ ] `/browse/srsc` (słownik hierarchiczny) idzie do panelu.
+
 ### Pomiary
 
 - [ ] Benchmark (`oha`) turbo vs Angular SSR na tych samych adresach: strona
