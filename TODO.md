@@ -1,156 +1,163 @@
 # TODO
 
-## Faza 1: metadane wirtualne encji — reguły z REST DSpace'a
+## Phase 1: virtual entity metadata — rules from DSpace REST
 
-- [ ] Wirtualna wartość (relacja encji, `authority = virtual::<id>`) z tym samym
-      `(pole, place)` co wartość z bazy **wypiera ją** w REST: `ItemServiceImpl`
-      kładzie wirtualne na początku listy, sortowanie jest stabilne, a
-      `MetadataConverter` trzyma wartości w `TreeSet` po `place` (pierwsza
-      wygrywa). Przykład w demo: rekord `2d48f798-…`, „Anderson, L” (place 0)
-      znika, w jego miejscu „Ciccarelli, Chiara” z encji. Turbo musi to odtworzyć.
-      Test parytetu na razie pomija takie klucze (`tests/test_parytet_rest.py`).
+- [ ] A virtual value (entity relationship, `authority = virtual::<id>`) with the
+      same `(field, place)` as a database value **displaces it** in REST:
+      `ItemServiceImpl` puts virtual values at the start of the list, the sort
+      is stable, and `MetadataConverter` keeps values in a `TreeSet` by `place`
+      (the first one wins). Example in the demo: item `2d48f798-…`,
+      "Anderson, L" (place 0) disappears, replaced by "Ciccarelli, Chiara" from
+      the entity. Turbo must reproduce this. The parity test skips such keys
+      for now (`tests/test_parytet_rest.py`).
 
-## Wydajność: pomiary i indeksy PostgreSQL (po fazie 1)
+## Performance: measurements and PostgreSQL indexes (after phase 1)
 
-Profil zrobiony 2026-12-05 na kopii demo ×100: `docs/profil-postgresql.md`,
-indeksy do założenia przez właściciela bazy: `sql/turbo_indeksy.sql`.
-Poprawki 1 (odcisk) i 2 (powiązania) z raportu wdrożone, 3 częściowo
-(`server_side_binding`).
+Profile done 2026-12-05 on a ×100 demo copy: `docs/postgresql-profile.md`;
+indexes to be created by the database owner: `sql/turbo_indeksy.sql`.
+Fixes 1 (fingerprint) and 2 (related items) from the report are deployed,
+3 partially (`server_side_binding`).
 
-- [ ] Numery pól metadanych i UUID grupy Anonymous jako stałe w SQL
-      (raport, poprawka 3): krótsze plany, warunek indeksu custom URL.
-- [ ] Założyć indeksy z `sql/turbo_indeksy.sql` na stosie docelowym
-      (na lokalnym demo NIE zakładane: baza wspólna z inną sesją).
-- [ ] Signposting z REST (~10 ms) to teraz największy koszt strony bez cache.
+- [ ] Metadata field numbers and the UUID of the Anonymous group as constants
+      in the SQL (report, fix 3): shorter plans, a prerequisite for the custom
+      URL index.
+- [ ] Create the indexes from `sql/turbo_indeksy.sql` on the target stack
+      (NOT created on the local demo: the database is shared with another
+      session).
+- [ ] Signposting from REST (~10 ms) is now the biggest cost of an uncached
+      page.
 
-Robimy, gdy jest strona rekordu i wyszukiwarka, czyli gdy jest co mierzyć.
+We do this once there is an item page and search, i.e. once there is
+something to measure.
 
-### Pomiar bazowy (2026-12-05, lokalny stos dspace-iplweb, DSpace 10.1, demo)
+### Baseline measurement (2026-12-05, local dspace-iplweb stack, DSpace 10.1, demo)
 
-Strona rekordu `/items/0157eef4-…` (rekord z największą liczbą metadanych):
+Item page `/items/0157eef4-…` (the item with the most metadata):
 
-- Angular: serwer oddaje pustą skorupę (1,1 KB, brak SSR dla rekordu, także
-  dla UA Googlebota, **[do sprawdzenia]** dlaczego). Headless Chromium do
-  pojawienia się tytułu: **1,8 s zimny cache, 0,5 s ciepły**; 57 żądań,
-  w tym 26 do REST; ~1,3 MB (sam `main.js` 605 KB skompresowany).
-- SQL potrzebny do tej samej strony (widoczność, metadane, pliki
-  z politykami, relacje, handle): **~3,3 ms łącznie** (psql przez
-  `docker exec`, bez cache).
-- Do dołożenia po fazie 1: czas renderu szablonu Django, trafienie w cache,
-  wyszukiwarka (Solr) i to samo na dużej bazie.
+- Angular: the server returns an empty shell (1.1 KB, no SSR for the item, even
+  for the Googlebot UA, **[to verify]** why). Headless Chromium until the title
+  appears: **1.8 s cold cache, 0.5 s warm**; 57 requests,
+  26 of them to REST; ~1.3 MB (`main.js` alone is 605 KB compressed).
+- SQL needed for the same page (visibility, metadata, files
+  with policies, relationships, handle): **~3.3 ms in total** (psql via
+  `docker exec`, no cache).
+- To add after phase 1: Django template render time, cache hit,
+  search (Solr), and the same on a large database.
 
-### Pomiar fazy 1 (2026-12-05, ten sam stos, gunicorn 4 workery, LocMemCache)
+### Phase 1 measurement (2026-12-05, same stack, gunicorn 4 workers, LocMemCache)
 
-Serwer (`ab`, bez TLS, 127.0.0.1):
+Server (`ab`, no TLS, 127.0.0.1):
 
-| Strona | Cache trafiony | Bez cache, 8 naraz | Bez cache, 1 naraz |
+| Page | Cache hit | No cache, 8 at a time | No cache, 1 at a time |
 |---|---|---|---|
-| Publikacja `0157eef4-…` | p50 1 ms, ~6200 req/s | p50 28 ms, 278 req/s | p50 11 ms |
-| Osoba z 190 publikacjami `b1b2c768-…` | p50 1 ms, ~6300 req/s | p50 45 ms, 171 req/s | p50 19 ms |
+| Publication `0157eef4-…` | p50 1 ms, ~6200 req/s | p50 28 ms, 278 req/s | p50 11 ms |
+| Person with 190 publications `b1b2c768-…` | p50 1 ms, ~6300 req/s | p50 45 ms, 171 req/s | p50 19 ms |
 
-Bez cache: 8 zapytań SQL (~4,4 ms), Signposting z REST ~10 ms, reszta to
-szablon. Przeglądarka (headless Chromium, czas do nagłówka z treścią):
-
-| | Angular | Turbo |
-|---|---|---|
-| Publikacja, 1. wizyta | 855 ms, 56 żądań | 36 ms, 1 żądanie |
-| Publikacja, kolejne | 530–1120 ms | 30–33 ms |
-| Osoba, 1. wizyta | 2010 ms, 86 żądań | 30 ms, 1 żądanie |
-| Osoba, kolejne | ~500 ms | ~30 ms |
-
-Zastrzeżenie: Angular przez Caddy + TLS + Tailscale, Turbo lokalnie bez TLS —
-część różnicy to sieć, ale nie rząd wielkości.
-
-- [ ] Signposting (~10 ms z REST przy każdym chybieniu): osobny cache
-      z kluczem odcisku albo składanie linków samemu z bazy.
-- [ ] Redis zamiast LocMemCache (teraz każdy worker ma własny cache, więc
-      pierwsze wejście trafia w zimny cache do 4 razy).
-
-### Pomiar fazy 2 (2026-12-05): wyszukiwarka i przeglądanie
-
-Serwer, bez cache (Solr + 3 zapytania SQL na listę): wyszukiwanie p50 4 ms
-(1 naraz) / 8–9 ms (8 naraz, ~900 req/s); rekordy autora 4 ms; lista autorów
-1 ms. Z cache: 0–1 ms, 7–17 tys. req/s. REST DSpace'a na to samo zapytanie:
-24–30 ms (sam endpoint `search/objects`, bez faset).
-
-Przeglądarka (czas do pierwszego wyniku na liście):
+No cache: 8 SQL queries (~4.4 ms), Signposting from REST ~10 ms, the rest is
+the template. Browser (headless Chromium, time to the header with content):
 
 | | Angular | Turbo |
 |---|---|---|
-| Szukaj „dengue” | 1150 ms, 85 żądań | 33–44 ms, 2 żądania |
-| Rekordy autora (190) | 610 ms, 75 żądań | 31–39 ms, 2 żądania |
-| Lista autorów | 520 ms, 56 żądań | 31 ms, 2 żądania |
+| Publication, 1st visit | 855 ms, 56 requests | 36 ms, 1 request |
+| Publication, subsequent | 530–1120 ms | 30–33 ms |
+| Person, 1st visit | 2010 ms, 86 requests | 30 ms, 1 request |
+| Person, subsequent | ~500 ms | ~30 ms |
 
-Drugie żądanie Turbo to htmx (cache przeglądarki na dobę).
+Caveat: Angular via Caddy + TLS + Tailscale, Turbo locally without TLS —
+part of the difference is the network, but not an order of magnitude.
 
-- [ ] htmx (52 KB) idzie bez kompresji: WhiteNoise kompresuje tylko przy
-      `collectstatic`. W obrazie: `collectstatic` + `CompressedStaticFilesStorage`
-      (17 KB gzip), albo kompresja w Caddy.
-- [ ] Autorzy na listach wyników z metadanych wirtualnych (relacje encji):
-      publikacje z autorami-encjami pokazują dziś tylko datę.
-- [ ] `/browse/srsc` (słownik hierarchiczny) idzie do panelu.
+- [ ] Signposting (~10 ms from REST on every miss): a separate cache
+      keyed by the fingerprint, or building the links ourselves from the
+      database.
+- [ ] Redis instead of LocMemCache (now each worker has its own cache, so
+      the first visit hits a cold cache up to 4 times).
 
-### Pomiary
+### Phase 2 measurement (2026-12-05): search and browsing
 
-- [ ] Benchmark (`oha`) turbo vs Angular SSR na tych samych adresach: strona
-      rekordu prosta i `/full`, Person z wieloma publikacjami, wyszukiwarka
-      z fasetami, browse po autorze, strona główna, kolekcja.
-      Osobno: zimny cache i cache trafiony.
-- [ ] Logowanie zapytań na żądanie (`django-debug-toolbar` lokalnie albo
-      middleware liczące liczbę i czas zapytań). Cel: stała liczba zapytań na
-      stronę, bez N+1.
-- [ ] `pg_stat_statements` na kontenerze `db` i `EXPLAIN (ANALYZE, BUFFERS)`
-      dla każdego zapytania turbo.
-- [ ] **Dane demo są za małe** (518 rekordów, 8,4 tys. metadanych): przy takiej
-      skali każdy plan to seq scan i nic nie widać. Do pomiarów indeksów
-      potrzebna większa baza: kopia klienta albo syntetyczne powielenie demo
-      (np. ×200, ~100 tys. rekordów, ~2 mln `metadatavalue`).
+Server, no cache (Solr + 3 SQL queries per list): search p50 4 ms
+(1 at a time) / 8–9 ms (8 at a time, ~900 req/s); an author's items 4 ms;
+author list 1 ms. With cache: 0–1 ms, 7–17k req/s. DSpace REST for the same
+query: 24–30 ms (the `search/objects` endpoint alone, no facets).
 
-### Kandydaci na indeksy (z przeglądu `pg_indexes`, 2026-12-05; nic nie mierzone)
+Browser (time to the first result in the list):
 
-- [ ] `relationship`: jest tylko unikalny `(left_id, type_id, right_id)`.
-      Brak indeksu od strony `right_id`, a strona Person/OrgUnit/Journal szuka
-      właśnie po `right_id` (np. publikacje danej osoby). Kandydat:
-      `(right_id, type_id)`, ew. z `right_place`.
-- [ ] `resourcepolicy`: są osobne indeksy na `dspace_object`, `action_id`,
-      `epersongroup_id`. Sprawdzenie widoczności to zawsze trójka
-      `dspace_object + action_id = 0 + grupa Anonymous` → kandydat compound
-      `(dspace_object, action_id, epersongroup_id)` albo częściowy
+| | Angular | Turbo |
+|---|---|---|
+| Search "dengue" | 1150 ms, 85 requests | 33–44 ms, 2 requests |
+| An author's items (190) | 610 ms, 75 requests | 31–39 ms, 2 requests |
+| Author list | 520 ms, 56 requests | 31 ms, 2 requests |
+
+Turbo's second request is htmx (browser cache for a day).
+
+- [ ] htmx (52 KB) is sent uncompressed: WhiteNoise compresses only on
+      `collectstatic`. In the image: `collectstatic` +
+      `CompressedStaticFilesStorage` (17 KB gzip), or compression in Caddy.
+- [ ] Authors in result lists from virtual metadata (entity relationships):
+      publications with entity authors show only the date today.
+- [ ] `/browse/srsc` (hierarchical vocabulary) goes to the panel.
+
+### Measurements
+
+- [ ] Benchmark (`oha`) turbo vs Angular SSR on the same addresses: simple
+      item page and `/full`, a Person with many publications, search
+      with facets, browse by author, home page, collection.
+      Separately: cold cache and cache hit.
+- [ ] Per-request query logging (`django-debug-toolbar` locally, or
+      middleware counting the number and time of queries). Goal: a fixed
+      number of queries per page, no N+1.
+- [ ] `pg_stat_statements` on the `db` container and `EXPLAIN (ANALYZE, BUFFERS)`
+      for every turbo query.
+- [ ] **The demo data is too small** (518 items, 8.4k metadata values): at this
+      scale every plan is a seq scan and nothing shows. Measuring indexes
+      needs a larger database: a client copy or a synthetic multiplication of
+      the demo (e.g. ×200, ~100k items, ~2M `metadatavalue`).
+
+### Index candidates (from a review of `pg_indexes`, 2026-12-05; nothing measured)
+
+- [ ] `relationship`: there is only the unique `(left_id, type_id, right_id)`.
+      No index from the `right_id` side, and the Person/OrgUnit/Journal page
+      looks up exactly by `right_id` (e.g. a given person's publications).
+      Candidate: `(right_id, type_id)`, possibly with `right_place`.
+- [ ] `resourcepolicy`: there are separate indexes on `dspace_object`,
+      `action_id`, `epersongroup_id`. The visibility check is always the triple
+      `dspace_object + action_id = 0 + Anonymous group` → candidate: compound
+      `(dspace_object, action_id, epersongroup_id)` or partial
       `WHERE action_id = 0`.
-- [ ] `metadatavalue`: jest `(dspace_object_id)` i
-      `(metadata_field_id, dspace_object_id)`. Do odczytu całego rekordu
-      w kolejności sprawdzić `(dspace_object_id, metadata_field_id, place)`
-      (covering, bez sortowania). Do `dspace.customurl` lookup po wartości:
-      indeks na `text_value` częściowy dla tego jednego pola.
-- [ ] `item.last_modified`: brak indeksu. Potrzebny, jeśli „ostatnio dodane”
-      albo licznik generacji cache (`max(last_modified)`) idą z bazy, a nie
-      z Solra.
-- [ ] `handle`: dwa identyczne indeksy na `handle` (`handle_handle_key`
-      i `handle_handle_idx`). Nie nasza sprawa, ale warto zgłosić upstream.
+- [ ] `metadatavalue`: there is `(dspace_object_id)` and
+      `(metadata_field_id, dspace_object_id)`. For reading a whole item
+      in order, check `(dspace_object_id, metadata_field_id, place)`
+      (covering, no sort). For the `dspace.customurl` lookup by value:
+      a partial index on `text_value` for that one field.
+- [ ] `item.last_modified`: no index. Needed if "recently added"
+      or the cache generation counter (`max(last_modified)`) come from the
+      database rather than from Solr.
+- [ ] `handle`: two identical indexes on `handle` (`handle_handle_key`
+      and `handle_handle_idx`). Not our business, but worth reporting upstream.
 
-### Zasady dla własnych indeksów w bazie DSpace'a
+### Rules for our own indexes in the DSpace database
 
-- [ ] Prefiks nazw `turbo_`, żeby nie zderzyć się z przyszłymi migracjami
-      Flyway DSpace'a. Flyway sprawdza sumy kontrolne swoich migracji, nie
-      obce indeksy, ale nazwa może kolidować.
-      **[do sprawdzenia]** czy `dspace database migrate` nic nie psuje.
-- [ ] `CREATE INDEX CONCURRENTLY`, skrypt idempotentny (`IF NOT EXISTS`),
-      zakładany przy wdrożeniu turbo. Rola `dspace_turbo` jest read-only, więc
-      indeksy zakłada właściciel bazy (`dspace`).
-- [ ] Każdy indeks z pomiarem przed i po w tym pliku albo w README.
+- [ ] Name prefix `turbo_`, so as not to collide with future DSpace Flyway
+      migrations. Flyway checks the checksums of its own migrations, not
+      foreign indexes, but a name could collide.
+      **[to verify]** whether `dspace database migrate` breaks anything.
+- [ ] `CREATE INDEX CONCURRENTLY`, an idempotent script (`IF NOT EXISTS`),
+      run when deploying turbo. The `dspace_turbo` role is read-only, so
+      the indexes are created by the database owner (`dspace`).
+- [ ] Every index with a before/after measurement in this file or in the README.
 
-### Solr przez Unix socket
+### Solr over a Unix socket
 
-- [ ] Zmierzyć narzut TCP (sieć dockerowa, keep-alive) vs czas zapytania
-      Solra. Jeśli warto: `jetty-unixdomain-server-10.0.22.jar` + XML
-      konnektora w obrazie `dspace-solr`, socket na woluminie, `httpx` z `uds=`.
-      Backend DSpace'a zostaje na TCP. Szczegóły w spec, rozdz. 2.
+- [ ] Measure the TCP overhead (docker network, keep-alive) vs the Solr query
+      time. If worth it: `jetty-unixdomain-server-10.0.22.jar` + connector XML
+      in the `dspace-solr` image, socket on a volume, `httpx` with `uds=`.
+      The DSpace backend stays on TCP. Details in the spec, chapter 2.
 
-## Cache całych stron
+## Full-page cache
 
-Szczegóły w `docs/specyfikacja.md`, rozdz. 9.
+Details in `docs/specification.md`, chapter 9.
 
-- [ ] Middleware/dekorator cache całej strony dla anonimów (opis w spec).
-- [ ] Pomiar trafień w cache (nagłówek `X-Turbo-Cache: hit|miss`).
-- [ ] Ewentualnie mikrocache w Caddy przed turbo (1–5 s) na wypadek fali
-      ruchu (bot, link z mediów społecznościowych).
+- [ ] Full-page cache middleware/decorator for anonymous users (described in
+      the spec).
+- [ ] Measure cache hits (header `X-Turbo-Cache: hit|miss`).
+- [ ] Possibly a microcache in Caddy in front of turbo (1–5 s) in case of a
+      traffic spike (a bot, a link from social media).

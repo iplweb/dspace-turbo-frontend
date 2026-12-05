@@ -1,72 +1,76 @@
-# Serwer handle Turbo
+# Turbo handle server
 
-Zamiennik serwera CNRI Handle.Net (Java) z wtyczką DSpace'a
-`org.dspace.handle.HandlePlugin`, czyli usługi `handle` stosu dspace-iplweb.
-Rozwiązuje handle repozytorium dla całego świata (`hdl.handle.net/<prefiks>/<n>`).
+A replacement for the CNRI Handle.Net server (Java) with the DSpace plugin
+`org.dspace.handle.HandlePlugin`, i.e. the `handle` service of the dspace-iplweb
+stack. It resolves the repository's handles for the whole world
+(`hdl.handle.net/<prefix>/<n>`).
 
     uv run python manage.py serwer_handle
 
-Jeden proces asyncio obsługuje to, co ogłasza rekord site: protokół Handle po
-UDP i TCP (2641) oraz HTTP (8000: wiadomości binarne, JSON `/api/handles/…`,
-przekierowanie `/<handle>`).
+One asyncio process serves what the site record announces: the Handle protocol
+over UDP and TCP (2641) and HTTP (8000: binary messages, JSON `/api/handles/…`,
+the `/<handle>` redirect).
 
-## Zgodność
+## Compatibility
 
-Odpowiedzi są identyczne bajt w bajt z serwerem CNRI 9.3.2 (ten sam katalog
-kluczy, ta sama baza), razem z podpisem RSA:
+Responses are byte-for-byte identical to the CNRI 9.3.2 server (same key
+directory, same database), including the RSA signature:
 
-- `tests/test_handle_parytet.py`: 52 scenariusze po UDP i TCP (istniejący,
-  nieznany, obcy prefiks, `0.NA/…`, filtry typów i indeksów, skrót żądania,
-  podpis, wersje protokołu 2.1–2.11, sesje, UTF-8) oraz site info. Wymaga
-  działającego serwera CNRI: `TURBO_HANDLE_WZORZEC=host:port`
-  i `TURBO_HANDLE_TURBO=host:port`.
-- `tests/test_handle_protokol.py`: te same odpowiedzi zapisane z CNRI, bez sieci.
-- Ręcznie sprawdzone: biblioteka CNRI (`net.handle.hdllib.HandleResolver`)
-  rozwiązuje przez Turbo po UDP, TCP i HTTP i weryfikuje podpisy; JSON
-  `/api/handles/…` i przekierowanie identyczne jak w CNRI.
+- `tests/test_handle_parytet.py`: 52 scenarios over UDP and TCP (existing,
+  unknown, foreign prefix, `0.NA/…`, type and index filters, request digest,
+  signature, protocol versions 2.1–2.11, sessions, UTF-8) plus site info.
+  Requires a running CNRI server: `TURBO_HANDLE_WZORZEC=host:port`
+  and `TURBO_HANDLE_TURBO=host:port`.
+- `tests/test_handle_protokol.py`: the same responses recorded from CNRI,
+  without the network.
+- Checked by hand: the CNRI library (`net.handle.hdllib.HandleResolver`)
+  resolves through Turbo over UDP, TCP and HTTP and verifies the signatures;
+  JSON `/api/handles/…` and the redirect are identical to CNRI.
 
-Odtworzone zachowania serwera CNRI z wtyczką DSpace'a:
+Reproduced behaviour of the CNRI server with the DSpace plugin:
 
-| Przypadek | Odpowiedź |
+| Case | Response |
 |---|---|
-| handle jest w tabeli `handle` | RC 1, jedna wartość URL: indeks 100, TTL 100, `<DSPACE_UI_URL>/handle/<handle>` |
-| nasz prefiks, brak handle | RC 100 |
-| obcy prefiks (także `0.NA/…`) | RC 301 „That prefix doesn't live here” |
-| filtry typów/indeksów | ignorowane (wtyczka też ignoruje) |
-| identyfikator sesji ≠ 0 | RC 500 (sesji nie zestawiamy) |
-| operacje administracyjne | RC 5: **różnica**, CNRI prosi o uwierzytelnienie; wtyczka DSpace'a i tak nie zapisuje |
+| handle is in the `handle` table | RC 1, one URL value: index 100, TTL 100, `<DSPACE_UI_URL>/handle/<handle>` |
+| our prefix, no such handle | RC 100 |
+| foreign prefix (including `0.NA/…`) | RC 301 "That prefix doesn't live here" |
+| type/index filters | ignored (the plugin ignores them too) |
+| session id ≠ 0 | RC 500 (we do not set up sessions) |
+| administrative operations | RC 5: **a difference**, CNRI asks for authentication; the DSpace plugin does not write anyway |
 
-## Wydajność (2026-12-05, demo, UDP)
+## Performance (2026-12-05, demo, UDP)
 
 | | CNRI | Turbo |
 |---|---|---|
-| 1 żądanie naraz | ~3 200 odp/s, p50 0,3 ms | ~7 800 odp/s, p50 0,1 ms |
-| 32 naraz | 70–90 odp/s, 13–18% bez odpowiedzi | ~67 000 odp/s, 0 zgubionych |
-| 32 naraz, z podpisem | ~70 odp/s | ~5 700 odp/s (RSA, jeden rdzeń) |
-| Pamięć | ~990 MB | ~70 MB |
+| 1 request at a time | ~3,200 resp/s, p50 0.3 ms | ~7,800 resp/s, p50 0.1 ms |
+| 32 at a time | 70–90 resp/s, 13–18% unanswered | ~67,000 resp/s, 0 lost |
+| 32 at a time, signed | ~70 resp/s | ~5,700 resp/s (RSA, one core) |
+| Memory | ~990 MB | ~70 MB |
 
-Turbo: zapytanie po indeksie `handle`, wynik w cache w pamięci (trafienia 5 min,
-braki 10 s, więc nowy handle działa najpóźniej po 10 s), stała pula połączeń.
-CNRI było w kontenerze, Turbo na hoście. Załamanie CNRI pod równoległym
-ruchem jest do zbadania osobno (na sekwencyjnym ruchu jest szybkie).
+Turbo: a query using the `handle` index, the result cached in memory (hits
+5 min, misses 10 s, so a new handle works after 10 s at the latest), a fixed
+connection pool. CNRI ran in a container, Turbo on the host. The CNRI collapse
+under parallel traffic needs a separate investigation (with sequential traffic
+it is fast).
 
-## Konfiguracja
+## Configuration
 
-| Zmienna | Domyślnie | Znaczenie |
+| Variable | Default | Meaning |
 |---|---|---|
-| `TURBO_HANDLE_DIR` | `/dspace/handle-server` | katalog serwera CNRI: `privkey.bin`, `siteinfo.json` (albo `siteinfo.bin`); tylko do odczytu |
+| `TURBO_HANDLE_DIR` | `/dspace/handle-server` | the CNRI server directory: `privkey.bin`, `siteinfo.json` (or `siteinfo.bin`); read-only |
 | `DSPACE_UI_URL` | `TURBO_PANEL_URL` | `dspace.ui.url` |
 | `DSPACE_HANDLE_PREFIX` | `123456789` | `handle.prefix` |
-| `DSPACE_HANDLE_ADDITIONAL_PREFIXES` | — | `handle.additional.prefixes`, po przecinku |
-| `TURBO_HANDLE_BIND` / `TURBO_HANDLE_PORT` / `TURBO_HANDLE_HTTP_PORT` | `0.0.0.0` / 2641 / 8000 | gdzie słuchać (`--port-http 0` wyłącza HTTP) |
+| `DSPACE_HANDLE_ADDITIONAL_PREFIXES` | — | `handle.additional.prefixes`, comma-separated |
+| `TURBO_HANDLE_BIND` / `TURBO_HANDLE_PORT` / `TURBO_HANDLE_HTTP_PORT` | `0.0.0.0` / 2641 / 8000 | where to listen (`--port-http 0` disables HTTP) |
 
-Klucze i rekord site są te same co dla CNRI, więc przejście nie wymaga
-zgłoszenia w handle.net. `privkey.bin` musi być bez hasła (tak generuje go
-`make-handle-config`). Obsługiwane klucze: RSA (CRT) i DSA.
+The keys and the site record are the same as for CNRI, so switching over does
+not require registering anything with handle.net. `privkey.bin` must have no
+passphrase (that is how `make-handle-config` generates it). Supported keys:
+RSA (CRT) and DSA.
 
-## Wdrożenie
+## Deployment
 
-Zamiast usługi `handle` stosu: ten sam obraz Turbo z poleceniem
-`python manage.py serwer_handle`, porty 2641/tcp+udp i 8000/tcp, katalog
-`HANDLE_SERVER_DIR` podmontowany tylko do odczytu w `/dspace/handle-server`.
-Do zrobienia w fazie 4 (compose).
+Instead of the stack's `handle` service: the same Turbo image with the command
+`python manage.py serwer_handle`, ports 2641/tcp+udp and 8000/tcp, the
+`HANDLE_SERVER_DIR` directory mounted read-only at `/dspace/handle-server`.
+To do in phase 4 (compose).

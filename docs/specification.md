@@ -1,116 +1,118 @@
-# dspace-turbo-frontend — lekki, serwerowy frontend do DSpace 10 (tylko odczyt)
+# dspace-turbo-frontend — a lightweight, server-rendered frontend for DSpace 10 (read-only)
 
-Stan: szkic specyfikacji, 2026-12-05. Fakty o schemacie, Solrze i trasach
-sprawdzone na lokalnym stosie `dspace-iplweb` (DSpace 10.1, dane demo: 518
-rekordów, 741 relacji encji) i w `dspace-angular`. Miejsca oznaczone
-**[do sprawdzenia]** to rzeczy, których jeszcze nie zweryfikowałem.
+Status: draft specification, 2026-12-05. Facts about the schema, Solr and the
+routes were checked on the local `dspace-iplweb` stack (DSpace 10.1, demo data:
+518 items, 741 entity relationships) and in `dspace-angular`. Places marked
+**[to verify]** are things I have not verified yet.
 
-## 1. Cel i zakres
+## 1. Goal and scope
 
-Publiczna część repozytorium renderowana w całości na serwerze: HTML
-z serwera plus HTMX jako dodatek (strona działa bez JS). Cel: strona rekordu
-w kilkadziesiąt milisekund, kilkadziesiąt KB na stronę, zero Angulara
-u czytelnika.
+The public part of the repository, rendered entirely on the server: HTML
+from the server plus HTMX as an extra (the site works without JS). Goal: an
+item page in a few dozen milliseconds, a few dozen KB per page, zero Angular
+for the reader.
 
-**Robimy:** strona główna, lista zbiorów, zbiory i kolekcje, strona rekordu
-(prosta, pełna i encje), wyszukiwarka z fasetami, przeglądanie
-(autor, tytuł, data, temat), pobieranie plików, miniatury, stare adresy
-(handle, legacy bitstream), strony informacyjne, meta tagi dla Google
-Scholara, Signposting.
+**In scope:** home page, community list, communities and collections, item
+page (simple, full and entities), search with facets, browsing
+(author, title, date, subject), file downloads, thumbnails, old addresses
+(handle, legacy bitstream), info pages, meta tags for Google
+Scholar, Signposting.
 
-**Nie robimy:** logowanie, deponowanie, workflow, administracja, edycja,
-ORCID, request-a-copy, subskrypcje, MyDSpace. To wszystko zostaje w Angularze
-(dalej „panel”). DSpace backend, OAI-PMH, sitemapy i serwer handle zostają bez
-zmian.
+**Out of scope:** login, submission, workflow, administration, editing,
+ORCID, request-a-copy, subscriptions, MyDSpace. All of that stays in Angular
+(hereafter "the panel"). The DSpace backend, OAI-PMH, sitemaps and the handle
+server stay unchanged.
 
-## 2. Technologia
+## 2. Technology
 
-- **Django 5.2 LTS**, Python 3.14, gunicorn (sync, kilka workerów).
-  Bez ORM-owych migracji: modele `managed = False` albo surowy SQL tam, gdzie
-  EAV metadanych tego wymaga.
-- **PostgreSQL przez Unix socket**: kontener `db` i `turbo` współdzielą wolumin
-  z `/var/run/postgresql` (`deploy/compose.turbo.yml`). **Wymaga utwardzenia
-  `pg_hba`**: obraz postgres ma `local all all trust`, więc kto widzi socket,
-  wchodzi jako właściciel bazy. `deploy/postgres/pg_hba.conf`: `dspace_turbo`
-  przez socket tylko z hasłem, reszta tylko `peer` z mapą na użytkowników
-  kontenera bazy (root przy `docker exec`, postgres). Proces Turbo (UID 10001)
-  jest w kontenerze bazy nieznany, więc peer go odrzuca. Sprawdzone na
-  jednorazowym kontenerze: `dspace_turbo` z hasłem wchodzi, bez hasła nie,
-  `dspace` i `postgres` z zewnątrz są odrzucane. Osobna rola `dspace_turbo`: tylko `SELECT` na
-  potrzebnych tabelach, `ALTER ROLE dspace_turbo SET
-  default_transaction_read_only = on`. Nawet błąd w kodzie nie zapisze nic do
-  bazy DSpace'a.
-- **Solr: na start HTTP w sieci dockerowej** (`http://solr:8983/solr/search`),
-  `httpx` z pulą połączeń keep-alive. **Unix socket jest wykonalny**:
-  Solr 9.8.1 w naszym obrazie stoi na Jetty 10.0.22 i Javie 17, a Jetty 10
-  ma `UnixDomainServerConnector`. Brakuje tylko jara
-  `jetty-unixdomain-server-10.0.22.jar` i pliku XML konnektora; dokładamy je do
-  naszego obrazu `ghcr.io/iplweb/dspace-solr`. Socket na współdzielonym
-  woluminie, jak przy PG; `httpx` łączy się przez `transport(uds=...)`.
-  Backend DSpace'a zostaje na TCP (SolrJ nie obsługuje UDS), więc Solr
-  nasłuchuje na obu. Robimy to po pomiarze (`TODO.md`): zysk to dziesiątki
-  mikrosekund na zapytanie przy zapytaniu Solra trwającym milisekundy.
-- **REST DSpace'a** tylko do trzech rzeczy: przekierowanie na treść pliku,
-  rejestracja odsłon (`viewevents`) i Signposting. Nigdy do renderowania
-  strony.
-- **HTMX** (~14 KB gz) i jeden plik CSS. Bez bundlera, bez Node w runtime.
-- Cache: Redis albo `LocMemCache` na start (patrz rozdz. 9).
+- **Django 5.2 LTS**, Python 3.14, gunicorn (sync, a few workers).
+  No ORM migrations: `managed = False` models, or raw SQL where the metadata
+  EAV requires it.
+- **PostgreSQL over a Unix socket**: the `db` and `turbo` containers share a
+  volume with `/var/run/postgresql` (`deploy/compose.turbo.yml`). **Requires
+  hardening `pg_hba`**: the postgres image has `local all all trust`, so anyone
+  who can see the socket gets in as the database owner.
+  `deploy/postgres/pg_hba.conf`: `dspace_turbo` over the socket only with a
+  password, everything else only `peer` with a map to the database container's
+  users (root on `docker exec`, postgres). The Turbo process (UID 10001) is
+  unknown in the database container, so peer rejects it. Checked on a throwaway
+  container: `dspace_turbo` with a password gets in, without one it does not,
+  `dspace` and `postgres` from outside are rejected. A separate `dspace_turbo`
+  role: only `SELECT` on the tables it needs, `ALTER ROLE dspace_turbo SET
+  default_transaction_read_only = on`. Even a bug in the code cannot write
+  anything to the DSpace database.
+- **Solr: HTTP on the docker network to start with**
+  (`http://solr:8983/solr/search`), `httpx` with a pool of keep-alive
+  connections. **A Unix socket is feasible**: Solr 9.8.1 in our image runs on
+  Jetty 10.0.22 and Java 17, and Jetty 10 has `UnixDomainServerConnector`.
+  Only the `jetty-unixdomain-server-10.0.22.jar` jar and a connector XML file
+  are missing; we add them to our `ghcr.io/iplweb/dspace-solr` image. The socket
+  goes on a shared volume, as with PG; `httpx` connects via
+  `transport(uds=...)`. The DSpace backend stays on TCP (SolrJ does not support
+  UDS), so Solr listens on both. We do this after measuring (`TODO.md`): the
+  gain is tens of microseconds per query, against a Solr query that takes
+  milliseconds.
+- **DSpace REST** only for three things: the redirect to file content,
+  registering views (`viewevents`) and Signposting. Never for rendering a
+  page.
+- **HTMX** (~14 KB gz) and one CSS file. No bundler, no Node at runtime.
+- Cache: Redis, or `LocMemCache` to start with (see chapter 9).
 
-## 3. Podział ruchu: turbo i panel
+## 3. Traffic split: turbo and panel
 
-Turbo przejmuje **całą publiczną przestrzeń adresów** głównej domeny.
-Angular przechodzi na subdomenę `panel.<domena>`.
+Turbo takes over **the whole public address space** of the main domain.
+Angular moves to the `panel.<domain>` subdomain.
 
-- `dspace.ui.url` = domena główna, czyli turbo. Dzięki temu serwer handle,
-  OAI-PMH (linki do rekordów), sitemapy i Google trafiają do turbo.
-- Linki w mailach DSpace'a (workflow, rejestracja, request-a-copy,
-  subskrypcje) też budują się z `dspace.ui.url`. Turbo odsyła takie ścieżki
-  przez **302 na `panel.<domena>` z tą samą ścieżką i query stringiem**.
-  Lista w rozdz. 4.
-- Backend: `rest.cors.allowed-origins` musi zawierać `panel.<domena>`.
-  Angular dostaje `ui.url`/`rest.baseUrl` na nową subdomenę.
-  **[do sprawdzenia]**: czy coś jeszcze w backendzie używa `dspace.ui.url`
-  do odesłania zalogowanego użytkownika (np. Shibboleth/ORCID redirect po
-  logowaniu). Wtedy te ścieżki też odsyłamy do panelu.
-- Na stronach turbo: link „Zaloguj się” → `panel.<domena>/login`. Na stronie
-  rekordu link „Otwórz w panelu” (dla redaktorów).
+- `dspace.ui.url` = the main domain, i.e. turbo. This way the handle server,
+  OAI-PMH (links to items), sitemaps and Google all reach turbo.
+- Links in DSpace emails (workflow, registration, request-a-copy,
+  subscriptions) are also built from `dspace.ui.url`. Turbo sends such paths
+  on with a **302 to `panel.<domain>` with the same path and query string**.
+  List in chapter 4.
+- Backend: `rest.cors.allowed-origins` must include `panel.<domain>`.
+  Angular gets `ui.url`/`rest.baseUrl` pointing at the new subdomain.
+  **[to verify]**: whether anything else in the backend uses `dspace.ui.url`
+  to send a logged-in user back (e.g. a Shibboleth/ORCID redirect after
+  login). If so, we send those paths to the panel too.
+- On turbo pages: a "Log in" link → `panel.<domain>/login`. On the item page,
+  an "Open in panel" link (for editors).
 
-Alternatywa (Angular pod ścieżką przez `ui.nameSpace`) odpada, bo
-`dspace.ui.url` może wskazywać tylko na jedno z dwóch.
+The alternative (Angular under a path via `ui.nameSpace`) is ruled out, because
+`dspace.ui.url` can point at only one of the two.
 
-## 4. Adresy: komplet tras Angulara
+## 4. Addresses: the full set of Angular routes
 
-Źródło: `dspace-angular` `app-routes.ts` i `*-routes.ts` modułów.
+Source: `dspace-angular` `app-routes.ts` and the modules' `*-routes.ts`.
 
-### Obsługuje turbo
+### Handled by turbo
 
-| Adres | Co robi |
+| Address | What it does |
 |---|---|
-| `/` | 301 → `/home` (jak Angular) |
-| `/home` | strona główna: news z `cms.home-news`, nagłówek z `cms.home-header` (metadane obiektu Site, rozszerzenie dspace-iplweb), lista zbiorów najwyższego poziomu, ostatnie rekordy |
-| `/community-list` | drzewo zbiorów i kolekcji; rozwijanie przez HTMX |
-| `/communities/:id` | zbiór (opis, podzbiory, kolekcje, ostatnie rekordy) |
-| `/communities/:id/search`, `/subcoms-cols`, `/browse/:browseId` | zakładki zbioru |
-| `/collections/:id` | kolekcja |
-| `/collections/:id/search`, `/browse/:browseId` | zakładki kolekcji |
-| `/items/:id` | rekord; jeśli ma `dspace.entity.type` → 301 na `/entities/...`, jak Angular |
-| `/items/:id/full` | pełny rekord (wszystkie metadane) |
-| `/entities/:type/:id` i `/entities/:type/:id/full` | rekord encji (Publication, Person, Project, OrgUnit, Journal, JournalVolume, JournalIssue); `:type` małymi literami |
-| `/entities/:type/:customurl` | `dspace.customurl` (DSpace 9+): rozwiązanie po wartości metadanej, kanoniczny adres = custom URL, jeśli jest i pasuje do `CUSTOM_URL_VALID_PATTERN` |
-| `/items/version/:id` | wersja rekordu → 302 na rekord tej wersji |
-| `/handle/:prefix/:suffix` | lookup w tabeli `handle` → 301 na kanoniczny adres obiektu |
-| `/id/...` | lookup-by-id, jak wyżej **[do sprawdzenia]** dokładny format |
-| `/bitstreams/:id/download` | plik publiczny → 302 na `/server/api/core/bitstreams/:id/content`; niepubliczny → 302 do panelu (logowanie, request-a-copy) |
-| `/bitstream/handle/:prefix/:suffix/:filename?sequence=N` | legacy: handle + `sequence_id` → jak wyżej |
-| `/bitstream/:prefix/:suffix/:sequence_id/:filename` | legacy, jak wyżej |
-| `/search`, `/search/:configuration` | wyszukiwarka (parametry w rozdz. 6) |
-| `/browse/:id` | indeksy: `dateissued`, `author`, `title`, `subject` (z `webui.browse.index.*`) |
-| `/info/end-user-agreement`, `/info/privacy` | treść z `dspace.agreements.end-user` / `cms.privacy-statement` |
-| `/info/accessibility`, `/info/coar-notify-support` | treść statyczna |
-| `/robots.txt` | własny; `nofollow` na linkach wyszukiwania (jak Angular #6607) |
-| `/sitemap*` | bez zmian, proxy do backendu (jak dziś) |
+| `/` | 301 → `/home` (like Angular) |
+| `/home` | home page: news from `cms.home-news`, header from `cms.home-header` (metadata of the Site object, a dspace-iplweb extension), list of top-level communities, recent items |
+| `/community-list` | tree of communities and collections; expanded via HTMX |
+| `/communities/:id` | community (description, sub-communities, collections, recent items) |
+| `/communities/:id/search`, `/subcoms-cols`, `/browse/:browseId` | community tabs |
+| `/collections/:id` | collection |
+| `/collections/:id/search`, `/browse/:browseId` | collection tabs |
+| `/items/:id` | item; if it has `dspace.entity.type` → 301 to `/entities/...`, like Angular |
+| `/items/:id/full` | full item (all metadata) |
+| `/entities/:type/:id` and `/entities/:type/:id/full` | entity item (Publication, Person, Project, OrgUnit, Journal, JournalVolume, JournalIssue); `:type` in lowercase |
+| `/entities/:type/:customurl` | `dspace.customurl` (DSpace 9+): resolved by the metadata value; canonical address = the custom URL, if there is one and it matches `CUSTOM_URL_VALID_PATTERN` |
+| `/items/version/:id` | item version → 302 to the item of that version |
+| `/handle/:prefix/:suffix` | lookup in the `handle` table → 301 to the object's canonical address |
+| `/id/...` | lookup-by-id, as above; **[to verify]** the exact format |
+| `/bitstreams/:id/download` | public file → 302 to `/server/api/core/bitstreams/:id/content`; non-public → 302 to the panel (login, request-a-copy) |
+| `/bitstream/handle/:prefix/:suffix/:filename?sequence=N` | legacy: handle + `sequence_id` → as above |
+| `/bitstream/:prefix/:suffix/:sequence_id/:filename` | legacy, as above |
+| `/search`, `/search/:configuration` | search (parameters in chapter 6) |
+| `/browse/:id` | indexes: `dateissued`, `author`, `title`, `subject` (from `webui.browse.index.*`) |
+| `/info/end-user-agreement`, `/info/privacy` | content from `dspace.agreements.end-user` / `cms.privacy-statement` |
+| `/info/accessibility`, `/info/coar-notify-support` | static content |
+| `/robots.txt` | our own; `nofollow` on search links (like Angular #6607) |
+| `/sitemap*` | unchanged, proxied to the backend (as today) |
 
-### Odsyła 302 do panelu (ta sama ścieżka)
+### Sent with a 302 to the panel (same path)
 
 `/login`, `/logout`, `/register`, `/forgot`, `/mydspace`, `/submit`,
 `/import-external`, `/workspaceitems/*`, `/workflowitems/*`, `/admin/*`,
@@ -118,242 +120,250 @@ Alternatywa (Angular pod ścieżką przez `ui.nameSpace`) odpada, bo
 `/suggestions/*`, `/subscriptions`, `/auditlogs`, `/health`,
 `/edit-items/*`, `/external-login/*`, `/review-account/*`,
 `/email-confirmation`, `/request-a-copy/*`, `/info/feedback`,
-`/statistics/*` (w fazie 1), oraz każda podścieżka obiektu poza wymienionymi
-wyżej: `/items/:id/edit`, `/items/:id/bitstreams/new`, `/items/:id/orcid`,
-`/items/:id/request-a-copy`, `/items/:id/access-by-token`,
+`/statistics/*` (in phase 1), and every object sub-path other than those
+listed above: `/items/:id/edit`, `/items/:id/bitstreams/new`,
+`/items/:id/orcid`, `/items/:id/request-a-copy`, `/items/:id/access-by-token`,
 `/items/:id/auditlogs`, `/communities/new`, `/communities/:id/edit`,
-`/collections/:id/edit`, `/bitstreams/:id/edit` itd.
+`/collections/:id/edit`, `/bitstreams/:id/edit`, etc.
 
-Reguła ogólna: nieznana ścieżka pod `/items`, `/entities`, `/communities`,
-`/collections`, `/bitstreams` → panel. Zupełnie nieznana ścieżka → 404 turbo.
+General rule: an unknown path under `/items`, `/entities`, `/communities`,
+`/collections`, `/bitstreams` → panel. A completely unknown path → turbo 404.
 
-Test: lista tras wyciągnięta skryptem z `dspace-angular` porównywana z tabelą
-routingu turbo. Każda trasa Angulara musi być obsłużona albo odesłana.
-Uruchamiany przy każdej aktualizacji DSpace'a.
+Test: a script extracts the list of routes from `dspace-angular` and compares it
+with turbo's routing table. Every Angular route must be handled or redirected.
+Run on every DSpace upgrade.
 
-## 5. Widoczność: najważniejsza część
+## 5. Visibility: the most important part
 
-Czytamy bazę z pominięciem warstwy autoryzacji DSpace'a, więc sami
-odtwarzamy jej decyzje dla użytkownika anonimowego. Całość w jednym module
-(`turbo/widocznosc.py` plus widoki SQL), nic poza nim nie decyduje o dostępie.
+We read the database bypassing DSpace's authorization layer, so we
+reproduce its decisions for the anonymous user ourselves. All of it lives in
+one module (`turbo/widocznosc.py` plus SQL views); nothing outside it decides
+on access.
 
-**Rekord widoczny pod adresem**, gdy:
+**An item is visible at its address** when:
 - `item.in_archive = true`,
-- `item.withdrawn = false` (wycofany: strona „rekord wycofany” z kodem 410,
-  bez metadanych poza tytułem i handle; **[do sprawdzenia]** co dokładnie
-  pokazuje DSpace 10 anonimowemu),
-- istnieje `resourcepolicy` z `dspace_object = item.uuid`, `action_id = 0`
-  (READ), `epersongroup_id = <uuid grupy Anonymous>`,
+- `item.withdrawn = false` (withdrawn: a "withdrawn item" page with code 410,
+  no metadata except the title and handle; **[to verify]** what exactly
+  DSpace 10 shows to an anonymous user),
+- there is a `resourcepolicy` with `dspace_object = item.uuid`, `action_id = 0`
+  (READ), `epersongroup_id = <uuid of the Anonymous group>`,
   `start_date IS NULL OR start_date <= current_date`,
   `end_date IS NULL OR end_date >= current_date`.
 
-`discoverable = false` **nie ukrywa strony** (rekord prywatny jest
-dostępny z linku), ukrywa go tylko w wyszukiwarce i przeglądaniu. To
-załatwia Solr.
+`discoverable = false` **does not hide the page** (a private item is
+reachable from a link); it only hides it in search and browsing. Solr
+takes care of that.
 
-**Metadane** (`turbo/metadane.py`, sprawdzone w źródłach DSpace 10 i testem
-parytetu). REST oddaje anonimowi metadane rekordu po czterech krokach i Turbo
-robi to samo, w tej kolejności:
+**Metadata** (`turbo/metadane.py`, checked in the DSpace 10 sources and with a
+parity test). REST returns an item's metadata to an anonymous user after four
+steps, and Turbo does the same, in this order:
 
-1. **Filtr języka, osobno dla każdego pola** (tylko rekordy;
-   `DSpaceObjectServiceImpl.getFilteredMetadataValuesByLanguage`). Dla języka
-   czytelnika L (obsługiwany z `webui.supported.locales`, inaczej
-   `default.locale`): wartości z językiem L, jeśli ich nie ma, to z pierwszym
-   obsługiwanym językiem, który coś daje, a gdy nic, to wszystkie. **Wartości
-   bez języka znikają, jeśli pole ma choć jedną wartość w pasującym języku**
-   (w demo: tematy `z1`, `z3` bez języka znikają, bo `z2` ma `en`).
-2. **Pola ukryte** `metadata.hide.*` (domyślnie `dc.description.provenance`,
-   `person.email`) znikają w całości.
-3. **`security_level`** (tylko rekordy): `NULL` i 0 publiczne, 1 (grupa
-   Trusted) i 2 (administrator i właściciel) niewidoczne dla anonima.
-4. **Jedna wartość na (pole, place)**: `MetadataConverter` trzyma wartości
-   w `TreeSet` po `place`, więc zdublowany `place` (jest w demo) daje jedną
-   wartość. REST wybiera ją przypadkowo, Turbo deterministycznie (najniższe
-   `metadata_value_id`). Wirtualna wartość encji z tym samym `place` **wypiera**
-   wartość z bazy (faza 1, `TODO.md`).
+1. **Language filter, per field** (items only;
+   `DSpaceObjectServiceImpl.getFilteredMetadataValuesByLanguage`). For the
+   reader's language L (supported per `webui.supported.locales`, otherwise
+   `default.locale`): values in language L; if there are none, values in the
+   first supported language that yields anything; if nothing does, all values.
+   **Values without a language disappear if the field has at least one value
+   in a matching language** (in the demo: subjects `z1`, `z3` without a
+   language disappear, because `z2` has `en`).
+2. **Hidden fields** `metadata.hide.*` (by default `dc.description.provenance`,
+   `person.email`) disappear entirely.
+3. **`security_level`** (items only): `NULL` and 0 are public; 1 (the Trusted
+   group) and 2 (administrator and owner) are invisible to an anonymous user.
+4. **One value per (field, place)**: `MetadataConverter` keeps values
+   in a `TreeSet` by `place`, so a duplicated `place` (present in the demo)
+   gives one value. REST picks it arbitrarily, Turbo deterministically (the
+   lowest `metadata_value_id`). A virtual entity value with the same `place`
+   **displaces** the value from the database (phase 1, `TODO.md`).
 
-**Pliki:** osobna polityka READ dla Anonymous na bitstreamie, te same warunki
-dat. Przyszła `start_date` = embargo: pokazujemy plik z informacją „dostępny
-od DATA” i linkiem do request-a-copy w panelu. Pokazujemy pakiet `ORIGINAL`.
-Miniatura z `THUMBNAIL` tylko, gdy sama miniatura ma READ dla Anonymous.
-`LICENSE`, `TEXT` i reszta ukryte. `bitstream.deleted = true` pomijamy.
+**Files:** a separate READ policy for Anonymous on the bitstream, with the same
+date conditions. A future `start_date` = embargo: we show the file with an
+"available from DATE" note and a link to request-a-copy in the panel. We show
+the `ORIGINAL` bundle. The thumbnail from `THUMBNAIL` only when the thumbnail
+itself has READ for Anonymous. `LICENSE`, `TEXT` and the rest are hidden. We
+skip `bitstream.deleted = true`.
 
-**Zbiory i kolekcje:** READ dla Anonymous na obiekcie, analogicznie.
+**Communities and collections:** READ for Anonymous on the object, likewise.
 
-**Test parytetu (blokuje każde wydanie):** dla każdego rekordu, każdego pliku,
-każdej kolekcji i każdego zbioru w bazie pytamy REST DSpace'a jako anonim
-i porównujemy z decyzją turbo. Każda różnica to czerwony test. Na danych
-demo, i opcjonalnie na kopii bazy klienta przed wdrożeniem.
+**Parity test (blocks every release):** for every item, every file,
+every collection and every community in the database, we ask DSpace REST as an
+anonymous user and compare with turbo's decision. Every difference is a red
+test. On the demo data, and optionally on a copy of a client's database before
+deployment.
 
-## 6. Wyszukiwanie i przeglądanie: Solr
+## 6. Search and browsing: Solr
 
-Rdzeń `search`. Filtry stałe, zawsze doklejane (jak w `SolrServiceImpl`):
+The `search` core. Fixed filters, always appended (as in `SolrServiceImpl`):
 
 ```
 fq=search.resourcetype:Item
 fq=read:g<uuid Anonymous>
 fq=-withdrawn:true
 fq=-discoverable:false
-fq=latestVersion:true          # [do sprawdzenia] czy DSpace 10 filtruje tak samo
+fq=latestVersion:true          # [to verify] whether DSpace 10 filters the same way
 ```
 
-Pole `read` sprawdzone: wartości `g<uuid grupy>` i `e<uuid osoby>`.
+The `read` field is checked: values `g<group uuid>` and `e<person uuid>`.
 
-- **Fasety i sortowania** jak w `discovery.xml` danej instalacji.
-  Konfigurację (lista filtrów, kolejność, rozmiar faset, sortowania) pobieramy
-  **raz przy starcie** z REST (`/server/api/discover/search` i
-  `/facets`) i trzymamy w cache. To konfiguracja, nie dane na żądanie, więc
-  REST tu nie spowalnia.
-- **Parametry URL zgodne z Angularem**, żeby stare linki i zakładki działały:
-  `query`, `scope` (uuid zbioru/kolekcji), `configuration`,
-  `f.<filtr>=<wartość>,<operator>` (`equals`, `contains`, `authority`, `query`;
-  wielokrotnie), `spc.page`, `spc.rpp`, `spc.sf`, `spc.sd`. Przeglądanie:
+- **Facets and sort options** as in the installation's `discovery.xml`.
+  We fetch the configuration (list of filters, order, facet size, sort
+  options) **once at startup** from REST (`/server/api/discover/search` and
+  `/facets`) and keep it in the cache. It is configuration, not per-request
+  data, so REST does not slow anything down here.
+- **URL parameters compatible with Angular**, so old links and bookmarks work:
+  `query`, `scope` (community/collection uuid), `configuration`,
+  `f.<filter>=<value>,<operator>` (`equals`, `contains`, `authority`, `query`;
+  repeatable), `spc.page`, `spc.rpp`, `spc.sf`, `spc.sd`. Browsing:
   `bbm.page`, `bbm.rpp`, `bbm.sd`, `value`, `authority`, `startsWith`.
-  **[do sprawdzenia]** pełna lista prefiksów (`spc` i `bbm` to id
-  paginacji z komponentów).
-- **Przeglądanie** (`webui.browse.index.*`: `dateissued`, `author`, `title`,
-  `subject`) idzie też przez rdzeń `search`, pola `bi_*`.
-  **[do sprawdzenia]** dokładne nazwy pól (`bi_<n>_dis_value_filter`,
-  `bi_sort_<n>_sort` itp.) na żywym indeksie.
-- HTMX: zmiana fasety/strony podmienia tylko wyniki (`hx-get` +
-  `hx-push-url`), a ten sam URL bez HTMX zwraca całą stronę.
-- `searchevents` do statystyk wyszukiwania: w fazie 2, asynchronicznie.
+  **[to verify]** the full list of prefixes (`spc` and `bbm` are pagination
+  ids from the components).
+- **Browsing** (`webui.browse.index.*`: `dateissued`, `author`, `title`,
+  `subject`) also goes through the `search` core, `bi_*` fields.
+  **[to verify]** the exact field names (`bi_<n>_dis_value_filter`,
+  `bi_sort_<n>_sort`, etc.) on a live index.
+- HTMX: changing a facet/page swaps only the results (`hx-get` +
+  `hx-push-url`), and the same URL without HTMX returns the whole page.
+- `searchevents` for search statistics: in phase 2, asynchronously.
 
-## 7. Strona rekordu
+## 7. Item page
 
-- Metadane: jedno zapytanie po `dspace_object_id` z joinem na
-  `metadatafieldregistry` i `metadataschemaregistry`, sortowanie po
-  `place`. Wynik to słownik `schema.element.qualifier → [wartości]`.
-- **Encje:** tabela `relationship` plus `relationship_type` (etykiety
-  `leftward`/`rightward`, `left_place`/`right_place`). Metadane wirtualne
-  (np. autorzy publikacji z encji Person) składamy sami według
-  `virtual-metadata.xml`. **[do sprawdzenia]** zakres tego, co Angular
-  pokazuje na stronie Publication/Person.
-- Szablon per typ encji, wspólny szablon dla rekordów bez encji; widok
-  `/full`.
+- Metadata: one query by `dspace_object_id` with a join on
+  `metadatafieldregistry` and `metadataschemaregistry`, ordered by
+  `place`. The result is a dictionary `schema.element.qualifier → [values]`.
+- **Entities:** the `relationship` table plus `relationship_type` (labels
+  `leftward`/`rightward`, `left_place`/`right_place`). We build virtual
+  metadata (e.g. a publication's authors from Person entities) ourselves,
+  following `virtual-metadata.xml`. **[to verify]** the scope of what Angular
+  shows on a Publication/Person page.
+- A template per entity type, a shared template for items without entities;
+  the `/full` view.
 - **Google Scholar:** `citation_title`, `citation_author`,
-  `citation_publication_date`, `citation_pdf_url`, `citation_doi` itd.,
-  mapowanie jak w Angularze (`HeadTagService`).
-- **Signposting:** nagłówki `Link` z `/server/signposting/links/<uuid>`,
-  w cache razem ze stroną.
-- Miniatury: plik z assetstore zamontowanego read-only w kontenerze turbo
-  (ścieżka z `internal_id`, **[do sprawdzenia]** schemat katalogów
-  assetstore w DSpace 10). Przy S3 (`assetstore.s3.enabled`) fallback na REST.
-  Miniatury nie liczą się do statystyk, więc z dysku można.
-- Treści CMS z `dspace-iplweb` (`cms.footer`, `cms.theme`, `cms.home-news`)
-  czytamy z metadanych obiektu Site. Turbo wygląda wtedy jak strona klienta
-  bez osobnej konfiguracji.
+  `citation_publication_date`, `citation_pdf_url`, `citation_doi`, etc.,
+  mapped as in Angular (`HeadTagService`).
+- **Signposting:** `Link` headers from `/server/signposting/links/<uuid>`,
+  cached together with the page.
+- Thumbnails: a file from the assetstore mounted read-only in the turbo
+  container (path from `internal_id`; **[to verify]** the assetstore directory
+  layout in DSpace 10). With S3 (`assetstore.s3.enabled`), fall back to REST.
+  Thumbnails do not count toward statistics, so serving them from disk is fine.
+- CMS content from `dspace-iplweb` (`cms.footer`, `cms.theme`,
+  `cms.home-news`) is read from the metadata of the Site object. Turbo then
+  looks like the client's site without separate configuration.
 
-## 8. Statystyki
+## 8. Statistics
 
-- **Odsłony:** po wysłaniu odpowiedzi (wątek w tle, kolejka w pamięci, nie
-  blokuje żądania) `POST /server/api/statistics/viewevents` z `targetId`
-  i `targetType` (item, community, collection). Przekazujemy
-  `X-Forwarded-For` z prawdziwym IP czytelnika, `User-Agent` i `Referer`.
-  Inaczej DSpace nie odfiltruje botów i zapisze wszystko pod IP turbo.
-  Backend ma `useProxies = true`; adres turbo musi być w
-  `proxies.trusted.ipranges`. Na stosie dspace-iplweb to `172.31.250.0/24`.
-- **Pobrania:** idą przez REST `content`, DSpace liczy je sam.
-- Test: odsłona strony w turbo → dokument w rdzeniu `statistics` z IP
-  klienta, nie kontenera.
+- **Views:** after the response is sent (a background thread, an in-memory
+  queue, does not block the request), `POST /server/api/statistics/viewevents`
+  with `targetId` and `targetType` (item, community, collection). We pass
+  `X-Forwarded-For` with the reader's real IP, `User-Agent` and `Referer`.
+  Otherwise DSpace will not filter out bots and will record everything under
+  turbo's IP. The backend has `useProxies = true`; turbo's address must be in
+  `proxies.trusted.ipranges`. On the dspace-iplweb stack that is
+  `172.31.250.0/24`.
+- **Downloads:** go through REST `content`; DSpace counts them itself.
+- Test: a page view in turbo → a document in the `statistics` core with the
+  client's IP, not the container's.
 
-## 9. Wydajność
+## 9. Performance
 
-Cele (serwer, bez sieci): strona rekordu p95 < 50 ms, wyszukiwanie p95
-< 100 ms, HTML < 40 KB, cały JS < 20 KB gz.
+Targets (server, without the network): item page p95 < 50 ms, search p95
+< 100 ms, HTML < 40 KB, all JS < 20 KB gz.
 
-Wydajność to główny powód istnienia turbo, więc cache jest częścią
-architektury od pierwszego dnia, a nie optymalizacją na koniec.
+Performance is the main reason turbo exists, so the cache is part of the
+architecture from day one, not an optimization at the end.
 
-### Cache całych stron
+### Full-page cache
 
-Turbo nie ma zalogowanych użytkowników, więc **każda strona jest taka sama dla
-każdego czytelnika** (różni się tylko językiem). To idealny przypadek na
-cache całej odpowiedzi HTTP, tak jak robi to `cache_page` /
-`UpdateCacheMiddleware` + `FetchFromCacheMiddleware` w Django. Jest jeden
-problem: wbudowany cache Django unieważnia się wyłącznie przez TTL. Dlatego
-robimy cienką własną warstwę na tym samym mechanizmie
-(`django.utils.cache`), z kluczem, który sam się dezaktualizuje:
+Turbo has no logged-in users, so **every page is the same for every reader**
+(it differs only by language). That is the ideal case for caching the whole
+HTTP response, as `cache_page` /
+`UpdateCacheMiddleware` + `FetchFromCacheMiddleware` do in Django. There is one
+problem: Django's built-in cache is invalidated only by TTL. So we build a thin
+layer of our own on the same mechanism (`django.utils.cache`), with a key that
+goes stale by itself:
 
-| Strona | Klucz cache | Koszt sprawdzenia | TTL awaryjny |
+| Page | Cache key | Cost of the check | Fallback TTL |
 |---|---|---|---|
-| Rekord, `/full`, encja | ścieżka + język + `item.last_modified` + `current_date` | 1 zapytanie po PK (~0,1 ms) | 24 h |
-| Zbiór, kolekcja | ścieżka + język + `last_modified` obiektu + generacja | 1 zapytanie po PK | 1 h |
-| Wyszukiwarka, browse, strona główna, lista zbiorów | ścieżka + **pełny query string** + język + generacja | 0 zapytań (generacja w cache) | 5 min |
-| Strony info, CMS | ścieżka + język + `last_modified` obiektu Site | 1 zapytanie | 24 h |
+| Item, `/full`, entity | path + language + `item.last_modified` + `current_date` | 1 query by PK (~0.1 ms) | 24 h |
+| Community, collection | path + language + the object's `last_modified` + generation | 1 query by PK | 1 h |
+| Search, browse, home page, community list | path + **full query string** + language + generation | 0 queries (generation in the cache) | 5 min |
+| Info pages, CMS | path + language + `last_modified` of the Site object | 1 query | 24 h |
 
-- **`current_date` w kluczu rekordu**: embargo mija o północy, a zmiana
-  polityki nie zawsze zmienia `item.last_modified`.
-  **[do sprawdzenia]** czy zmiana `resourcepolicy` bumpuje
-  `last_modified` w DSpace 10. Jeśli nie, do klucza dochodzi
-  `max(policy_id)` polityk rekordu i jego plików (też tanie).
-- **Generacja** = `max(item.last_modified)` w całej bazie, przeliczana
-  w tle co 30–60 s i trzymana w cache. Każda zmiana w repozytorium
-  dezaktualizuje listy w ciągu minuty, bez hooków w DSpace'ie. Wymaga indeksu
-  na `item.last_modified` (patrz `TODO.md`).
-- Odpowiedzi HTMX (fragmenty) cache'ujemy osobno: nagłówek `HX-Request`
-  w kluczu i `Vary: HX-Request`, żeby przeglądarka i cache nie pomyliły
-  fragmentu z całą stroną.
-- Backend cache: **Redis** (wspólny dla workerów gunicorna). `LocMemCache`
-  tylko w dev, bo każdy worker miałby własną kopię.
-- Nagłówek diagnostyczny `X-Turbo-Cache: hit|miss`.
-- Nie cache'ujemy: przekierowań do panelu, 404, odpowiedzi z błędem Solra.
-- Viewevents (rozdz. 8) wysyłamy **także przy trafieniu w cache**: rejestracja
-  odsłony jest w middleware przed warstwą cache, inaczej statystyki spadną.
+- **`current_date` in the item key**: an embargo ends at midnight, and a policy
+  change does not always change `item.last_modified`.
+  **[to verify]** whether a `resourcepolicy` change bumps
+  `last_modified` in DSpace 10. If not, the key also gets
+  `max(policy_id)` of the policies of the item and its files (also cheap).
+- **Generation** = `max(item.last_modified)` across the whole database,
+  recomputed in the background every 30–60 s and kept in the cache. Any change
+  in the repository makes the lists stale within a minute, with no hooks in
+  DSpace. Requires an index on `item.last_modified` (see `TODO.md`).
+- HTMX responses (fragments) are cached separately: the `HX-Request` header
+  in the key and `Vary: HX-Request`, so the browser and the cache do not
+  mistake a fragment for a whole page.
+- Cache backend: **Redis** (shared by the gunicorn workers). `LocMemCache`
+  only in dev, because each worker would have its own copy.
+- Diagnostic header `X-Turbo-Cache: hit|miss`.
+- Not cached: redirects to the panel, 404s, responses with a Solr error.
+- Viewevents (chapter 8) are sent **on a cache hit too**: view registration
+  sits in middleware before the cache layer; otherwise statistics would drop.
 
-### Cache po stronie HTTP
+### HTTP-side cache
 
-- `ETag` (z klucza cache) i `Last-Modified`, więc powrót na stronę to `304`
-  bez treści.
-- `Cache-Control: public, max-age=60, stale-while-revalidate=300` dla rekordu,
-  krócej dla wyszukiwarki.
-- Opcjonalnie mikrocache w Caddy (1–5 s) jako bufor na falę ruchu.
+- `ETag` (from the cache key) and `Last-Modified`, so returning to a page is a
+  `304` without a body.
+- `Cache-Control: public, max-age=60, stale-while-revalidate=300` for an item,
+  shorter for search.
+- Optionally a microcache in Caddy (1–5 s) as a buffer against traffic spikes.
 
-### Pomiary
+### Measurements
 
-`oha` na turbo i na Angular SSR, te same adresy, zimny i ciepły cache, wynik
-w README. Plan pomiarów i indeksów PostgreSQL: `TODO.md`.
+`oha` against turbo and against Angular SSR, the same addresses, cold and warm
+cache, results in the README. Plan for measurements and PostgreSQL indexes:
+`TODO.md`.
 
-## 10. Wdrożenie
+## 10. Deployment
 
-Nowa usługa `turbo` w `docker-compose.yml` stosu `dspace-iplweb`:
-wolumin socketu PG, assetstore read-only, sieć z `solr` i `backend`.
-Caddy: domena główna → `turbo`, `/server/*` → `backend` (jak dziś),
-`panel.<domena>` → `frontend` (Angular). Rola `dspace_turbo` zakładana skryptem
-w `postgres/initdb` plus jednorazowo na istniejących bazach.
+A new `turbo` service in the `docker-compose.yml` of the `dspace-iplweb` stack:
+the PG socket volume, the assetstore read-only, a network shared with `solr`
+and `backend`. Caddy: main domain → `turbo`, `/server/*` → `backend` (as
+today), `panel.<domain>` → `frontend` (Angular). The `dspace_turbo` role is
+created by a script in `postgres/initdb`, plus once on existing databases.
 
-## 11. Fazy
+## 11. Phases
 
-0. ✅ (2026-12-05) Szkielet: repo, Django, Dockerfile, compose z socketem
-   i utwardzonym `pg_hba`, rola read-only, moduł widoczności i metadanych,
-   **test parytetu z REST** (wszystkie rekordy, pliki, zbiory, kolekcje
-   i metadane publicznych rekordów).
-1. ✅ (2026-12-05) Rekord: `/items`, `/entities`, `/full`, handle, custom URL,
-   pliki (nowe i legacy), miniatury, viewevents, Scholar, Signposting, cache
-   całych stron. Pomiar względem Angulara w `TODO.md`. Otwarte: metadane
-   wirtualne encji (reguła wypierania z `TODO.md`), strona „wycofany” bez
-   porównania z Angularem, tłumaczenie interfejsu na angielski.
-2. ✅ (2026-12-05) Wyszukiwarka (`/search`, parametry `spc.*`, `f.*`,
-   `f.dateIssued.min/.max`, `scope`) i przeglądanie (`/browse/<indeks>`,
-   `bbm.*`, `value`, `startsWith`) z Solra; fasety i sortowania z konfiguracji
-   discovery; HTMX (`hx-boost`) bez wymogu JS; motywy (`docs/motywy.md`).
-   Wyniki i kolejność zgodne z REST (`tests/test_szukaj.py`).
-2a. ✅ (2026-12-05) Serwer handle (`manage.py serwer_handle`): zamiennik
-    serwera CNRI z wtyczką DSpace'a, odpowiedzi bajt w bajt jak CNRI
-    (`docs/serwer-handle.md`).
-3. Strona główna, lista zbiorów, zbiory, kolekcje, strony info, CMS.
-4. Podział turbo/panel: subdomena, Caddy, `dspace.ui.url`, CORS, test
-   kompletu tras, wdrożenie na staging.
-5. Wygląd z silnika appearance dspace-iplweb (palety, tryb ciemny, kontrast
-   AA) i statystyki publiczne.
+0. ✅ (2026-12-05) Skeleton: repo, Django, Dockerfile, compose with the socket
+   and hardened `pg_hba`, read-only role, visibility and metadata module,
+   **parity test against REST** (all items, files, communities, collections
+   and the metadata of public items).
+1. ✅ (2026-12-05) Item: `/items`, `/entities`, `/full`, handle, custom URL,
+   files (new and legacy), thumbnails, viewevents, Scholar, Signposting,
+   full-page cache. Measurement against Angular in `TODO.md`. Open: virtual
+   entity metadata (the displacement rule from `TODO.md`), the "withdrawn" page
+   not compared with Angular, translating the interface into English.
+2. ✅ (2026-12-05) Search (`/search`, parameters `spc.*`, `f.*`,
+   `f.dateIssued.min/.max`, `scope`) and browsing (`/browse/<index>`,
+   `bbm.*`, `value`, `startsWith`) from Solr; facets and sort options from the
+   discovery configuration; HTMX (`hx-boost`) without requiring JS; themes
+   (`docs/themes.md`). Results and order match REST (`tests/test_szukaj.py`).
+2a. ✅ (2026-12-05) Handle server (`manage.py serwer_handle`): a replacement
+    for the CNRI server with the DSpace plugin, responses byte-for-byte as CNRI
+    (`docs/handle-server.md`).
+3. Home page, community list, communities, collections, info pages, CMS.
+4. Turbo/panel split: subdomain, Caddy, `dspace.ui.url`, CORS, test of the
+   full route set, deployment to staging.
+5. Look from the dspace-iplweb appearance engine (palettes, dark mode, AA
+   contrast) and public statistics.
 
-## 12. Otwarte pytania
+## 12. Open questions
 
-- Co anonim widzi dla rekordu wycofanego. REST: 401 (polityki READ zamienione
-  na WITHDRAWN_READ), metadane puste. Angular pokazuje stronę „wycofany”
-  przez uprawnienie STATUS; do sprawdzenia, co dokładnie (rozdz. 5).
-- Nazwy pól `bi_*` w Solrze i dokładny zestaw parametrów URL (rozdz. 6).
-- Czy `latestVersion` filtruje wyszukiwarkę w DSpace 10.
-- Czy któraś ścieżka logowania (Shibboleth, ORCID) wraca na `dspace.ui.url`
-  i musi trafiać do panelu (rozdz. 3).
-- Schemat katalogów assetstore (rozdz. 7).
+- What an anonymous user sees for a withdrawn item. REST: 401 (READ policies
+  replaced with WITHDRAWN_READ), empty metadata. Angular shows a "withdrawn"
+  page via the STATUS permission; what exactly is still to be verified
+  (chapter 5).
+- The `bi_*` field names in Solr and the exact set of URL parameters
+  (chapter 6).
+- Whether `latestVersion` filters search in DSpace 10.
+- Whether any login path (Shibboleth, ORCID) returns to `dspace.ui.url`
+  and must go to the panel (chapter 3).
+- The assetstore directory layout (chapter 7).

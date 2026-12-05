@@ -86,7 +86,7 @@ enough to audit:
 - **Statistics.** Turbo reports page views to DSpace's statistics as Angular
   does. Views served from Turbo's page cache are reported too.
 - **CSS: partial, in progress.** Turbo has its own small stylesheet and a
-  theme mechanism (`TURBO_MOTYW`; see `docs/motywy.md`). A theme can override
+  theme mechanism (`TURBO_MOTYW`; see `docs/themes.md`). A theme can override
   any template and add CSS, a logo and fonts. The next step is an "angular"
   theme that emits the markup and Bootstrap 5 classes the DSpace theme CSS
   expects, so that an existing dspace-angular theme can be partly reused.
@@ -140,7 +140,7 @@ configurators keep the previous `.env` as `.env.bak-<date>`.
 [dspace-iplweb](https://github.com/iplweb/dspace-iplweb) stack. It adds the
 `turbo` service, shares PostgreSQL's socket with it and tightens
 `pg_hba.conf`. For routing the main domain and `panel.<domain>`, see
-`docs/specyfikacja.md`, chapter 3.
+`docs/specification.md`, chapter 3.
 
 **Tests.** The tests run against a live DSpace and compare Turbo with its REST
 API:
@@ -161,13 +161,11 @@ results will appear here when the run finishes.
 
 ## Documentation
 
-These documents are in Polish:
-
-- `docs/specyfikacja.md`: the specification (URL map, visibility rules,
+- `docs/specification.md`: the specification (URL map, visibility rules,
   cache, deployment, phases).
-- `docs/motywy.md`: themes.
-- `docs/serwer-handle.md`: the handle server.
-- `docs/profil-postgresql.md`: the PostgreSQL profile and the indexes in
+- `docs/themes.md`: themes.
+- `docs/handle-server.md`: the handle server.
+- `docs/postgresql-profile.md`: the PostgreSQL profile and the indexes in
   `sql/turbo_indeksy.sql`.
 
 ## License

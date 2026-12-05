@@ -177,7 +177,7 @@ def uuid_rekordu(identyfikator):
 # --- odcisk zmian do klucza cache --------------------------------------------
 
 # Bez "or": przy "or" planner skanuje wszystkie polityki i relacje
-# (docs/profil-postgresql.md, ×100: 10,3 ms → 0,19 ms).
+# (docs/postgresql-profile.md, ×100: 10,3 ms → 0,19 ms).
 SQL_ODCISK = """
     select i.last_modified,
            (select md5(coalesce(string_agg(
@@ -281,7 +281,7 @@ def _pliki(uuid):
 
 # Widoczność, liczność i pierwsze LIMIT_W_GRUPIE w grupie liczy baza:
 # osoba z 19 tys. publikacji nie ściąga metadanych wszystkich
-# (docs/profil-postgresql.md, ×100: ~470 ms → ~25 ms).
+# (docs/postgresql-profile.md, ×100: ~470 ms → ~25 ms).
 SQL_RELACJE = f"""
     with rel as (
         select rt.leftward_type etykieta, r.right_id inny, r.left_place miejsce

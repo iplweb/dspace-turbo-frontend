@@ -1,6 +1,6 @@
 -- Indeksy dla dspace-turbo-frontend w bazie DSpace'a (PostgreSQL 13+).
 --
--- Uzasadnienie i pomiary: docs/profil-postgresql.md.
+-- Uzasadnienie i pomiary: docs/postgresql-profile.md.
 --
 -- Uruchamia WŁAŚCICIEL bazy (rola dspace), nie dspace_turbo (ta tylko czyta):
 --   psql -U dspace -d dspace -f sql/turbo_indeksy.sql

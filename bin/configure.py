@@ -131,7 +131,7 @@ GROUPS = [
                 "TURBO_MOTYW",
                 "Theme directory",
                 "A directory with templates/ "
-                "and static/ overriding the look (docs/motywy.md). Empty = "
+                "and static/ overriding the look (docs/themes.md). Empty = "
                 "built-in look.",
                 "",
             ),
@@ -204,7 +204,7 @@ GROUPS = [
         "Handle server (optional)",
         (
             "manage.py serwer_handle replaces the CNRI handle server "
-            "(docs/serwer-handle.md)."
+            "(docs/handle-server.md)."
         ),
         [
             Field(

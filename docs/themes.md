@@ -1,56 +1,57 @@
-# Motywy: wygląd bez zmiany kodu
+# Themes: changing the look without changing code
 
-Motyw to katalog z dwoma podkatalogami. Wystarczy wskazać go w `.env`:
+A theme is a directory with two subdirectories. Point to it in `.env`:
 
-    TURBO_MOTYW=/sciezka/do/motywu
+    TURBO_MOTYW=/path/to/theme
 
 ```
 motyw/
-  templates/turbo/   szablony, które podmieniasz (tylko te, które chcesz zmienić)
-  static/            obrazki, fonty: {% static 'motyw/logo.svg' %}
+  templates/turbo/   templates you replace (only the ones you want to change)
+  static/            images, fonts: {% static 'motyw/logo.svg' %}
 ```
 
-Szablon z motywu ma pierwszeństwo przed szablonem Turbo o tej samej nazwie.
-Czego nie ma w motywie, zostaje domyślne. Gotowy przykład: `motywy/przyklad/`
-(uruchom z `TURBO_MOTYW=motywy/przyklad`).
+A template from the theme takes precedence over the Turbo template with the same
+name. Anything not in the theme stays the default. A ready example:
+`motywy/przyklad/` (run with `TURBO_MOTYW=motywy/przyklad`).
 
-## Od najprostszego
+## From the simplest
 
-1. **Tylko kolory i czcionki: `turbo/motyw.css`.** Dopisywany po bazowym CSS,
-   więc wystarczy nadpisać zmienne:
+1. **Only colours and fonts: `turbo/motyw.css`.** Appended after the base CSS,
+   so overriding the variables is enough:
 
    ```css
    :root{--akcent:#7a1f3d;--akcent-tlo:#f6e9ee}
    @media (prefers-color-scheme:dark){:root{--akcent:#e59ab6}}
    ```
 
-   Zmienne: `--tlo` (tło strony), `--karta` (nagłówek, pola), `--tekst`,
-   `--cichy` (tekst drugorzędny), `--linia` (obramowania), `--akcent` (linki,
-   przyciski), `--akcent-tlo` (etykiety, filtry).
+   Variables: `--tlo` (page background), `--karta` (header, fields), `--tekst`,
+   `--cichy` (secondary text), `--linia` (borders), `--akcent` (links,
+   buttons), `--akcent-tlo` (labels, filters).
 
-2. **Nagłówek i stopka: `turbo/_naglowek.html`, `turbo/_stopka.html`.** Logo,
-   menu, adres biblioteki. Skopiuj domyślny plik z `turbo/templates/turbo/`
-   i zmień.
+2. **Header and footer: `turbo/_naglowek.html`, `turbo/_stopka.html`.** Logo,
+   menu, library address. Copy the default file from `turbo/templates/turbo/`
+   and change it.
 
-3. **Dodatki w `<head>`: `turbo/_glowa.html`.** Favicon, font z pliku,
-   analityka.
+3. **Extras in `<head>`: `turbo/_glowa.html`.** Favicon, a font from a file,
+   analytics.
 
-4. **Dowolna strona.** Każdy szablon z `turbo/templates/turbo/` można podmienić
-   w całości, np. `rekord.html` (strona rekordu), `_lista_wynikow.html` (jeden
-   wynik na liście wyszukiwania i przeglądania), `szukaj.html`, `home.html`.
-   Kawałki zaczynające się od `_` są wspólne dla wielu stron, więc zmiana
-   działa wszędzie.
+4. **Any page.** Every template in `turbo/templates/turbo/` can be replaced
+   entirely, e.g. `rekord.html` (the item page), `_lista_wynikow.html` (one
+   result in the search and browse lists), `szukaj.html`, `home.html`.
+   Pieces starting with `_` are shared by many pages, so a change applies
+   everywhere.
 
-## Co warto wiedzieć
+## Good to know
 
-- CSS jest wbudowany w stronę (`<style>`), bez osobnego pliku: zero
-  dodatkowych żądań. Trzymaj `motyw.css` małym. Duże obrazki dawaj do `static/`.
-- Pliki ze `static/` są serwowane od razu, bez `collectstatic` (WhiteNoise).
-- Cache stron: klucz zawiera skrót plików szablonów i motywu z chwili startu.
-  Po zmianie motywu **zrestartuj Turbo** (np. `kill -HUP` na gunicornie),
-  a stare strony z cache przestaną być używane.
-- Teksty interfejsu są w szablonach (po polsku), etykiety faset i sortowań
-  w `turbo/templatetags/turbo.py`.
-- Szablony to zwykły język szablonów Django: `{{ zmienna }}`,
-  `{% if %}`, `{% for %}`. Komentarz jednoliniowy `{# … #}` (każda linia
-  osobno).
+- The CSS is inlined in the page (`<style>`), not a separate file: zero
+  extra requests. Keep `motyw.css` small. Put large images in `static/`.
+- Files from `static/` are served right away, without `collectstatic`
+  (WhiteNoise).
+- Page cache: the key contains a hash of the template and theme files taken at
+  startup. After changing the theme, **restart Turbo** (e.g. `kill -HUP` on
+  gunicorn), and old pages in the cache will stop being used.
+- Interface texts are in the templates (in Polish); facet and sort labels are
+  in `turbo/templatetags/turbo.py`.
+- Templates use the ordinary Django template language: `{{ zmienna }}`,
+  `{% if %}`, `{% for %}`. One-line comment `{# … #}` (each line
+  separately).

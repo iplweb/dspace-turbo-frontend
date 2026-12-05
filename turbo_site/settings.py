@@ -44,7 +44,7 @@ WSGI_APPLICATION = "turbo_site.wsgi.application"
 
 # Motyw: katalog z templates/ (podmienia dowolny szablon Turbo, zwykle
 # turbo/motyw.css, turbo/_naglowek.html, turbo/_stopka.html, turbo/_glowa.html)
-# i static/ (logo, fonty). Instrukcja: docs/motywy.md.
+# i static/ (logo, fonty). Instrukcja: docs/themes.md.
 TURBO_MOTYW = (
     (BASE_DIR / _env("TURBO_MOTYW")).resolve() if _env("TURBO_MOTYW") else None
 )
@@ -101,7 +101,7 @@ DATABASES = {
             "options": "-c default_transaction_read_only=on",
             # Parametry wiązane po stronie serwera: psycopg przygotowuje
             # zapytanie po 5 wykonaniach na połączeniu i dalej go nie planuje
-            # (planowanie kosztowało tyle co wykonanie, docs/profil-postgresql.md).
+            # (planowanie kosztowało tyle co wykonanie, docs/postgresql-profile.md).
             # Wymaga trwałych połączeń; nie z PgBouncerem w trybie transakcji.
             "server_side_binding": True,
         },
@@ -188,7 +188,7 @@ else:
     }
 
 # --- serwer handle (manage.py serwer_handle) -----------------------------------
-# Zamiennik serwera CNRI z wtyczką DSpace'a: docs/serwer-handle.md.
+# Zamiennik serwera CNRI z wtyczką DSpace'a: docs/handle-server.md.
 # Katalog serwera handle (privkey.bin, siteinfo.json) — ten sam co dla CNRI.
 TURBO_HANDLE_KATALOG = _env("TURBO_HANDLE_DIR", "/dspace/handle-server")
 # dspace.ui.url: handle wskazuje na <adres>/handle/<prefiks>/<n>.

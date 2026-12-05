@@ -1,123 +1,129 @@
-# Profil PostgreSQL dla Turbo (2026-12-05)
+# PostgreSQL profile for Turbo (2026-12-05)
 
-Co robi baza, gdy Turbo serwuje strony, które indeksy brakują, i czy opłaca się
-denormalizacja. Wynik: **4 indeksy** (`sql/turbo_indeksy.sql`) i **3 poprawki
-zapytań w Turbo** (opisane niżej, jeszcze niewdrożone). Matview odrzucony.
+What the database does when Turbo serves pages, which indexes are missing, and
+whether denormalization pays off. Result: **4 indexes** (`sql/turbo_indeksy.sql`)
+and **3 query fixes in Turbo** (described below, not yet deployed). Matview
+rejected.
 
-> **Korekta (2026-12-06).** Baza demo pochodzi ze zrzutu demo7, który wykonał
-> migrację encji DSpace'a w maju 2018, zanim dopisano do niej indeksy
-> `relationship_by_left_id_idx` i `relationship_by_right_id_idx` (marzec 2019).
-> Pomiary „przed” dla zapytań o relacje (`SQL_RELACJE`, odcisk, powiązania)
-> były więc robione na schemacie **bez indeksów, które zwykła instalacja
-> DSpace'a ma**. Indeks 1 nie jest dodatkowym indeksem Turbo, tylko
-> odtworzeniem brakujących indeksów DSpace'a (pod ich nazwami, `IF NOT
-> EXISTS`). Poprawki zapytań Turbo (odcisk bez `or`, limit powiązań w SQL)
-> pozostają zasadne, ale ich zysk na zwykłej instalacji jest mniejszy niż w
-> tabeli. Pozostałe indeksy (2–4) dotyczą tabel, w których baza demo nie
-> odbiega od schematu DSpace'a. Zgłoszenie do DSpace'a (indeks na
-> `right_id`) odrzucone po recenzji: DSpace go ma.
+> **Correction (2026-12-06).** The demo database comes from the demo7 dump, which
+> ran the DSpace entity migration in May 2018, before the
+> `relationship_by_left_id_idx` and `relationship_by_right_id_idx` indexes were
+> added to it (March 2019). The "before" measurements for relationship queries
+> (`SQL_RELACJE`, fingerprint, related items) were therefore taken on a schema
+> **without indexes that a normal DSpace installation has**. Index 1 is not an
+> extra Turbo index, but a re-creation of the missing DSpace indexes (under
+> their names, `IF NOT EXISTS`). The Turbo query fixes (fingerprint without
+> `or`, the related-items limit in SQL) remain valid, but their gain on a normal
+> installation is smaller than in the table. The other indexes (2–4) concern
+> tables where the demo database does not differ from the DSpace schema. The
+> report to DSpace (an index on `right_id`) was rejected after review: DSpace
+> has it.
 
-## Metoda
+## Method
 
-- Kopia bazy demo (`pg_dump` z `dspace-iplweb-db-1`, PostgreSQL 17) w
-  jednorazowym kontenerze `postgres:17` z `pg_stat_statements`
-  (`track_planning = on`). Wspólna baza demo nie była zmieniana.
-- Turbo (gunicorn, rola `dspace_turbo`, statystyki wyłączone) wskazane na
-  kopię. Przebieg: wszystkie 487 publicznych rekordów (`/items/…` i `/full`),
-  wyszukiwania z filtrami, `/browse/*`, `/home`, `/handle/…`.
-- **Wariant przeskalowany ×100**, bo demo (518 rekordów) mieści się w kilku
-  stronach pamięci i każdy plan jest dobry. Każdy rekord z bundle'ami,
-  plikami, metadanymi, politykami, relacjami i handle skopiowany 99 razy;
-  relacje łączą kopie w obrębie tej samej „kopii repozytorium”. Dodatkowo
-  osoba „gwiazda” (Simmons, Cameron) dostała relacje od wszystkich kopii swoich
-  publikacji: **19 000 publikacji**. Na koniec `dspace.customurl` dla każdego
-  rekordu (demo go nie ma).
+- A copy of the demo database (`pg_dump` from `dspace-iplweb-db-1`,
+  PostgreSQL 17) in a throwaway `postgres:17` container with
+  `pg_stat_statements` (`track_planning = on`). The shared demo database was
+  not changed.
+- Turbo (gunicorn, `dspace_turbo` role, statistics disabled) pointed at the
+  copy. Run: all 487 public items (`/items/…` and `/full`), searches with
+  filters, `/browse/*`, `/home`, `/handle/…`.
+- **A ×100 scaled variant**, because the demo (518 items) fits in a few pages
+  of memory and every plan is good. Every item with its bundles, files,
+  metadata, policies, relationships and handle was copied 99 times;
+  relationships link copies within the same "repository copy". In addition, a
+  "star" person (Simmons, Cameron) got relationships from all copies of their
+  publications: **19,000 publications**. Finally, `dspace.customurl` for every
+  item (the demo has none).
 
   | | demo | ×100 |
   |---|---|---|
-  | item | 518 | 51 800 |
-  | metadatavalue | 8 389 | 741 088 (+51 800 custom URL) |
-  | resourcepolicy | 1 335 | 122 808 |
-  | relationship | 741 | 92 910 |
-  | bitstream | 516 | 24 474 |
-  | handle | 1 141 | 49 354 |
+  | item | 518 | 51,800 |
+  | metadatavalue | 8,389 | 741,088 (+51,800 custom URL) |
+  | resourcepolicy | 1,335 | 122,808 |
+  | relationship | 741 | 92,910 |
+  | bitstream | 516 | 24,474 |
+  | handle | 1,141 | 49,354 |
 
-  To wciąż mała instalacja (duże repozytoria mają miliony wartości metadanych),
-  ale wystarczy, żeby pokazać skany całych tabel.
-- Liczby: mediana po stronie klienta (psycopg, rola `dspace_turbo`), 60
-  rekordów losowych, 3 powtórzenia po rozgrzaniu. Skrypt:
-  `scratchpad/profil/bench.py` (poza repo).
+  This is still a small installation (large repositories have millions of
+  metadata values), but it is enough to show full table scans.
+- Numbers: client-side median (psycopg, `dspace_turbo` role), 60
+  random items, 3 repetitions after warm-up. Script:
+  `scratchpad/profil/bench.py` (outside the repo).
 
-## Na demo: wszystko szybkie
+## On the demo: everything is fast
 
-Przebieg po wszystkich rekordach demo: średnio 0,05–0,23 ms na zapytanie,
-cała strona rekordu ~1,5 ms czasu bazy (8 zapytań). Na danych tej wielkości nie
-ma czego optymalizować — dlatego skalowanie.
+A run over all demo items: on average 0.05–0.23 ms per query, the whole item
+page ~1.5 ms of database time (8 queries). On data of this size there is
+nothing to optimize — hence the scaling.
 
-## Na ×100: wyniki przed i po
+## On ×100: results before and after
 
-„Przed” = schemat DSpace'a bez zmian. „Po” = indeksy z `sql/turbo_indeksy.sql`.
+"Before" = the DSpace schema unchanged. "After" = the indexes from
+`sql/turbo_indeksy.sql`.
 
-| Zapytanie (funkcja Turbo) | Przed | Po | Uwagi |
+| Query (Turbo function) | Before | After | Notes |
 |---|---|---|---|
-| `SQL_ODCISK`, zwykły rekord | 10,3 ms | 7,2 ms | **przy każdym żądaniu, także trafieniu w cache** |
-| `SQL_ODCISK` przepisany (propozycja 1) | 2,7 ms | **0,19 ms** | |
-| `SQL_ODCISK` przepisany, osoba z 19 tys. relacji | 3,0 ms | 1,2 ms | |
-| `SQL_RELACJE`, zwykły rekord | 2,6 ms | **0,07 ms** | indeks 1 |
-| `wczytaj_rekord` (8 zapytań), zwykły rekord | 6,0 ms | 3,3 ms | reszta to planowanie, zob. propozycja 3 |
-| `ostatnie_rekordy(60)` (`/home`) | **141 ms** | **2,2 ms** | indeksy 2 i 3 |
-| custom URL ze stałą numeru pola | 1,9 ms | **0,06 ms** | indeks 4 + propozycja 3 |
-| custom URL obecny (numer pola z podzapytania) | 2,0 ms | 2,1 ms | indeks częściowy nie działa |
-| `wczytaj_rekord`, osoba z 19 tys. relacji | 476 ms | 472 ms | **propozycja 2** |
-| powiązania jednym SQL (propozycja 2), ta sama osoba | 25 ms | 23 ms | |
-| `stan_rekordu`, `skroty_rekordow(20)`, `SQL_PLIKI` | 0,2 / 1,9 / 1,5 ms | bez zmian | `SQL_PLIKI`: 1,15 ms planowania, 0,04 ms wykonania |
+| `SQL_ODCISK`, ordinary item | 10.3 ms | 7.2 ms | **on every request, including cache hits** |
+| `SQL_ODCISK` rewritten (proposal 1) | 2.7 ms | **0.19 ms** | |
+| `SQL_ODCISK` rewritten, person with 19k relationships | 3.0 ms | 1.2 ms | |
+| `SQL_RELACJE`, ordinary item | 2.6 ms | **0.07 ms** | index 1 |
+| `wczytaj_rekord` (8 queries), ordinary item | 6.0 ms | 3.3 ms | the rest is planning, see proposal 3 |
+| `ostatnie_rekordy(60)` (`/home`) | **141 ms** | **2.2 ms** | indexes 2 and 3 |
+| custom URL with a constant field number | 1.9 ms | **0.06 ms** | index 4 + proposal 3 |
+| custom URL current (field number from a subquery) | 2.0 ms | 2.1 ms | the partial index does not work |
+| `wczytaj_rekord`, person with 19k relationships | 476 ms | 472 ms | **proposal 2** |
+| related items in one SQL (proposal 2), same person | 25 ms | 23 ms | |
+| `stan_rekordu`, `skroty_rekordow(20)`, `SQL_PLIKI` | 0.2 / 1.9 / 1.5 ms | unchanged | `SQL_PLIKI`: 1.15 ms planning, 0.04 ms execution |
 
-Strona rekordu z cache (gunicorn, ×100, indeksy założone, odcisk jeszcze
-stary): **8 ms** zamiast 1 ms na demo — prawie cały ten czas to odcisk.
+Item page from the cache (gunicorn, ×100, indexes created, fingerprint still
+the old one): **8 ms** instead of 1 ms on the demo — almost all of that time is
+the fingerprint.
 
-## Indeksy (rekomendowane, `sql/turbo_indeksy.sql`)
+## Indexes (recommended, `sql/turbo_indeksy.sql`)
 
-Rozmiary na ×100; koszt zapisu dotyczy DSpace'a, bo to on pisze do bazy.
+Sizes at ×100; the write cost applies to DSpace, because it is what writes to
+the database.
 
-1. **Brakujące indeksy DSpace'a `relationship_by_left_id_idx` i
-   `relationship_by_right_id_idx`** (zob. korekta na początku). Pierwotnie
-   proponowany `turbo_relationship_right` na `relationship (right_id, type_id)`,
-   1,9 MB. DSpace ma tylko `u_constraint (left_id, type_id, right_id)`, więc
-   każde `right_id = X` (publikacje osoby, osoby jednostki) skanuje całą tabelę.
-   Z indeksem `left_id = X or right_id = X` idzie przez BitmapOr na dwóch
-   indeksach. `type_id` na drugim miejscu, bo DSpace szuka relacji po (prawy
-   rekord, typ) — korzysta też backend. Koszt: wpis na relację, relacje
-   zmieniają się rzadko.
-2. **`turbo_resourcepolicy_read` na `resourcepolicy (dspace_object,
+1. **The missing DSpace indexes `relationship_by_left_id_idx` and
+   `relationship_by_right_id_idx`** (see the correction at the top). Originally
+   proposed: `turbo_relationship_right` on `relationship (right_id, type_id)`,
+   1.9 MB. DSpace has only `u_constraint (left_id, type_id, right_id)`, so
+   every `right_id = X` (a person's publications, an org unit's people) scans
+   the whole table. With the index, `left_id = X or right_id = X` goes through
+   a BitmapOr on two indexes. `type_id` in second place, because DSpace looks
+   up relationships by (right item, type) — the backend benefits too. Cost: one
+   entry per relationship; relationships change rarely.
+2. **`turbo_resourcepolicy_read` on `resourcepolicy (dspace_object,
    epersongroup_id) include (start_date, end_date) where action_id = 0`**,
-   5,5 MB (istniejący `resourcepolicy_object`: 8,4 MB). Pokrywa cały test
-   widoczności Turbo (`exists … action_id = 0 and grupa anonima and daty`):
-   index-only scan, `Heap Fetches: 0`. Bez niego przy wielu obiektach naraz
-   (lista ostatnich) planner haszuje **wszystkie** polityki READ (97 tys.
-   wierszy) przy każdym zapytaniu. Koszt: tylko przy zmianie polityk READ.
-3. **`turbo_item_last_modified` na `item (last_modified)`**, 0,4 MB. `/home`
-   bez niego sortuje wszystkie rekordy. Razem z 2: 141 ms → 2,2 ms.
-   Koszt: aktualizacja przy każdej zmianie rekordu, ale `item` ma jeden
-   wiersz na rekord.
-4. **`turbo_metadatavalue_customurl`** — częściowy na `metadatavalue
-   (text_value) where metadata_field_id = <dspace.customurl>`, 0,4 MB przy
-   51,8 tys. adresów. Numer pola zależy od instalacji, plik składa polecenie
-   przez `\gexec`. Zakładać tylko, gdy instalacja używa custom URL. **Działa
-   dopiero z propozycją 3** (stała w SQL zamiast podzapytania).
+   5.5 MB (the existing `resourcepolicy_object`: 8.4 MB). It covers Turbo's
+   whole visibility test (`exists … action_id = 0 and anonymous group and
+   dates`): index-only scan, `Heap Fetches: 0`. Without it, with many objects
+   at once (the recent list), the planner hashes **all** READ policies (97k
+   rows) on every query. Cost: only when READ policies change.
+3. **`turbo_item_last_modified` on `item (last_modified)`**, 0.4 MB. Without
+   it, `/home` sorts all items. Together with 2: 141 ms → 2.2 ms.
+   Cost: an update on every item change, but `item` has one row per item.
+4. **`turbo_metadatavalue_customurl`** — partial on `metadatavalue
+   (text_value) where metadata_field_id = <dspace.customurl>`, 0.4 MB for
+   51.8k addresses. The field number depends on the installation; the file
+   builds the statement via `\gexec`. Create it only when the installation
+   uses custom URLs. **Works only with proposal 3** (a constant in the SQL
+   instead of a subquery).
 
-Plik jest idempotentny (`IF NOT EXISTS`), `CONCURRENTLY` (nie blokuje zapisów
-DSpace'a), uruchamia właściciel bazy. Sprawdzony dwukrotnym uruchomieniem na
-kopii; wszystkie indeksy `indisvalid`.
+The file is idempotent (`IF NOT EXISTS`), `CONCURRENTLY` (does not block DSpace
+writes), and is run by the database owner. Checked by running it twice on the
+copy; all indexes are `indisvalid`.
 
-## Poprawki w zapytaniach Turbo (do zrobienia w kodzie)
+## Fixes in Turbo queries (to do in the code)
 
-**1. `SQL_ODCISK` (`turbo/rekord.py`): `or` zabija indeksy.**
-`r.dspace_object = i.uuid or r.dspace_object in (podzapytanie)` planner
-wykonuje jako filtr na skanie **wszystkich** polityk (w kolejności klucza
-głównego, 123 tys. wierszy, ~1950 bloków), mimo indeksu `resourcepolicy_object`.
-To samo z `r.left_id = i.uuid or r.right_id = i.uuid` bez indeksu 1. Odcisk
-liczy się przy każdym żądaniu, także trafieniu w cache, więc to najważniejsza
-poprawka. Zamiennik (ta sama semantyka, zmierzony):
+**1. `SQL_ODCISK` (`turbo/rekord.py`): `or` kills the indexes.**
+The planner executes `r.dspace_object = i.uuid or r.dspace_object in (subquery)`
+as a filter on a scan of **all** policies (in primary key order, 123k rows,
+~1950 blocks), despite the `resourcepolicy_object` index. The same with
+`r.left_id = i.uuid or r.right_id = i.uuid` without index 1. The fingerprint
+is computed on every request, including cache hits, so this is the most
+important fix. Replacement (same semantics, measured):
 
 ```sql
 select i.last_modified,
@@ -138,14 +144,15 @@ select i.last_modified,
 from item i where i.uuid = %(uuid)s
 ```
 
-10,3 ms → 0,19 ms (z indeksem 1). Bez indeksu 1 też pomaga (2,7 ms).
+10.3 ms → 0.19 ms (with index 1). It helps without index 1 too (2.7 ms).
 
-**2. `_powiazania` pobiera skróty wszystkich powiązanych, pokazuje 25.**
-`skroty_rekordow` dostaje każdego powiązanego (19 tys. dla osoby-gwiazdy):
-stany 19 tys. rekordów (50 ms), metadane 19 tys. rekordów (156 ms), składanie
-w Pythonie — razem ~470 ms na stronę osoby, rośnie liniowo z liczbą publikacji.
-Propozycja: jedno zapytanie liczy widoczność, liczność i 25 pierwszych w
-grupie po stronie bazy, a `skroty_rekordow` dostaje tylko te ≤25 × liczba grup:
+**2. `_powiazania` fetches summaries of all related items, shows 25.**
+`skroty_rekordow` gets every related item (19k for the star person): the
+states of 19k items (50 ms), the metadata of 19k items (156 ms), assembly in
+Python — in total ~470 ms per person page, growing linearly with the number of
+publications. Proposal: one query computes visibility, the count and the first
+25 per group on the database side, and `skroty_rekordow` gets only those ≤25 ×
+number of groups:
 
 ```sql
 with anonim as (… GRUPY_ANONIMA …),
@@ -165,69 +172,72 @@ widoczne as (
 select etykieta, inny, razem from widoczne where nr <= 25
 ```
 
-23 ms + skróty 25–50 rekordów (~2 ms) zamiast ~470 ms. Uwaga przy wdrożeniu:
-`union all` po obu stronach zakłada, że rekord nie jest w relacji sam ze sobą
-(stąd `left_id <> uuid`), tak jak obecny `or`. Kolejność „miejsca” bierze
-`left_place`/`right_place` jak obecny kod.
+23 ms + summaries of 25–50 items (~2 ms) instead of ~470 ms. Note for
+deployment: `union all` over both sides assumes an item is not in a
+relationship with itself (hence `left_id <> uuid`), like the current `or`. The
+"place" order takes `left_place`/`right_place`, like the current code.
 
-**3. Planowanie: tyle co wykonanie.** Django z psycopg3 domyślnie wiąże
-parametry po stronie klienta, więc każde zapytanie jest planowane od nowa, a
-zapytania Turbo są długie: `id_pola(…)` wkleja podzapytanie o numer pola,
-`GRUPY_ANONIMA` wkleja union kilka razy. Z `pg_stat_statements` (150 stron
-rekordów, ×100): **1364 ms planowania wobec 4957 ms wykonania**, z czego
-~3800 ms to stary odcisk — po poprawce 1 planowanie byłoby większe od
-wykonania. Przykład `SQL_PLIKI`: plan 1,15 ms, wykonanie 0,04 ms. Dwie
-niezależne poprawki:
-- numery pól metadanych (i UUID grupy Anonymous) rozwiązać raz na proces i
-  wstawić do SQL jako stałe (rejestr pól zmienia się tylko przy zmianie
-  schematu metadanych) — krótsze plany i warunek konieczny indeksu 4;
-- w `DATABASES["default"]["OPTIONS"]` włączyć `"server_side_binding": True`
-  (Django ≥ 4.2 z psycopg3): psycopg przygotowuje zapytanie po 5 wykonaniach
-  na połączeniu i dalej nie planuje. Wymaga trwałych połączeń
-  (`CONN_MAX_AGE`), bez PgBouncera w trybie transakcyjnym.
+**3. Planning: as much as execution.** Django with psycopg3 binds parameters
+client-side by default, so every query is planned from scratch, and Turbo's
+queries are long: `id_pola(…)` inlines a subquery for the field number,
+`GRUPY_ANONIMA` inlines a union several times. From `pg_stat_statements` (150
+item pages, ×100): **1364 ms of planning against 4957 ms of execution**, of
+which ~3800 ms is the old fingerprint — after fix 1, planning would exceed
+execution. Example `SQL_PLIKI`: plan 1.15 ms, execution 0.04 ms. Two
+independent fixes:
+- resolve metadata field numbers (and the UUID of the Anonymous group) once per
+  process and put them into the SQL as constants (the field registry changes
+  only when the metadata schema changes) — shorter plans, and a prerequisite
+  for index 4;
+- in `DATABASES["default"]["OPTIONS"]` enable `"server_side_binding": True`
+  (Django ≥ 4.2 with psycopg3): psycopg prepares the query after 5 executions
+  on a connection and stops planning it. Requires persistent connections
+  (`CONN_MAX_AGE`), no PgBouncer in transaction mode.
 
-## Odrzucone
+## Rejected
 
-- **Matview / tabela widoczności** (`turbo_rekord_publiczny`: UUID-y
-  publicznych rekordów). Zmierzone: powiązania osoby-gwiazdy 35 → 21 ms,
-  zwykłe strony bez zysku (test widoczności z indeksem 2 to index-only scan,
-  ułamki ms). Koszt: odświeżanie 34–190 ms przy 52 tys. rekordów, rośnie z
-  bazą; Turbo ma rolę tylko do odczytu, więc odświeżać musiałby cron z rolą
-  właściciela albo triggery na `resourcepolicy`/`item` (DSpace pisze polityki
-  hurtowo, trigger spowalnia jego zapis). Embargo mija o północy bez żadnego
-  zapisu w bazie, więc matview i tak potrzebowałby odświeżenia codziennego.
-  Nieaktualny matview = treść zastrzeżona widoczna publicznie. Zysk nie
-  uzasadnia ryzyka.
-- **`resourcepolicy (dspace_object, action_id, epersongroup_id)`** (kandydat
-  z TODO). Działa (`/home` 13,9 ms), ale indeks 2 robi to samo lepiej
-  (0,47 ms, index-only) i jest mniejszy.
-- **`metadatavalue (dspace_object_id, metadata_field_id, place)`** (kandydat z
-  TODO). Metadane rekordu idą przez istniejący `metadatavalue_object` w
-  ułamku ms (kilka-kilkadziesiąt wierszy na obiekt). `metadatavalue` to
-  najczęściej zapisywana tabela DSpace'a — kolejny indeks to koszt przy każdej
-  edycji, bez zysku.
-- **Indeks `(metadata_field_id, md5(text_value))` dla custom URL.** Działa
-  bez zmian w Turbo, ale obejmuje całe `metadatavalue` (5,8 MB tu, setki MB na
-  dużej bazie) i jest aktualizowany przy każdej wartości metadanych.
-  Częściowy (indeks 4) zajmuje 0,4 MB.
+- **Matview / visibility table** (`turbo_rekord_publiczny`: UUIDs of public
+  items). Measured: the star person's related items 35 → 21 ms, ordinary pages
+  no gain (the visibility test with index 2 is an index-only scan, fractions of
+  a ms). Cost: a refresh takes 34–190 ms at 52k items and grows with the
+  database; Turbo has a read-only role, so the refresh would have to be a cron
+  job with the owner role, or triggers on `resourcepolicy`/`item` (DSpace
+  writes policies in bulk; a trigger slows its writes). An embargo ends at
+  midnight without any write to the database, so the matview would need a daily
+  refresh anyway. A stale matview = restricted content publicly visible. The
+  gain does not justify the risk.
+- **`resourcepolicy (dspace_object, action_id, epersongroup_id)`** (candidate
+  from TODO). It works (`/home` 13.9 ms), but index 2 does the same better
+  (0.47 ms, index-only) and is smaller.
+- **`metadatavalue (dspace_object_id, metadata_field_id, place)`** (candidate
+  from TODO). Item metadata goes through the existing `metadatavalue_object` in
+  a fraction of a ms (a few to a few dozen rows per object). `metadatavalue` is
+  DSpace's most frequently written table — another index is a cost on every
+  edit, with no gain.
+- **An index `(metadata_field_id, md5(text_value))` for custom URL.** Works
+  without changes in Turbo, but covers all of `metadatavalue` (5.8 MB here,
+  hundreds of MB on a large database) and is updated on every metadata value.
+  The partial one (index 4) takes 0.4 MB.
 
-## Przy okazji: duplikaty indeksów w schemacie DSpace'a
+## Side note: duplicate indexes in the DSpace schema
 
-Te same kolumny, osobne indeksy (każdy zapis aktualizuje wszystkie):
+Same columns, separate indexes (every write updates all of them):
 `item`, `bitstream`, `bundle`, `collection`, `community`, `eperson`,
-`epersongroup` mają **trzy** identyczne indeksy na `uuid`
-(`*_pkey`, `*_id_unique`, `*_uuid_key`); po dwa: `handle.handle`,
+`epersongroup` have **three** identical indexes on `uuid`
+(`*_pkey`, `*_id_unique`, `*_uuid_key`); two each: `handle.handle`,
 `doi.doi`, `eperson.email`, `entity_type.label`, `cwf_workflowitem.item_id`,
 `cwf_in_progress_user (workflowitem_id, user_id)`, `relationship_type`.
-To schemat DSpace'a (migracje Flyway), więc Turbo ich nie rusza; do zgłoszenia
-upstream albo do świadomej decyzji przy własnym wdrożeniu.
+This is the DSpace schema (Flyway migrations), so Turbo does not touch them;
+to report upstream, or for a deliberate decision in our own deployment.
 
-## Czego nie zmierzono
+## What was not measured
 
-- Zapytań wyszukiwarki i przeglądania po stronie bazy na ×100: UUID-y przychodzą
-  z Solra wspólnego stosu, a skopiowane rekordy nie są w indeksie Solra.
-  Po stronie bazy listy robią to samo co `skroty_rekordow` (1,9 ms na 20
-  rekordów na ×100) — stała liczba zapytań, nie rośnie z wielkością bazy.
-- Prawdziwej, dużej bazy produkcyjnej — rozkład (ile relacji, ile plików na
-  rekord, ile polityk) może być inny niż kopie demo. Powtórzyć przed
-  wdrożeniem: ten sam skrypt na kopii produkcyjnej.
+- Search and browse queries on the database side at ×100: the UUIDs come
+  from the shared stack's Solr, and the copied items are not in the Solr index.
+  On the database side the lists do the same as `skroty_rekordow` (1.9 ms for
+  20 items at ×100) — a fixed number of queries that does not grow with the
+  size of the database.
+- A real, large production database — the distribution (how many
+  relationships, how many files per item, how many policies) may differ from
+  the demo copies. Repeat before deployment: the same script on a production
+  copy.
