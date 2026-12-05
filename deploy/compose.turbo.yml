@@ -1,0 +1,43 @@
+# Nakładka na docker-compose.yml stosu dspace-iplweb:
+#
+#   docker compose -f docker-compose.yml -f ../dspace-turbo/deploy/compose.turbo.yml up -d
+#
+# UWAGA: zmienia usługę `db` (wolumin socketu + utwardzony pg_hba), więc
+# `up` odtworzy kontener bazy (krótka przerwa). Przed pierwszym uruchomieniem
+# załóż rolę: `make rola` w repo dspace-turbo.
+#
+# Ścieżki względne liczą się od katalogu pierwszego pliku compose (dspace-iplweb).
+
+services:
+  db:
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/turbo/pg_hba.conf
+      - -c
+      - ident_file=/etc/turbo/pg_ident.conf
+    volumes:
+      - pgsocket:/var/run/postgresql
+      - ../dspace-turbo/deploy/postgres:/etc/turbo:ro
+
+  turbo:
+    build: ../dspace-turbo
+    image: ghcr.io/iplweb/dspace-turbo:dev
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      solr: {condition: service_healthy}
+    environment:
+      DSPACE_DB_HOST: /var/run/postgresql
+      DSPACE_DB_USER: dspace_turbo
+      DSPACE_DB_PASSWORD: ${TURBO_DB_PASSWORD:?ustaw TURBO_DB_PASSWORD w .env}
+      DSPACE_REST_URL: http://backend:8080/server
+      DSPACE_SOLR_URL: http://solr:8983/solr
+      TURBO_SECRET_KEY: ${TURBO_SECRET_KEY:?ustaw TURBO_SECRET_KEY w .env}
+      TURBO_ALLOWED_HOSTS: ${TURBO_ALLOWED_HOSTS:-localhost}
+    volumes:
+      - pgsocket:/var/run/postgresql
+    networks: [dspacenet]
+
+volumes:
+  pgsocket:

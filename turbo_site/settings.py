@@ -1,0 +1,99 @@
+"""Ustawienia DSpace Turbo.
+
+Wszystko przychodzi ze zmiennych środowiskowych. Turbo nie ma własnych tabel:
+czyta bazę DSpace'a rolą tylko do odczytu, więc nie ma tu auth, sesji ani
+migracji.
+"""
+
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _env(nazwa, domyslna=None):
+    return os.environ.get(nazwa, domyslna)
+
+
+def _lista(nazwa, domyslna):
+    return [x.strip() for x in _env(nazwa, domyslna).split(",") if x.strip()]
+
+
+SECRET_KEY = _env("TURBO_SECRET_KEY", "dev-tylko-lokalnie-nie-na-produkcje")
+DEBUG = _env("TURBO_DEBUG", "0") == "1"
+ALLOWED_HOSTS = _lista("TURBO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+INSTALLED_APPS = [
+    "django.contrib.staticfiles",
+    "turbo",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
+
+ROOT_URLCONF = "turbo_site.urls"
+WSGI_APPLICATION = "turbo_site.wsgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": ["django.template.context_processors.request"]
+        },
+    }
+]
+
+# Baza DSpace'a. DSPACE_DB_HOST może być katalogiem z Unix socketem
+# (np. /var/run/postgresql) — libpq rozpoznaje go po "/" na początku.
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": _env("DSPACE_DB_HOST", "/var/run/postgresql"),
+        "PORT": _env("DSPACE_DB_PORT", "5432"),
+        "NAME": _env("DSPACE_DB_NAME", "dspace"),
+        "USER": _env("DSPACE_DB_USER", "dspace_turbo"),
+        "PASSWORD": _env("DSPACE_DB_PASSWORD", ""),
+        "CONN_MAX_AGE": 600,
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {
+            # Druga linia obrony obok ALTER ROLE ... default_transaction_read_only:
+            # nawet gdyby rola miała prawa zapisu, sesja Turbo ich nie użyje.
+            "options": "-c default_transaction_read_only=on",
+        },
+    }
+}
+
+# REST DSpace'a: tylko przekierowania na treść plików, viewevents, Signposting
+# i test parytetu. Nigdy do renderowania strony.
+DSPACE_REST_URL = _env("DSPACE_REST_URL", "http://backend:8080/server").rstrip("/")
+DSPACE_SOLR_URL = _env("DSPACE_SOLR_URL", "http://solr:8983/solr").rstrip("/")
+
+# Pola ukryte przed anonimem w całości (metadata.hide.* w dspace.cfg/local.cfg).
+# Muszą się zgadzać z konfiguracją DSpace'a — pilnuje tego test parytetu.
+DSPACE_UKRYTE_POLA = _lista(
+    "DSPACE_HIDDEN_FIELDS", "dc.description.provenance,person.email"
+)
+
+# webui.supported.locales i default.locale z konfiguracji DSpace'a. Pusta lista
+# obsługiwanych = tylko domyślny (jak I18nUtil.getSupportedLocales).
+DSPACE_JEZYK_DOMYSLNY = _env("DSPACE_DEFAULT_LOCALE", "en")
+DSPACE_JEZYKI = _lista("DSPACE_SUPPORTED_LOCALES", "") or [DSPACE_JEZYK_DOMYSLNY]
+
+LANGUAGE_CODE = "pl"
+TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = _env("TURBO_STATIC_ROOT", str(BASE_DIR / "staticroot"))
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"konsola": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["konsola"], "level": _env("TURBO_LOG_LEVEL", "INFO")},
+}

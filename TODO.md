@@ -1,0 +1,94 @@
+# TODO
+
+## Faza 1: metadane wirtualne encji — reguły z REST DSpace'a
+
+- [ ] Wirtualna wartość (relacja encji, `authority = virtual::<id>`) z tym samym
+      `(pole, place)` co wartość z bazy **wypiera ją** w REST: `ItemServiceImpl`
+      kładzie wirtualne na początku listy, sortowanie jest stabilne, a
+      `MetadataConverter` trzyma wartości w `TreeSet` po `place` (pierwsza
+      wygrywa). Przykład w demo: rekord `2d48f798-…`, „Anderson, L” (place 0)
+      znika, w jego miejscu „Ciccarelli, Chiara” z encji. Turbo musi to odtworzyć.
+      Test parytetu na razie pomija takie klucze (`tests/test_parytet_rest.py`).
+
+## Wydajność: pomiary i indeksy PostgreSQL (po fazie 1)
+
+Robimy, gdy jest strona rekordu i wyszukiwarka, czyli gdy jest co mierzyć.
+
+### Pomiar bazowy (2026-12-05, lokalny stos dspace-iplweb, DSpace 10.1, demo)
+
+Strona rekordu `/items/0157eef4-…` (rekord z największą liczbą metadanych):
+
+- Angular: serwer oddaje pustą skorupę (1,1 KB, brak SSR dla rekordu, także
+  dla UA Googlebota, **[do sprawdzenia]** dlaczego). Headless Chromium do
+  pojawienia się tytułu: **1,8 s zimny cache, 0,5 s ciepły**; 57 żądań,
+  w tym 26 do REST; ~1,3 MB (sam `main.js` 605 KB skompresowany).
+- SQL potrzebny do tej samej strony (widoczność, metadane, pliki
+  z politykami, relacje, handle): **~3,3 ms łącznie** (psql przez
+  `docker exec`, bez cache).
+- Do dołożenia po fazie 1: czas renderu szablonu Django, trafienie w cache,
+  wyszukiwarka (Solr) i to samo na dużej bazie.
+
+### Pomiary
+
+- [ ] Benchmark (`oha`) turbo vs Angular SSR na tych samych adresach: strona
+      rekordu prosta i `/full`, Person z wieloma publikacjami, wyszukiwarka
+      z fasetami, browse po autorze, strona główna, kolekcja.
+      Osobno: zimny cache i cache trafiony.
+- [ ] Logowanie zapytań na żądanie (`django-debug-toolbar` lokalnie albo
+      middleware liczące liczbę i czas zapytań). Cel: stała liczba zapytań na
+      stronę, bez N+1.
+- [ ] `pg_stat_statements` na kontenerze `db` i `EXPLAIN (ANALYZE, BUFFERS)`
+      dla każdego zapytania turbo.
+- [ ] **Dane demo są za małe** (518 rekordów, 8,4 tys. metadanych): przy takiej
+      skali każdy plan to seq scan i nic nie widać. Do pomiarów indeksów
+      potrzebna większa baza: kopia klienta albo syntetyczne powielenie demo
+      (np. ×200, ~100 tys. rekordów, ~2 mln `metadatavalue`).
+
+### Kandydaci na indeksy (z przeglądu `pg_indexes`, 2026-12-05; nic nie mierzone)
+
+- [ ] `relationship`: jest tylko unikalny `(left_id, type_id, right_id)`.
+      Brak indeksu od strony `right_id`, a strona Person/OrgUnit/Journal szuka
+      właśnie po `right_id` (np. publikacje danej osoby). Kandydat:
+      `(right_id, type_id)`, ew. z `right_place`.
+- [ ] `resourcepolicy`: są osobne indeksy na `dspace_object`, `action_id`,
+      `epersongroup_id`. Sprawdzenie widoczności to zawsze trójka
+      `dspace_object + action_id = 0 + grupa Anonymous` → kandydat compound
+      `(dspace_object, action_id, epersongroup_id)` albo częściowy
+      `WHERE action_id = 0`.
+- [ ] `metadatavalue`: jest `(dspace_object_id)` i
+      `(metadata_field_id, dspace_object_id)`. Do odczytu całego rekordu
+      w kolejności sprawdzić `(dspace_object_id, metadata_field_id, place)`
+      (covering, bez sortowania). Do `dspace.customurl` lookup po wartości:
+      indeks na `text_value` częściowy dla tego jednego pola.
+- [ ] `item.last_modified`: brak indeksu. Potrzebny, jeśli „ostatnio dodane”
+      albo licznik generacji cache (`max(last_modified)`) idą z bazy, a nie
+      z Solra.
+- [ ] `handle`: dwa identyczne indeksy na `handle` (`handle_handle_key`
+      i `handle_handle_idx`). Nie nasza sprawa, ale warto zgłosić upstream.
+
+### Zasady dla własnych indeksów w bazie DSpace'a
+
+- [ ] Prefiks nazw `turbo_`, żeby nie zderzyć się z przyszłymi migracjami
+      Flyway DSpace'a. Flyway sprawdza sumy kontrolne swoich migracji, nie
+      obce indeksy, ale nazwa może kolidować.
+      **[do sprawdzenia]** czy `dspace database migrate` nic nie psuje.
+- [ ] `CREATE INDEX CONCURRENTLY`, skrypt idempotentny (`IF NOT EXISTS`),
+      zakładany przy wdrożeniu turbo. Rola `dspace_turbo` jest read-only, więc
+      indeksy zakłada właściciel bazy (`dspace`).
+- [ ] Każdy indeks z pomiarem przed i po w tym pliku albo w README.
+
+### Solr przez Unix socket
+
+- [ ] Zmierzyć narzut TCP (sieć dockerowa, keep-alive) vs czas zapytania
+      Solra. Jeśli warto: `jetty-unixdomain-server-10.0.22.jar` + XML
+      konnektora w obrazie `dspace-solr`, socket na woluminie, `httpx` z `uds=`.
+      Backend DSpace'a zostaje na TCP. Szczegóły w spec, rozdz. 2.
+
+## Cache całych stron
+
+Szczegóły w `docs/specyfikacja.md`, rozdz. 9.
+
+- [ ] Middleware/dekorator cache całej strony dla anonimów (opis w spec).
+- [ ] Pomiar trafień w cache (nagłówek `X-Turbo-Cache: hit|miss`).
+- [ ] Ewentualnie mikrocache w Caddy przed turbo (1–5 s) na wypadek fali
+      ruchu (bot, link z mediów społecznościowych).

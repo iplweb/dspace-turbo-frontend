@@ -1,0 +1,31 @@
+[project]
+name = "dspace-turbo"
+version = "0.1.0"
+description = "Lekki, serwerowy frontend (tylko odczyt) do DSpace 10"
+readme = "README.md"
+authors = [
+    { name = "Michał Pasternak", email = "michal.dtz@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "django>=5.2,<5.3",
+    "gunicorn>=23",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 88
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
