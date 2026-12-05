@@ -1,0 +1,1 @@
+<ul class="lista-zbiorow">{% for w in dzieci %}<li><span class="typ">{% if w.rodzaj == "communities" %}Zbiór{% else %}Kolekcja{% endif %}</span> <a href="{{ w.sciezka }}">{{ w.nazwa }}</a>{% if w.krotki_opis %}<p class="cichy">{{ w.krotki_opis }}</p>{% endif %}</li>{% empty %}<li class="pusto">Ten zbiór nie ma podzbiorów ani kolekcji.</li>{% endfor %}</ul>

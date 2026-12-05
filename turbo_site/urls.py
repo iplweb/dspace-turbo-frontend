@@ -1,16 +1,39 @@
 from django.urls import path, re_path
 
-from turbo import views, views_szukaj
+from turbo import views, views_info, views_kontenery, views_statystyki, views_szukaj
 
 # Ścieżki Angulara, które Turbo odsyła do panelu (ta sama ścieżka i query).
-# communities/collections/community-list/info: do czasu fazy 3.
+# Pod communities/collections/statistics/info Turbo obsługuje strony
+# publiczne; resztę tych ścieżek (edycja, formularze) łapią wzorce niżej.
 DO_PANELU = (
     "login|logout|register|forgot|mydspace|submit|import-external|workspaceitems"
     "|workflowitems|admin|access-control|processes|profile|notifications"
     "|suggestions|subscriptions|auditlogs|health|edit-items|external-login"
-    "|review-account|email-confirmation|request-a-copy|statistics|reload"
-    "|communities|collections|community-list|info"
+    "|review-account|email-confirmation|request-a-copy|reload"
+    "|communities|collections|community-list|info|statistics"
 )
+
+
+def _kontenery(rodzaj):
+    """Strony zbioru albo kolekcji: zakładki jak w Angularze."""
+    r = {"rodzaj": rodzaj}
+    return [
+        # create: formularz w panelu (UUID nigdy tak nie wygląda).
+        path(f"{rodzaj}/create", views.do_panelu),
+        path(f"{rodzaj}/<str:uuid>", views_kontenery.kontener, r),
+        path(f"{rodzaj}/<str:uuid>/search", views_kontenery.kontener, r),
+        path(
+            f"{rodzaj}/<str:uuid>/subcoms-cols",
+            views_kontenery.kontener,
+            {**r, "sekcja": "subcoms-cols"},
+        ),
+        path(
+            f"{rodzaj}/<str:uuid>/browse/<str:indeks>",
+            views_kontenery.kontener,
+            {**r, "sekcja": "browse"},
+        ),
+    ]
+
 
 urlpatterns = [
     path("", views.strona_glowna),
@@ -27,6 +50,9 @@ urlpatterns = [
         views.strona_rekordu,
         {"pelny": True},
     ),
+    # Wersje: /items/version/<id> przenosi na rekord; .../versions Angular nie zna.
+    path("items/version/<str:id>", views.wersja),
+    path("items/<str:identyfikator>/versions", views.nie_ma),
     re_path(r"^(items|entities)/.+$", views.do_panelu),
     # Wyszukiwarka i przeglądanie
     path("search", views_szukaj.szukaj),
@@ -34,6 +60,30 @@ urlpatterns = [
     path("browse/<str:id>", views_szukaj.przegladaj),
     path("__turbo__/podpowiedzi", views_szukaj.podpowiedzi),
     re_path(r"^(search|browse)(/.*)?$", views.do_panelu),
+    # Zbiory i kolekcje
+    path("community-list", views_kontenery.lista_zbiorow),
+    *_kontenery("communities"),
+    *_kontenery("collections"),
+    # Statystyki odsłon
+    path("statistics", views_statystyki.statystyki_witryny),
+    path("statistics/items/<str:identyfikator>", views_statystyki.statystyki_rekordu),
+    path(
+        "statistics/entities/<str:typ>/<str:identyfikator>",
+        views_statystyki.statystyki_rekordu,
+    ),
+    path(
+        "statistics/communities/<str:uuid>",
+        views_statystyki.statystyki_kontenera,
+        {"rodzaj": "communities"},
+    ),
+    path(
+        "statistics/collections/<str:uuid>",
+        views_statystyki.statystyki_kontenera,
+        {"rodzaj": "collections"},
+    ),
+    # Informacje (formularz /info/feedback zostaje w panelu)
+    path("info/privacy", views_info.prywatnosc),
+    path("info/end-user-agreement", views_info.regulamin),
     # Handle
     path("handle/<str:prefiks>/<str:sufiks>", views.handle),
     re_path(r"^handle/(?P<prefiks>[^/]+)/(?P<sufiks>[^/]+)/.*$", views.handle),

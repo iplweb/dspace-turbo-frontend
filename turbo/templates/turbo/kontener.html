@@ -1,0 +1,18 @@
+{% extends "turbo/base.html" %}{% load turbo %}
+{% block tytul %}{{ strona.nazwa }} · {{ nazwa_repozytorium }}{% endblock %}
+{% block meta %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ strona.sciezka }}">{% if biezaca != "search" %}
+<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
+{% block tresc %}
+{% if strona.okruszki %}<ol class="okruszki">{% for k in strona.okruszki %}<li><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></li>{% endfor %}</ol>{% endif %}
+<header class="kontener-naglowek">
+<span class="typ">{% if strona.rodzaj == "communities" %}Zbiór{% else %}Kolekcja{% endif %}</span>
+<h1>{{ strona.nazwa }}</h1>
+{% if strona.logo %}<img class="logo-kontenera" src="/__turbo__/miniatura/{{ strona.logo }}" alt="Logo: {{ strona.nazwa }}">{% endif %}
+{% if strona.uri %}<p class="cichy">Stały adres: <a href="{{ strona.uri }}">{{ strona.uri }}</a></p>{% endif %}
+{% if strona.wstep %}<div class="tresc-html">{{ strona.wstep|safe }}</div>{% endif %}
+{% if strona.nowosci %}<h2>Aktualności</h2><div class="tresc-html">{{ strona.nowosci|safe }}</div>{% endif %}
+</header>
+<nav class="zakladki" aria-label="Widoki">{% for id, nazwa, url in zakladki %}<a href="{{ url }}"{% if id == biezaca %} aria-current="page"{% endif %}>{{ nazwa }}</a>{% endfor %}</nav>
+{% include czesc %}
+{% if strona.prawa %}<footer class="prawa tresc-html">{{ strona.prawa|safe }}</footer>{% endif %}
+{% endblock %}

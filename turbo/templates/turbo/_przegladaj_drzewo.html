@@ -1,0 +1,10 @@
+{% load turbo %}{# Słownik hierarchiczny: zaznaczone węzły trafiają do wyszukiwarki jako filtry f.<faseta>=<wartość>,equals — jak w Angularze, bez JS. #}
+<div id="wyniki">
+{% if not kontener %}<h1>Przeglądaj: {{ indeks.id|etykieta }}</h1>{% endif %}
+<form class="drzewo" action="/search" method="get">
+<p class="cichy">Zaznacz tematy, które mają trafić do wyszukiwania jako filtry.</p>
+{% if scope %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
+{% include "turbo/_wezly.html" with wezly=drzewo %}
+<button>Przeglądaj</button>
+</form>
+</div>

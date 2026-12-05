@@ -1,0 +1,7 @@
+{% if rekord.wersje %}
+<h2>Historia wersji</h2>
+<p class="cichy">Oglądasz wersję {{ rekord.numer_wersji }} tego rekordu.</p>
+<table class="wersje"><thead><tr><th scope="col">Wersja</th><th scope="col">Data</th><th scope="col">Opis zmian</th></tr></thead>
+<tbody>{% for w in rekord.wersje %}<tr><td>{% if w.w_archiwum %}<a href="/items/version/{{ w.id }}">{{ w.numer }}</a>{% else %}{{ w.numer }} <span class="cichy">(w przygotowaniu)</span>{% endif %}{% if w.biezaca %} *{% endif %}</td><td>{{ w.data|date:"Y-m-d H:i:s" }}</td><td>{{ w.opis|default:"" }}</td></tr>{% endfor %}</tbody></table>
+<p class="cichy">* wersja, którą oglądasz</p>
+{% endif %}

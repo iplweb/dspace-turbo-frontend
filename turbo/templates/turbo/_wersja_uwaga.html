@@ -1,0 +1,1 @@
+{% with n=rekord.najnowsza_wersja %}{% if n %}<p class="uwaga">To nie jest najnowsza wersja tego rekordu.{% if n.sciezka %} <a href="{{ n.sciezka }}">Najnowsza wersja</a>.{% endif %}</p>{% endif %}{% endwith %}

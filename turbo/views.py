@@ -27,7 +27,12 @@ from turbo.rekord import (
 )
 from turbo.scholar import meta_tagi
 from turbo.uklad import TYPY_PO_POLSKU, sekcje
-from turbo.widocznosc import StanPliku, StanRekordu, widocznosc_pliku
+from turbo.widocznosc import (
+    StanPliku,
+    StanRekordu,
+    stan_rekordu_sql,
+    widocznosc_pliku,
+)
 
 
 def zdrowie(request):
@@ -108,6 +113,43 @@ def strona_rekordu(request, identyfikator, typ=None, pelny=False):
     if cel and odpowiedz.status_code in (200, 304) and request.method == "GET":
         rest.zarejestruj_odslone(request, cel)
     return odpowiedz
+
+
+# --- wersje ------------------------------------------------------------------
+
+SQL_WERSJA = f"""
+    select i.uuid, {stan_rekordu_sql("i")},
+           (select v.text_value from metadatavalue v
+             where v.dspace_object_id = i.uuid
+               and v.metadata_field_id = {id_pola("'dspace.entity.type'")}
+             order by v.place limit 1),
+           (select v.text_value from metadatavalue v
+             where v.dspace_object_id = i.uuid
+               and v.metadata_field_id = {id_pola("'dspace.customurl'")}
+             order by v.place limit 1)
+      from versionitem w join item i on i.uuid = w.item_id
+     where w.versionitem_id = %(id)s
+"""
+
+
+def wersja(request, id):
+    """/items/version/<id>: Angular (VersionPageComponent) przenosi na rekord."""
+    if settings.DSPACE_WERSJE_TYLKO_ADMIN:
+        return do_panelu(request)
+    w = wiersz(SQL_WERSJA, {"id": int(id)}) if id.isdigit() else None
+    if not w:
+        raise Http404
+    uuid, stan, typ, custom_url = w
+    if stan == StanRekordu.BRAK:
+        raise Http404
+    if stan != StanRekordu.PUBLICZNY:
+        return do_panelu(request)
+    return HttpResponseRedirect(sciezka_rekordu(str(uuid), typ, custom_url))
+
+
+def nie_ma(request, *args, **kwargs):
+    """Adres, którego Angular nie zna (np. /items/<id>/versions): 404."""
+    raise Http404
 
 
 # --- handle ------------------------------------------------------------------

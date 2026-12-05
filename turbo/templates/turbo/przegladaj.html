@@ -1,0 +1,5 @@
+{% extends "turbo/base.html" %}{% load turbo %}
+{% block tytul %}Przeglądaj: {{ indeks.id|etykieta }}{% if wartosc %} · {{ wartosc }}{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
+{% block tresc %}
+{% include czesc %}
+{% endblock %}

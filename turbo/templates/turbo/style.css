@@ -78,3 +78,18 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--akcent);border-rad
 .szukajka-duza input{font-size:1.15rem;padding:.75rem 1rem;border-radius:10px}
 .szukajka-duza{max-width:none;margin-bottom:.8rem}
 .naglowek .podpowiedzi{min-width:min(34rem,92vw)}
+/* Zbiory, kolekcje, słowniki, statystyki, wersje, strony informacyjne. */
+.tresc-html{max-width:46rem}.tresc-html img{max-width:100%;height:auto}
+.kontener-naglowek{border-bottom:1px solid var(--linia);padding-bottom:1rem;margin-bottom:1rem}
+.logo-kontenera{max-width:14rem;max-height:8rem;display:block;margin:.5rem 0}
+.zakladki{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:0 0 1.2rem;font-size:.95rem}
+.zakladki a{text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+.zakladki [aria-current]{color:var(--tekst);border-bottom-color:var(--akcent);font-weight:650}
+.lista-zbiorow{list-style:none;padding-left:0}.lista-zbiorow .lista-zbiorow{padding-left:1.4rem}
+.lista-zbiorow li{padding:.3rem 0}.lista-zbiorow p{margin:.1rem 0 0}.lista-zbiorow summary p{margin-left:1.1rem}
+.lista-zbiorow summary,.drzewo summary{cursor:pointer}
+.drzewo ul{list-style:none;padding-left:1.4rem}.drzewo>ul{padding-left:0}.drzewo li{padding:.15rem 0}
+.drzewo button{margin-top:1rem}
+.statystyki,.wersje{max-width:40rem;margin-bottom:1rem}.statystyki td{text-align:right;width:8rem}
+.uwaga{background:var(--akcent-tlo);border-left:4px solid var(--akcent);padding:.6rem .9rem;border-radius:4px}
+.prawa{margin-top:2rem;border-top:1px solid var(--linia);padding-top:1rem;font-size:.9rem;color:var(--cichy)}

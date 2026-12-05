@@ -1,0 +1,8 @@
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ tytul }} · {{ nazwa_repozytorium }}{% endblock %}
+{% block tresc %}
+<article class="info tresc-html">
+<h1>{{ tytul }}</h1>
+{% if tekst %}{{ tekst|safe }}{% else %}{% include domyslny %}{% endif %}
+</article>
+{% endblock %}

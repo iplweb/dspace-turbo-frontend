@@ -1,0 +1,26 @@
+{% load turbo %}{# hx-boost: linki i formularz w #wyniki podmieniają tylko ten obszar; bez JS działają zwykłe przeładowania. #}
+<div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
+<form class="szukaj-glowne" action="{{ akcja }}" method="get">
+<input type="search" name="query" value="{{ zapytanie }}" placeholder="{% if scope %}Szukaj w tym miejscu{% else %}Szukaj{% endif %}" aria-label="Szukaj">
+{% for k, v in ukryte %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<button>Szukaj</button>
+</form>
+<div class="uklad">
+<aside class="boczny fasety">
+{% for nazwa, wartosci, rozwin in fasety %}
+<h2>{{ nazwa|etykieta }}</h2>
+<ul>{% for w, url, wybrana in wartosci %}<li{% if wybrana %} class="wybrana"{% endif %}><a href="{{ url }}" rel="nofollow">{{ w.etykieta|typ_pl|default:w.etykieta }}</a> <span class="cichy">{{ w.liczba }}</span></li>{% endfor %}</ul>
+{% if rozwin %}<a class="cichy" href="{{ rozwin }}" rel="nofollow">więcej…</a>{% endif %}
+{% endfor %}
+</aside>
+<div class="tresc">
+{% if filtry %}<p class="filtry">{% for f, url in filtry %}<a class="filtr" href="{{ url }}" rel="nofollow" title="Usuń filtr">{{ f.nazwa|etykieta }}: {{ f.etykieta|typ_pl|default:f.etykieta }} ×</a>{% endfor %}</p>{% endif %}
+<div class="pasek">
+<span class="cichy">{% if paginacja.razem %}{{ paginacja.od }}–{{ paginacja.do }} z {{ paginacja.razem }}{% else %}Brak wyników{% endif %}</span>
+<details class="sortowanie"><summary>Sortuj</summary>{% for n, k, url, wybrane in sortowania %}<a href="{{ url }}" rel="nofollow"{% if wybrane %} aria-current="true"{% endif %}>{{ n|etykieta }}{% if n != "score" %} {% if k == "asc" %}↑{% else %}↓{% endif %}{% endif %}</a>{% endfor %}</details>
+</div>
+{% include "turbo/_lista_wynikow.html" %}
+{% include "turbo/_paginacja.html" %}
+</div>
+</div>
+</div>

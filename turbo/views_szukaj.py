@@ -5,7 +5,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils.http import urlencode
 
-from turbo import solr
+from turbo import slowniki, solr
 from turbo.baza import wiersz
 from turbo.cache import cache_strony
 from turbo.metadane import jezyk_dspace
@@ -78,18 +78,20 @@ def _paginacja(request, prefiks, strona, na_stronie, razem):
 # --- wyszukiwarka ------------------------------------------------------------------
 
 
-@cache_strony(_odcisk_listy, ttl=300, max_age=30)
-def szukaj(request, configuration=None):
-    if configuration not in (None, "default"):
-        # Inne konfiguracje discovery (workspace, workflow, …) są w panelu.
-        return do_panelu(request)
+def kontekst_wyszukiwania(request, *, scope=None, konfiguracja="default"):
+    """Wyniki, fasety, filtry i paginacja jak w ds-search Angulara.
+
+    ``scope``: UUID zbioru albo kolekcji (strony zbiorów podają go same, jak
+    Angular z ``hideScopeInUrl``; /search bierze go z adresu).
+    ``konfiguracja``: konfiguracja discovery (sortowanie domyślne).
+    """
     get = request.GET
-    kfg = solr.konfiguracja()
+    kfg = solr.konfiguracja(konfiguracja)
     zapytanie = get.get("query", "")
     filtry = solr.filtry_z_adresu(get)
     strona = _liczba(get, "spc.page", 1)
     na_stronie = _liczba(get, "spc.rpp", 10, maksimum=100)
-    # Jak Angular: domyślnie pierwsza opcja sortowania konfiguracji (trafność).
+    # Jak Angular: domyślnie pierwsza opcja sortowania konfiguracji.
     pole_sort = get.get("spc.sf") or kfg.sortowania[0][0]
     if pole_sort not in [n for n, _ in kfg.sortowania]:
         pole_sort = kfg.sortowania[0][0]
@@ -97,7 +99,6 @@ def szukaj(request, configuration=None):
         get.get("spc.sd") or dict(kfg.sortowania).get(pole_sort, "desc")
     ).lower()
     kierunek = "asc" if kierunek == "asc" else "desc"
-    scope = jako_uuid(get.get("scope", "")) or None
 
     wynik = solr.szukaj(
         zapytanie=zapytanie,
@@ -107,6 +108,7 @@ def szukaj(request, configuration=None):
         na_stronie=na_stronie,
         sortowanie=f"{solr.pole_sortowania(pole_sort)} {kierunek}",
         rozwin=get.get("rozwin"),
+        konfiguracja_discovery=konfiguracja,
     )
     skroty = skroty_rekordow(
         wynik.uuidy, jezyk_dspace(request.LANGUAGE_CODE), z_opisem=True
@@ -140,33 +142,41 @@ def szukaj(request, configuration=None):
             get2.setlist(klucz, pozostale)
         return f"{request.path}?{get2.urlencode()}" if get2 else request.path
 
+    return {
+        "akcja": request.path,
+        "zapytanie": zapytanie,
+        "scope": scope,
+        "wyniki": [skroty[u] for u in wynik.uuidy if u in skroty],
+        "fasety": fasety,
+        "filtry": [(f, bez_filtra(f)) for f in filtry],
+        "paginacja": _paginacja(request, "spc", strona, na_stronie, wynik.razem),
+        "sortowania": [
+            (
+                n,
+                k,
+                _adres(request, spc__sf=n, spc__sd=k.upper(), spc__page=None),
+                n == pole_sort and k == kierunek,
+            )
+            for n, domyslny in kfg.sortowania
+            for k in (("desc",) if n == "score" else ("asc", "desc"))
+        ],
+        "ukryte": [
+            (k, v)
+            for k in request.GET
+            if k not in ("query", "spc.page")
+            for v in request.GET.getlist(k)
+        ],
+    }
+
+
+@cache_strony(_odcisk_listy, ttl=300, max_age=30)
+def szukaj(request, configuration=None):
+    if configuration not in (None, "default"):
+        # Inne konfiguracje discovery (workspace, workflow, …) są w panelu.
+        return do_panelu(request)
+    scope = jako_uuid(request.GET.get("scope", "")) or None
     return render(
-        request,
-        "turbo/szukaj.html",
-        {
-            "zapytanie": zapytanie,
-            "scope": scope,
-            "wyniki": [skroty[u] for u in wynik.uuidy if u in skroty],
-            "fasety": fasety,
-            "filtry": [(f, bez_filtra(f)) for f in filtry],
-            "paginacja": _paginacja(request, "spc", strona, na_stronie, wynik.razem),
-            "sortowania": [
-                (
-                    n,
-                    k,
-                    _adres(request, spc__sf=n, spc__sd=k.upper(), spc__page=None),
-                    n == pole_sort and k == kierunek,
-                )
-                for n, domyslny in kfg.sortowania
-                for k in (("desc",) if n == "score" else ("asc", "desc"))
-            ],
-            "ukryte": [
-                (k, v)
-                for k in request.GET
-                if k not in ("query", "spc.page")
-                for v in request.GET.getlist(k)
-            ],
-        },
+        request, "turbo/szukaj.html", kontekst_wyszukiwania(request, scope=scope)
     )
 
 
@@ -175,29 +185,41 @@ def szukaj(request, configuration=None):
 LITERY = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
-@cache_strony(_odcisk_listy, ttl=300, max_age=30)
-def przegladaj(request, id):
+def kontekst_przegladania(request, id, *, scope=None):
+    """(szablon częściowy, kontekst) dla indeksu ``id``; 404 dla nieznanego.
+
+    ``scope``: zbiór albo kolekcja (zakładka „Przeglądaj” na ich stronach).
+    """
     kfg = solr.konfiguracja()
     indeks = kfg.indeksy.get(id)
     if indeks is None:
         raise Http404
+    jezyk = jezyk_dspace(request.LANGUAGE_CODE)
     if indeks.rodzaj == "hierarchicalBrowse":
-        return do_panelu(request)  # słowniki kontrolowane: na razie panel
+        return "turbo/_przegladaj_drzewo.html", {
+            "indeks": indeks,
+            "scope": scope,
+            "drzewo": slowniki.drzewo(indeks.slownik),
+            "faseta": indeks.faseta,
+        }
     get = request.GET
     strona = _liczba(get, "bbm.page", 1)
     na_stronie = _liczba(get, "bbm.rpp", 20, maksimum=100)
     malejaco = (get.get("bbm.sd") or indeks.porzadek).upper() == "DESC"
     prefiks = (get.get("startsWith") or "").strip() or None
     wartosc = get.get("value")
-    jezyk = jezyk_dspace(request.LANGUAGE_CODE)
     kontekst = {
         "indeks": indeks,
+        "scope": scope,
         "prefiks": prefiks,
         "wartosc": wartosc,
         "litery": [
             (lit, _adres(request, startsWith=lit, bbm__page=None)) for lit in LITERY
         ],
         "bez_prefiksu": _adres(request, startsWith=None, bbm__page=None),
+        "wszystkie_wartosci": _adres(
+            request, value=None, authority=None, bbm__page=None
+        ),
         "kierunki": [
             ("Rosnąco", _adres(request, bbm__sd="ASC", bbm__page=None), not malejaco),
             ("Malejąco", _adres(request, bbm__sd="DESC", bbm__page=None), malejaco),
@@ -207,10 +229,14 @@ def przegladaj(request, id):
     if indeks.rodzaj == "valueList" and wartosc is None:
         # Lista wartości: facet.offset zamiast numeru strony.
         wartosci, wiecej = solr.wartosci_indeksu(
-            indeks, od=(strona - 1) * na_stronie, ile=na_stronie, prefiks=prefiks
+            indeks,
+            od=(strona - 1) * na_stronie,
+            ile=na_stronie,
+            prefiks=prefiks,
+            scope=scope,
         )
         kontekst["wartosci"] = [
-            (w, f"/browse/{indeks.id}?{urlencode({'value': w.wartosc})}")
+            (w, _adres(request, value=w.wartosc, startsWith=None, bbm__page=None))
             for w in wartosci
         ]
         kontekst["paginacja"] = {
@@ -220,7 +246,7 @@ def przegladaj(request, id):
             else None,
             "nastepna": _adres(request, bbm__page=str(strona + 1)) if wiecej else None,
         }
-        return render(request, "turbo/przegladaj_wartosci.html", kontekst)
+        return "turbo/_przegladaj_wartosci.html", kontekst
 
     uuidy, razem = solr.rekordy_indeksu(
         indeks,
@@ -229,12 +255,22 @@ def przegladaj(request, id):
         strona=strona,
         na_stronie=na_stronie,
         malejaco=malejaco,
+        scope=scope,
     )
     skroty = skroty_rekordow(uuidy, jezyk, z_opisem=True)
     kontekst["wyniki"] = [skroty[u] for u in uuidy if u in skroty]
     kontekst["paginacja"] = _paginacja(request, "bbm", strona, na_stronie, razem)
     kontekst["lata"] = indeks.typ_danych == "date"
-    return render(request, "turbo/przegladaj_rekordy.html", kontekst)
+    return "turbo/_przegladaj_rekordy.html", kontekst
+
+
+@cache_strony(_odcisk_listy, ttl=300, max_age=30)
+def przegladaj(request, id):
+    # Angular przyjmuje zakres także w adresie (?scope=<uuid>).
+    scope = jako_uuid(request.GET.get("scope", "")) or None
+    szablon, kontekst = kontekst_przegladania(request, id, scope=scope)
+    kontekst["czesc"] = szablon
+    return render(request, "turbo/przegladaj.html", kontekst)
 
 
 # --- podpowiedzi przy pisaniu (nagłówek i strona główna) ---------------------------

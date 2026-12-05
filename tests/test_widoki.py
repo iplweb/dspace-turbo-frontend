@@ -151,8 +151,12 @@ def test_stare_adresy_plikow(klient):
         "/admin/registries/metadata",
         "/workflowitems/12/edit",
         "/items/abc/edit",
-        "/community-list",
-        "/communities/abc",
+        "/communities/create",
+        "/communities/abc/edit",
+        "/collections/abc/delete",
+        "/info/feedback",
+        "/statistics/workflow",
+        "/statistics/foo/00000000-0000-0000-0000-000000000000",
     ],
 )
 def test_sciezki_do_panelu(klient, sciezka):

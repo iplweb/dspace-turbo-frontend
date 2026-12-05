@@ -111,8 +111,9 @@ def test_rekordy_autora_jak_rest(klient, rest):
     assert _uuidy(html) == [i["uuid"] for i in dane["_embedded"]["items"]]
 
 
-def test_hierarchiczne_do_panelu(klient):
-    assert klient.get("/browse/srsc").status_code == 302
+def test_hierarchiczne_w_turbo(klient):
+    """Słowniki hierarchiczne: Turbo pokazuje drzewo (test_slowniki_info.py)."""
+    assert klient.get("/browse/srsc").status_code == 200
 
 
 def test_fq_negacji_lokalnych_parametrow():

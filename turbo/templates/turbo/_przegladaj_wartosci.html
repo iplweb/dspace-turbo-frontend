@@ -1,12 +1,8 @@
-{% extends "turbo/base.html" %}{% load turbo %}
-{% block tytul %}Przeglądaj: {{ indeks.id|etykieta }} · {{ nazwa_repozytorium }}{% endblock %}
-{% block tresc %}
-<div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
-<h1>Przeglądaj: {{ indeks.id|etykieta }}</h1>
+{% load turbo %}<div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
+{% if not kontener %}<h1>Przeglądaj: {{ indeks.id|etykieta }}</h1>{% endif %}
 {% include "turbo/_litery.html" %}
 <ul class="lista">
 {% for w, url in wartosci %}<li><a href="{{ url }}">{{ w.wartosc }}</a> <span class="cichy">{{ w.liczba }}</span></li>{% empty %}<li class="pusto">Brak wartości{% if prefiks %} na „{{ prefiks }}”{% endif %}.</li>{% endfor %}
 </ul>
 {% include "turbo/_paginacja.html" %}
 </div>
-{% endblock %}

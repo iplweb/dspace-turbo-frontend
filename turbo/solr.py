@@ -91,6 +91,9 @@ class IndeksPrzegladania:
     numer_sortowania: int | None  # M z bi_sort_M_sort dla flatBrowse
     porzadek: str  # ASC / DESC
     typ_danych: str | None
+    # hierarchicalBrowse: słownik kontrolowany i faseta do filtra wyszukiwarki
+    slownik: str | None = None
+    faseta: str | None = None
 
 
 @dataclass
@@ -100,18 +103,20 @@ class Konfiguracja:
     indeksy: dict[str, IndeksPrzegladania] = field(default_factory=dict)
 
 
-def konfiguracja() -> Konfiguracja:
+def konfiguracja(nazwa="default") -> Konfiguracja:
     """Fasety, sortowania i indeksy przeglądania danej instalacji DSpace'a.
 
+    ``nazwa``: konfiguracja discovery (``default``, a na stronach zbiorów
+    i kolekcji ``community`` / ``collection`` — inne domyślne sortowanie).
     To konfiguracja, nie dane na żądanie: pobieramy z REST raz na godzinę.
     """
-    klucz = "turbo:konfiguracja-discovery"
+    klucz = f"turbo:konfiguracja-discovery:{nazwa}"
     if (k := cache.get(klucz)) is not None:
         return k
     from turbo.rest import klient as rest
 
     k = Konfiguracja()
-    fasety = rest().get("/api/discover/facets", params={"configuration": "default"})
+    fasety = rest().get("/api/discover/facets", params={"configuration": nazwa})
     fasety.raise_for_status()
     for f in fasety.json()["_embedded"]["facets"]:
         k.fasety.append(
@@ -122,7 +127,7 @@ def konfiguracja() -> Konfiguracja:
                 bool(f.get("openByDefault")),
             )
         )
-    szukaj = rest().get("/api/discover/search").json()
+    szukaj = rest().get("/api/discover/search", params={"configuration": nazwa}).json()
     k.sortowania = [
         (s["name"], s.get("sortOrder", "desc")) for s in szukaj["sortOptions"]
     ]
@@ -136,6 +141,8 @@ def konfiguracja() -> Konfiguracja:
             sortowania.index(b["id"]) + 1 if b["id"] in sortowania else None,
             (b.get("order") or "ASC").upper(),
             b.get("dataType"),
+            b.get("vocabulary"),
+            b.get("facetType"),
         )
     cache.set(klucz, k, 3600)
     return k
@@ -312,8 +319,9 @@ def szukaj(
     na_stronie=10,
     sortowanie=None,
     rozwin=None,
+    konfiguracja_discovery="default",
 ) -> Wynik:
-    kfg = konfiguracja()
+    kfg = konfiguracja(konfiguracja_discovery)
     parametry = [
         ("q", zapytanie.strip() or "*:*"),
         ("fl", "search.resourceid"),
@@ -395,7 +403,13 @@ class WartoscIndeksu:
 
 
 def wartosci_indeksu(
-    indeks: IndeksPrzegladania, *, od=0, ile=20, prefiks=None, malejaco=False
+    indeks: IndeksPrzegladania,
+    *,
+    od=0,
+    ile=20,
+    prefiks=None,
+    malejaco=False,
+    scope=None,
 ):
     """Lista wartości (autorzy, tematy) alfabetycznie, z liczbą rekordów."""
     pole = f"bi_{indeks.numer}_dis_filter"
@@ -412,6 +426,8 @@ def wartosci_indeksu(
     ]
     if prefiks:
         parametry.append(("facet.prefix", prefiks.lower()))
+    if scope:
+        parametry.append(("fq", fq_zakresu(scope)))
     surowe = zapytaj(parametry)["facet_counts"]["facet_fields"][pole]
     wartosci = []
     for w, n in zip(surowe[::2], surowe[1::2]):
@@ -431,6 +447,7 @@ def rekordy_indeksu(
     strona=1,
     na_stronie=20,
     malejaco=False,
+    scope=None,
 ):
     """Rekordy: dla wartości (autor X) albo cały indeks płaski (tytuł, data)."""
     numer_sortowania = indeks.numer_sortowania or 1
@@ -443,6 +460,8 @@ def rekordy_indeksu(
         ("rows", str(na_stronie)),
         ("sort", f"{pole_sort} {'desc' if malejaco else 'asc'}"),
     ]
+    if scope:
+        parametry.append(("fq", fq_zakresu(scope)))
     if wartosc is not None:
         parametry.append(
             ("fq", f"{{!term f=bi_{indeks.numer}_dis_value_filter}}{wartosc}")

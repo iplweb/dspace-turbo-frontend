@@ -1,0 +1,7 @@
+{% extends "turbo/base.html" %}
+{% block tytul %}Zbiory i kolekcje · {{ nazwa_repozytorium }}{% endblock %}
+{% block tresc %}
+<h1>Zbiory i kolekcje</h1>
+<p class="cichy">Wszystkie zbiory w repozytorium i ich kolekcje.</p>
+{% include "turbo/_drzewo_zbiorow.html" with wezly=zbiory %}
+{% endblock %}

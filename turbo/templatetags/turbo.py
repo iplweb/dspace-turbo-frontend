@@ -15,6 +15,7 @@ ETYKIETY = {
     "title": "Tytuł",
     # indeksy przeglądania
     "dateissued": "Data wydania",
+    "srsc": "Kategoria tematyczna",
     # sortowania
     "score": "Trafność",
     "dc.title": "Tytuł",

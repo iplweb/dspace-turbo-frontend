@@ -1,0 +1,10 @@
+{% extends "turbo/base.html" %}
+{% block tytul %}Statystyki · {{ nazwa_repozytorium }}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex,follow">{% endblock %}
+{% block tresc %}
+<h1>Statystyki: {{ nazwa_repozytorium }}</h1>
+{% if punkty %}<h2>Wszystkie odsłony</h2>
+<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">Odsłony</th></tr></thead>
+<tbody>{% for tytul, url, n in punkty %}<tr><th scope="row">{% if url %}<a href="{{ url }}">{{ tytul }}</a>{% else %}{{ tytul }}{% endif %}</th><td>{{ n }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="pusto">Brak danych.</p>{% endif %}
+{% endblock %}

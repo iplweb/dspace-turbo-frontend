@@ -5,6 +5,7 @@
 <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ rekord.sciezka }}">{% endblock %}
 {% block tresc %}
 {% include "turbo/_okruszki.html" %}
+{% include "turbo/_wersja_uwaga.html" %}
 {% if typ_po_polsku %}<span class="typ">{{ typ_po_polsku }}</span>{% endif %}
 <h1>{{ rekord.nazwa }}</h1>
 <div class="uklad">
@@ -22,6 +23,7 @@
 <h2>Kolekcje</h2>
 {% for k in rekord.kolekcje %}<p><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></p>{% endfor %}
 {% endif %}
+{% include "turbo/_wersje.html" %}
 </div>
 </div>
 {% endblock %}

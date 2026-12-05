@@ -9,6 +9,8 @@ import uuid as uuid_mod
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from django.conf import settings
+
 from turbo.baza import id_pola, wiersz, wiersze
 from turbo.metadane import SQL_METADANE, Wartosc, metadane_obiektu, przefiltruj
 from turbo.widocznosc import (
@@ -105,6 +107,20 @@ class Kontener:
 
 
 @dataclass
+class Wersja:
+    """Wiersz historii wersji (ds-item-versions w Angularze)."""
+
+    id: int  # versionitem_id: adres /items/version/<id>
+    numer: int
+    data: object
+    opis: str | None
+    biezaca: bool
+    # Rekord wersji w archiwum; False = w przygotowaniu (bez linku).
+    w_archiwum: bool
+    sciezka: str | None  # strona rekordu wersji, gdy publiczny
+
+
+@dataclass
 class Rekord:
     uuid: str
     stan: StanRekordu
@@ -116,6 +132,18 @@ class Rekord:
     powiazania: list[GrupaPowiazan] = field(default_factory=list)
     kolekcje: list[Kontener] = field(default_factory=list)
     okruszki: list[Kontener] = field(default_factory=list)
+    wersje: list[Wersja] = field(default_factory=list)
+
+    @property
+    def najnowsza_wersja(self):
+        """Najnowsza wersja, gdy ten rekord nią nie jest (komunikat na górze)."""
+        if self.wersje and not self.wersje[0].biezaca:
+            return self.wersje[0]
+        return None
+
+    @property
+    def numer_wersji(self):
+        return next((w.numer for w in self.wersje if w.biezaca), None)
 
     def wartosci(self, *pola):
         return [w.wartosc for p in pola for w in self.metadane.get(p, [])]
@@ -195,7 +223,13 @@ SQL_ODCISK = """
                 select r.id from relationship r where r.left_id = i.uuid
                 union all
                 select r.id from relationship r
-                 where r.right_id = i.uuid and r.left_id <> i.uuid) x)
+                 where r.right_id = i.uuid and r.left_id <> i.uuid) x),
+           (select count(*) || ':' || coalesce(max(w.versionitem_id), 0)
+              || ':' || coalesce(max(w.version_summary), '')
+              from versionitem w
+             where w.versionhistory_id = (select v.versionhistory_id
+                                            from versionitem v
+                                           where v.item_id = i.uuid limit 1))
       from item i where i.uuid = %(uuid)s
 """
 
@@ -205,7 +239,9 @@ def odcisk_rekordu(uuid):
 
     Zmiana polityki nie zawsze podbija item.last_modified, a embargo mija
     o północy — dlatego polityki wprost i data dnia w kluczu (patrz widok).
-    Zmiana nazwy powiązanego rekordu tego odcisku nie zmienia: łapie ją TTL.
+    Nowa wersja rekordu zmienia odcisk starej (komunikat „to nie jest
+    najnowsza wersja”). Zmiana nazwy powiązanego rekordu tego odcisku nie
+    zmienia: łapie ją TTL.
     """
     w = wiersz(SQL_ODCISK, {"uuid": uuid})
     return "|".join(str(x) for x in w) if w else None
@@ -495,6 +531,43 @@ def _kolekcje_i_okruszki(uuid):
     return kolekcje, okruszki + [kolekcje[0]]
 
 
+# Kolejność jak VersionDAOImpl.findVersionsWithItems: numer malejąco,
+# tylko wersje z rekordem. Pierwsza = najnowsza (VersionHistoryService).
+SQL_WERSJE = f"""
+    select w.versionitem_id, w.version_number, w.version_date, w.version_summary,
+           w.item_id = %(uuid)s, i.in_archive and not i.withdrawn, i.uuid,
+           {stan_rekordu_sql("i")},
+           (select v.text_value from metadatavalue v
+             where v.dspace_object_id = i.uuid
+               and v.metadata_field_id = {id_pola("'dspace.entity.type'")}
+             order by v.place limit 1)
+      from versionitem w
+      join item i on i.uuid = w.item_id
+     where w.versionhistory_id = (select v.versionhistory_id from versionitem v
+                                   where v.item_id = %(uuid)s limit 1)
+     order by w.version_number desc
+"""
+
+
+def wersje_rekordu(uuid, kursor=None) -> list[Wersja]:
+    if settings.DSPACE_WERSJE_TYLKO_ADMIN:
+        return []
+    return [
+        Wersja(
+            id_,
+            numer,
+            data,
+            opis,
+            biezaca,
+            w_archiwum,
+            sciezka_rekordu(str(u), typ) if stan == StanRekordu.PUBLICZNY else None,
+        )
+        for id_, numer, data, opis, biezaca, w_archiwum, u, stan, typ in wiersze(
+            SQL_WERSJE, {"uuid": uuid}, kursor
+        )
+    ]
+
+
 def wczytaj_rekord(uuid, *, jezyk=None, pelny=True) -> Rekord | None:
     """Rekord do wyświetlenia. Dla niepublicznego tylko podstawy (bez treści)."""
     w = wiersz(SQL_PODSTAWY, {"uuid": uuid})
@@ -507,4 +580,5 @@ def wczytaj_rekord(uuid, *, jezyk=None, pelny=True) -> Rekord | None:
     rekord.pliki = _pliki(rekord.uuid)
     rekord.powiazania = _powiazania(rekord.uuid, jezyk)
     rekord.kolekcje, rekord.okruszki = _kolekcje_i_okruszki(rekord.uuid)
+    rekord.wersje = wersje_rekordu(rekord.uuid)
     return rekord

@@ -203,3 +203,26 @@ DSPACE_HANDLE_PREFIKSY = [
 TURBO_HANDLE_ADRES = _env("TURBO_HANDLE_BIND", "0.0.0.0")
 TURBO_HANDLE_PORT = int(_env("TURBO_HANDLE_PORT", "2641"))
 TURBO_HANDLE_PORT_HTTP = int(_env("TURBO_HANDLE_HTTP_PORT", "8000"))
+
+# --- statystyki odsłon (/statistics/...) -------------------------------------
+# Odpowiedniki konfiguracji DSpace'a; wartości domyślne jak w DSpace 10.
+# usage-statistics.authorization.admin.usage: True = statystyki tylko dla
+# administratorów, Turbo odsyła /statistics/... do panelu.
+DSPACE_STATYSTYKI_TYLKO_ADMIN = _env("DSPACE_USAGE_STATISTICS_ADMIN_ONLY", "0") == "1"
+# solr.multicorePrefix + "statistics"
+DSPACE_SOLR_STATISTICS_CORE = _env("DSPACE_SOLR_STATISTICS_CORE", "statistics")
+# solr-statistics.query.filter.isBot i .bundles
+DSPACE_STATYSTYKI_BEZ_BOTOW = _env("DSPACE_STATISTICS_FILTER_BOTS", "1") == "1"
+DSPACE_STATYSTYKI_PAKIETY = _lista("DSPACE_STATISTICS_FILTER_BUNDLES", "ORIGINAL")
+# usage-statistics.startDateInterval / endDateInterval (miesiące)
+DSPACE_STATYSTYKI_MIESIACE_OD = int(_env("DSPACE_STATISTICS_START_INTERVAL", "-6"))
+DSPACE_STATYSTYKI_MIESIACE_DO = int(_env("DSPACE_STATISTICS_END_INTERVAL", "+1"))
+# usage-statistics.topCountriesLimit / topCitiesLimit / topItemsLimit
+DSPACE_STATYSTYKI_KRAJE = int(_env("DSPACE_STATISTICS_TOP_COUNTRIES", "100"))
+DSPACE_STATYSTYKI_MIASTA = int(_env("DSPACE_STATISTICS_TOP_CITIES", "100"))
+DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
+
+# --- wersje rekordów -----------------------------------------------------------
+# versioning.item.history.view.admin: True = historia wersji tylko dla
+# administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
+DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
