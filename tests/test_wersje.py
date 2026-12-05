@@ -142,10 +142,10 @@ def test_szablony_historii_wersji(historia):
     rekord = Rekord(v2, StanRekordu.PUBLICZNY, None, True, None)
     rekord.wersje = wersje_rekordu(v2, k)
     tabela = render_to_string("turbo/_wersje.html", {"rekord": rekord})
-    assert "Oglądasz wersję 2" in tabela
+    assert "You are viewing version 2 of this item." in tabela
     assert f'<a href="/items/version/{vi + 2}">2</a> *' in tabela
-    assert '3 <span class="cichy">(w przygotowaniu)</span>' in tabela
+    assert '3 <span class="cichy">(in progress)</span>' in tabela
     uwaga = render_to_string("turbo/_wersja_uwaga.html", {"rekord": rekord})
     # Najnowsza (3) jest w przygotowaniu: komunikat bez linku.
-    assert "To nie jest najnowsza wersja" in uwaga
+    assert "This is not the latest version" in uwaga
     assert "<a " not in uwaga

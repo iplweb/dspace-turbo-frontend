@@ -24,30 +24,17 @@ pyta tylko rdzeń główny.
 import datetime
 from dataclasses import dataclass, field
 
-from babel import Locale
+from babel import Locale, UnknownLocaleError
 from django.conf import settings
-from django.utils import timezone
+from django.utils import formats, timezone
+from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
 
 from turbo import solr
 from turbo.baza import id_pola, wiersze
 
 # org.dspace.core.Constants
 BITSTREAM, ITEM, COLLECTION, COMMUNITY, SITE = 0, 2, 3, 4, 5
-
-MIESIACE = [
-    "styczeń",
-    "luty",
-    "marzec",
-    "kwiecień",
-    "maj",
-    "czerwiec",
-    "lipiec",
-    "sierpień",
-    "wrzesień",
-    "październik",
-    "listopad",
-    "grudzień",
-]
 
 
 @dataclass
@@ -63,12 +50,13 @@ class Raport:
     punkty: list[Punkt] = field(default_factory=list)
 
 
+# Tytuły raportów jak w Angularze (statistics.table.title.*).
 TYTULY = {
-    "TotalVisits": "Wszystkie odsłony",
-    "TotalVisitsPerMonth": "Odsłony w kolejnych miesiącach",
-    "TotalDownloads": "Pobrania plików",
-    "TopCountries": "Najwięcej odsłon z krajów",
-    "TopCities": "Najwięcej odsłon z miast",
+    "TotalVisits": _("Total visits"),
+    "TotalVisitsPerMonth": _("Total visits per month"),
+    "TotalDownloads": _("File Visits"),
+    "TopCountries": _("Top country views"),
+    "TopCities": _("Top city views"),
 }
 
 
@@ -173,9 +161,7 @@ def wizyty_miesiecznie(obj: Obiekt) -> Raport:
     punkty = []
     for wartosc, liczba in zip(surowe[::2], surowe[1::2]):
         data = datetime.datetime.fromisoformat(wartosc)
-        punkty.append(
-            Punkt(f"{data:%Y-%m}", f"{MIESIACE[data.month - 1]} {data.year}", liczba)
-        )
+        punkty.append(Punkt(f"{data:%Y-%m}", formats.date_format(data, "F Y"), liczba))
     return Raport("TotalVisitsPerMonth", punkty)
 
 
@@ -194,13 +180,18 @@ def pobrania(obj: Obiekt) -> Raport:
     q = f"type:{BITSTREAM} AND (owningItem:{obj.uuid} OR owningItem:{obj.legacy_id})"
     wyniki = _faseta(q, "id", 10)
     nazwy = {}
-    for u, legacy, nazwa in wiersze(SQL_NAZWY_PLIKOW, {"id": [i for i, _ in wyniki]}):
+    for u, legacy, nazwa in wiersze(SQL_NAZWY_PLIKOW, {"id": [i for i, _n in wyniki]}):
         nazwy[u] = nazwy[str(legacy)] = nazwa
     return Raport("TotalDownloads", [Punkt(i, nazwy.get(i) or i, n) for i, n in wyniki])
 
 
 def _nazwa_kraju(kod):
-    return Locale("pl").territories.get(kod.upper(), kod)
+    """Nazwa kraju w języku czytelnika (REST: Locale.getDefault() serwera)."""
+    try:
+        jezyk = Locale.parse(get_language() or settings.LANGUAGE_CODE, sep="-")
+    except ValueError, UnknownLocaleError:
+        jezyk = Locale("en")
+    return jezyk.territories.get(kod.upper(), kod)
 
 
 def kraje(obj: Obiekt) -> Raport:

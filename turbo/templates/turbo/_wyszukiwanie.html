@@ -1,7 +1,7 @@
-{% load turbo %}{# hx-boost: linki i formularz w #wyniki podmieniają tylko ten obszar; bez JS działają zwykłe przeładowania. #}
+{% load i18n turbo %}{# hx-boost: linki i formularz w #wyniki podmieniają tylko ten obszar; bez JS działają zwykłe przeładowania. #}
 <div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
 <form class="szukaj-glowne" action="{{ akcja }}" method="get">
-<input type="search" name="query" value="{{ zapytanie }}" placeholder="{% if scope %}Szukaj w tym miejscu{% else %}Szukaj{% endif %}" aria-label="Szukaj">
+<input type="search" name="query" value="{{ zapytanie }}" placeholder="{% if scope %}{% translate "Search within this scope" %}{% else %}Szukaj{% endif %}" aria-label="Szukaj">
 {% for k, v in ukryte %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
 <button>Szukaj</button>
 </form>

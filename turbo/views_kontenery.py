@@ -12,6 +12,7 @@ Reszta ścieżek pod zbiorem (edit, delete, auditlogs, create, …) idzie do pan
 
 from django.http import Http404
 from django.shortcuts import render
+from django.utils.translation import gettext_lazy as _
 
 from turbo import kontenery, rest, solr
 from turbo.baza import wiersz
@@ -53,20 +54,24 @@ def lista_zbiorow(request):
 
 # Zakładki przeglądania w Angularze: „browse.comcol.by.<id>”.
 ETYKIETY_ZAKLADEK = {
-    "author": "Autorzy",
-    "title": "Tytuły",
-    "dateissued": "Daty wydania",
-    "subject": "Tematy",
-    "srsc": "Kategorie tematyczne",
+    "author": _("By Author"),
+    "title": _("By Title"),
+    "dateissued": _("By Issue Date"),
+    "subject": _("By Subject"),
+    "srsc": _("By Subject Category"),
 }
 
 
 def _zakladki(strona):
     """Zakładki jak ComcolPageBrowseByComponent (domyślna: wyszukiwanie)."""
-    zakladki = [("search", "Szukaj", f"{strona.sciezka}/search")]
+    zakladki = [("search", _("Search"), f"{strona.sciezka}/search")]
     if strona.rodzaj == kontenery.ZBIORY:
         zakladki.append(
-            ("subcoms-cols", "Zbiory i kolekcje", f"{strona.sciezka}/subcoms-cols")
+            (
+                "subcoms-cols",
+                _("Subcommunities and Collections"),
+                f"{strona.sciezka}/subcoms-cols",
+            )
         )
     for indeks in solr.konfiguracja().indeksy:
         zakladki.append(

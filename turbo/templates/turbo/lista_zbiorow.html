@@ -1,7 +1,7 @@
-{% extends "turbo/base.html" %}
-{% block tytul %}Zbiory i kolekcje · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}{% load i18n %}
+{% block tytul %}{% translate "Communities & Collections" %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block tresc %}
-<h1>Zbiory i kolekcje</h1>
-<p class="cichy">Wszystkie zbiory w repozytorium i ich kolekcje.</p>
+<h1>{% translate "Communities & Collections" %}</h1>
+<p class="cichy">{% translate "All communities in the repository and their collections." %}</p>
 {% include "turbo/_drzewo_zbiorow.html" with wezly=zbiory %}
 {% endblock %}

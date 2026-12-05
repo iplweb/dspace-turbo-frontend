@@ -10,6 +10,7 @@ Teksty domyślne są w ``turbo/info/*.html`` — motyw może je podmienić.
 
 from django.shortcuts import render
 from django.utils.html import linebreaks
+from django.utils.translation import gettext_lazy as _
 
 from turbo.baza import id_pola, wiersz, wiersze
 from turbo.cache import cache_strony
@@ -52,7 +53,7 @@ def prywatnosc(request):
         request,
         "turbo/info.html",
         {
-            "tytul": "Polityka prywatności",
+            "tytul": _("Privacy Statement"),
             "tekst": tekst_site("dspace.cms.privacy-statement", request.LANGUAGE_CODE),
             "domyslny": "turbo/info/prywatnosc_domyslna.html",
         },
@@ -65,7 +66,7 @@ def regulamin(request):
         request,
         "turbo/info.html",
         {
-            "tytul": "Regulamin",
+            "tytul": _("End User Agreement"),
             "tekst": tekst_site("dc.rights", request.LANGUAGE_CODE),
             "domyslny": "turbo/info/regulamin_domyslny.html",
         },

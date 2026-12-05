@@ -111,8 +111,8 @@ def test_strony_statystyk_renderuja_sie(klient):
         statystyki.ITEM, statystyki._faseta(f"type:{statystyki.ITEM}", "id", 1)[0][0]
     )
     html = klient.get(f"/statistics/items/{obj.uuid}").content.decode()
-    assert f"<h1>Statystyki: {obj.nazwa}</h1>" in html
-    assert "Wszystkie odsłony" in html
+    assert f"<h1>Statistics: {obj.nazwa}</h1>" in html
+    assert "Total visits" in html
 
 
 def test_tylko_dla_administratora_idzie_do_panelu(klient):

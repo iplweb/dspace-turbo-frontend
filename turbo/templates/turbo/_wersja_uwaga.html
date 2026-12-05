@@ -1,1 +1,1 @@
-{% with n=rekord.najnowsza_wersja %}{% if n %}<p class="uwaga">To nie jest najnowsza wersja tego rekordu.{% if n.sciezka %} <a href="{{ n.sciezka }}">Najnowsza wersja</a>.{% endif %}</p>{% endif %}{% endwith %}
+{% load i18n %}{% with n=rekord.najnowsza_wersja %}{% if n %}<p class="uwaga">{% translate "This is not the latest version of this item." %}{% if n.sciezka %} <a href="{{ n.sciezka }}">{% translate "Latest version" %}</a>.{% endif %}</p>{% endif %}{% endwith %}

@@ -12,6 +12,7 @@ import time
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import render
+from django.utils.translation import gettext as _
 
 from turbo import statystyki
 from turbo.baza import id_pola, wiersz, wiersze
@@ -121,7 +122,7 @@ def statystyki_witryny(request):
     top = statystyki.najczesciej_ogladane()
     rekordy = {}
     for u, legacy, tytul, stan, ma_handle, typ in wiersze(
-        SQL_REKORDY, {"id": [i for i, _ in top]}
+        SQL_REKORDY, {"id": [i for i, _n in top]}
     ):
         if ma_handle:
             rekordy[u] = rekordy[str(legacy)] = (u, tytul, stan, typ)
@@ -133,7 +134,7 @@ def statystyki_witryny(request):
         publiczny = stan == StanRekordu.PUBLICZNY
         punkty.append(
             (
-                tytul if publiczny else "(rekord niedostępny)",
+                tytul if publiczny else _("(item not available)"),
                 sciezka_rekordu(u, typ) if publiczny else None,
                 n,
             )
