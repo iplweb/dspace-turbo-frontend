@@ -91,7 +91,9 @@ enough to audit:
   theme that emits the markup and Bootstrap 5 classes the DSpace theme CSS
   expects, so that an existing dspace-angular theme can be partly reused.
   That theme does not exist yet.
-- **Language.** The interface is in Polish only. English is planned.
+- **Language.** English (default) and Polish, chosen like in dspace-angular
+  (the `dsLanguage` cookie, then the browser's languages); facet, sort and
+  browse labels match Angular's wording. More languages: `docs/i18n.md`.
 
 These pages are not in Turbo yet, so they still go to the panel:
 

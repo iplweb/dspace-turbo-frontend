@@ -1,8 +1,8 @@
-{% load turbo %}<div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
-{% if not kontener or wartosc %}<h1>{% if wartosc %}{{ indeks.id|etykieta }}: {{ wartosc }}{% else %}Przeglądaj: {{ indeks.id|etykieta }}{% endif %}</h1>{% endif %}
-{% if wartosc %}<p><a href="{{ wszystkie_wartosci }}">← wszystkie wartości</a></p>{% else %}{% include "turbo/_litery.html" %}{% endif %}
+{% load i18n turbo %}<div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
+{% if not kontener or wartosc %}<h1>{% if wartosc %}{{ indeks.id|etykieta_indeksu }}: {{ wartosc }}{% else %}{% blocktranslate with nazwa=indeks.id|etykieta_indeksu %}Browse by {{ nazwa }}{% endblocktranslate %}{% endif %}</h1>{% endif %}
+{% if wartosc %}<p><a href="{{ wszystkie_wartosci }}">← {% translate "all values" %}</a></p>{% else %}{% include "turbo/_litery.html" %}{% endif %}
 <div class="pasek">
-<span class="cichy">{% if paginacja.razem %}{{ paginacja.od }}–{{ paginacja.do }} z {{ paginacja.razem }}{% else %}Brak rekordów{% endif %}</span>
+<span class="cichy">{% if paginacja.razem %}{% blocktranslate with od=paginacja.od do=paginacja.do razem=paginacja.razem %}{{ od }}–{{ do }} of {{ razem }}{% endblocktranslate %}{% else %}{% translate "No records" %}{% endif %}</span>
 <span>{% for nazwa, url, wybrany in kierunki %}<a href="{{ url }}" rel="nofollow"{% if wybrany %} aria-current="true"{% endif %}>{{ nazwa }}</a> {% endfor %}</span>
 </div>
 {% include "turbo/_lista_wynikow.html" %}

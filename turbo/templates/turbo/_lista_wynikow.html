@@ -1,12 +1,12 @@
-{% load turbo %}
+{% load i18n turbo %}
 {# Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
 <ul class="wyniki" hx-boost="false">
 {% for r in wyniki %}<li{% if r.miniatura %} class="z-miniatura"{% endif %}>
 {% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="64" loading="lazy">{% endif %}
 <div>
-{% if r.typ %}<span class="typ">{{ r.typ|typ_pl }}</span> {% endif %}<a href="{{ r.sciezka }}">{{ r.nazwa }}</a>
-{% if r.autorzy or r.data %}<p class="cichy">{{ r.autorzy|slice:":5"|join:"; " }}{% if r.autorzy|length > 5 %} i in.{% endif %}{% if r.autorzy and r.data %} · {% endif %}{{ r.data|default:"" }}</p>{% endif %}
+{% if r.typ %}<span class="typ">{{ r.typ|typ }}</span> {% endif %}<a href="{{ r.sciezka }}">{{ r.nazwa }}</a>
+{% if r.autorzy or r.data %}<p class="cichy">{{ r.autorzy|slice:":5"|join:"; " }}{% if r.autorzy|length > 5 %} {% translate "et al." %}{% endif %}{% if r.autorzy and r.data %} · {% endif %}{{ r.data|default:"" }}</p>{% endif %}
 {% if r.abstrakt %}<p class="skrot">{{ r.abstrakt|truncatewords:40 }}</p>{% endif %}
 </div>
-</li>{% empty %}<li class="pusto">Nic nie znaleziono.</li>{% endfor %}
+</li>{% empty %}<li class="pusto">{% translate "Nothing found." %}</li>{% endfor %}
 </ul>

@@ -50,7 +50,10 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                 odpowiedz["Cache-Control"] = (
                     f"public, max-age={max_age}, stale-while-revalidate=300"
                 )
-                patch_vary_headers(odpowiedz, ("Accept-Language", "HX-Request"))
+                # Język (turbo/jezyk.py) pochodzi z ciasteczka albo Accept-Language.
+                patch_vary_headers(
+                    odpowiedz, ("Cookie", "Accept-Language", "HX-Request")
+                )
                 cache.set(klucz, odpowiedz, ttl)
                 odpowiedz["X-Turbo-Cache"] = "miss"
             return (

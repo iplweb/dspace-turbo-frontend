@@ -10,6 +10,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from django.conf import settings
+from django.utils.translation import gettext, pgettext_lazy
 
 from turbo.baza import id_pola, wiersz, wiersze
 from turbo.metadane import SQL_METADANE, Wartosc, metadane_obiektu, przefiltruj
@@ -47,7 +48,7 @@ def nazwa_obiektu(md: dict[str, list[Wartosc]], typ: str | None) -> str:
             return ", ".join(x for x in (nazwisko, imie) if x)
     if typ == "OrgUnit" and (nazwa := pierwsza("organization.legalName")):
         return nazwa
-    return pierwsza("dc.title") or "Bez tytułu"
+    return pierwsza("dc.title") or gettext("Untitled")
 
 
 def sciezka_rekordu(uuid, typ=None, custom_url=None):
@@ -299,7 +300,7 @@ def _pliki(uuid):
         oryginaly.append(
             Plik(
                 str(b),
-                nazwa or "plik",
+                nazwa or gettext("file"),
                 rozmiar or 0,
                 mime,
                 fmt,
@@ -364,28 +365,28 @@ SQL_STANY_WIELU = f"""
 
 # Etykiety relacji z typowej konfiguracji encji DSpace'a.
 ETYKIETY_RELACJI = {
-    "isAuthorOfPublication": "Autorzy",
-    "isPublicationOfAuthor": "Publikacje",
-    "isOrgUnitOfPublication": "Jednostki",
-    "isPublicationOfOrgUnit": "Publikacje jednostki",
-    "isProjectOfPublication": "Projekty",
-    "isPublicationOfProject": "Publikacje projektu",
-    "isProjectOfPerson": "Projekty",
-    "isPersonOfProject": "Osoby",
-    "isOrgUnitOfPerson": "Jednostki",
-    "isPersonOfOrgUnit": "Osoby",
-    "isOrgUnitOfProject": "Jednostki",
-    "isProjectOfOrgUnit": "Projekty",
-    "isParentOrgUnitOf": "Jednostki podrzędne",
-    "isChildOrgUnitOf": "Jednostka nadrzędna",
-    "isJournalIssueOfPublication": "Numer czasopisma",
-    "isPublicationOfJournalIssue": "Artykuły",
-    "isJournalVolumeOfIssue": "Tom",
-    "isIssueOfJournalVolume": "Numery",
-    "isJournalOfVolume": "Czasopismo",
-    "isVolumeOfJournal": "Tomy",
-    "isFundingAgencyOfProject": "Instytucja finansująca",
-    "isProjectOfFundingAgency": "Finansowane projekty",
+    "isAuthorOfPublication": pgettext_lazy("relation", "Authors"),
+    "isPublicationOfAuthor": pgettext_lazy("relation", "Publications"),
+    "isOrgUnitOfPublication": pgettext_lazy("relation", "Organizational units"),
+    "isPublicationOfOrgUnit": pgettext_lazy("relation", "Publications of the unit"),
+    "isProjectOfPublication": pgettext_lazy("relation", "Projects"),
+    "isPublicationOfProject": pgettext_lazy("relation", "Publications of the project"),
+    "isProjectOfPerson": pgettext_lazy("relation", "Projects"),
+    "isPersonOfProject": pgettext_lazy("relation", "People"),
+    "isOrgUnitOfPerson": pgettext_lazy("relation", "Organizational units"),
+    "isPersonOfOrgUnit": pgettext_lazy("relation", "People"),
+    "isOrgUnitOfProject": pgettext_lazy("relation", "Organizational units"),
+    "isProjectOfOrgUnit": pgettext_lazy("relation", "Projects"),
+    "isParentOrgUnitOf": pgettext_lazy("relation", "Child units"),
+    "isChildOrgUnitOf": pgettext_lazy("relation", "Parent unit"),
+    "isJournalIssueOfPublication": pgettext_lazy("relation", "Journal issue"),
+    "isPublicationOfJournalIssue": pgettext_lazy("relation", "Articles"),
+    "isJournalVolumeOfIssue": pgettext_lazy("relation", "Volume"),
+    "isIssueOfJournalVolume": pgettext_lazy("relation", "Issues"),
+    "isJournalOfVolume": pgettext_lazy("relation", "Journal"),
+    "isVolumeOfJournal": pgettext_lazy("relation", "Volumes"),
+    "isFundingAgencyOfProject": pgettext_lazy("relation", "Funding agency"),
+    "isProjectOfFundingAgency": pgettext_lazy("relation", "Funded projects"),
 }
 
 LIMIT_W_GRUPIE = 25
@@ -469,7 +470,8 @@ def _powiazania(uuid, jezyk):
         if (skrot := skroty.get(str(inny))) is not None:
             grupy[etykieta].append(skrot)
     return [
-        GrupaPowiazan(ETYKIETY_RELACJI.get(e, e), grupy[e], liczby[e]) for e in grupy
+        GrupaPowiazan(str(ETYKIETY_RELACJI.get(e, e)), grupy[e], liczby[e])
+        for e in grupy
     ]
 
 
@@ -516,13 +518,13 @@ SQL_OKRUSZKI = f"""
 
 def _kolekcje_i_okruszki(uuid):
     kolekcje = [
-        Kontener(str(u), nazwa or "Kolekcja", "collections")
+        Kontener(str(u), nazwa or gettext("Collection"), "collections")
         for u, nazwa, _glowna in wiersze(SQL_KOLEKCJE, {"uuid": uuid})
     ]
     if not kolekcje:
         return [], []
     okruszki = [
-        Kontener(str(u), nazwa or "Zbiór", "communities")
+        Kontener(str(u), nazwa or gettext("Community"), "communities")
         for u, nazwa in wiersze(SQL_OKRUSZKI, {"kolekcja": kolekcje[0].uuid})
     ]
     return kolekcje, okruszki + [kolekcje[0]]

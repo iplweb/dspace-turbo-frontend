@@ -1,7 +1,7 @@
-{% if paginacja.ostatnia > 1 or paginacja.poprzednia or paginacja.nastepna %}
-<nav class="paginacja" aria-label="Strony">
-{% if paginacja.poprzednia %}<a href="{{ paginacja.poprzednia }}" rel="prev">← Poprzednia</a>{% endif %}
+{% load i18n %}{% if paginacja.ostatnia > 1 or paginacja.poprzednia or paginacja.nastepna %}
+<nav class="paginacja" aria-label="{% translate "Pages" %}">
+{% if paginacja.poprzednia %}<a href="{{ paginacja.poprzednia }}" rel="prev">← {% translate "Previous" %}</a>{% endif %}
 {% for n, url, biezaca in paginacja.strony %}{% if biezaca %}<span aria-current="page">{{ n }}</span>{% else %}<a href="{{ url }}">{{ n }}</a>{% endif %}{% endfor %}
-{% if paginacja.nastepna %}<a href="{{ paginacja.nastepna }}" rel="next">Następna →</a>{% endif %}
+{% if paginacja.nastepna %}<a href="{{ paginacja.nastepna }}" rel="next">{% translate "Next" %} →</a>{% endif %}
 </nav>
 {% endif %}

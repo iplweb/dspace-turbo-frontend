@@ -26,7 +26,7 @@ from turbo.rekord import (
     wczytaj_rekord,
 )
 from turbo.scholar import meta_tagi
-from turbo.uklad import TYPY_PO_POLSKU, sekcje
+from turbo.uklad import sekcje, typ_encji
 from turbo.widocznosc import (
     StanPliku,
     StanRekordu,
@@ -97,7 +97,7 @@ def _strona_rekordu(request, identyfikator, typ=None, pelny=False):
             ),
             "panel_url": settings.TURBO_PANEL_URL + rekord.sciezka,
             "sekcje": sekcje(rekord),
-            "typ_po_polsku": TYPY_PO_POLSKU.get(rekord.typ, rekord.typ),
+            "typ_rekordu": typ_encji(rekord.typ),
         },
     )
     if link := rest.naglowek_link(rekord.uuid):
@@ -205,9 +205,9 @@ def po_identyfikatorze(request, typ, reszta):
 def _do_obiektu(w):
     if not w or w[1] is None or w[0] not in TYPY_HANDLE:
         raise Http404
-    typ_zasobu, uuid, typ_encji, custom_url = w
+    typ_zasobu, uuid, encja, custom_url = w
     if TYPY_HANDLE[typ_zasobu] == "items":
-        cel = sciezka_rekordu(str(uuid), typ_encji, custom_url)
+        cel = sciezka_rekordu(str(uuid), encja, custom_url)
     else:
         cel = f"/{TYPY_HANDLE[typ_zasobu]}/{uuid}"
     return HttpResponsePermanentRedirect(cel)

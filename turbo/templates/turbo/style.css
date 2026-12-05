@@ -93,3 +93,6 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--akcent);border-rad
 .statystyki,.wersje{max-width:40rem;margin-bottom:1rem}.statystyki td{text-align:right;width:8rem}
 .uwaga{background:var(--akcent-tlo);border-left:4px solid var(--akcent);padding:.6rem .9rem;border-radius:4px}
 .prawa{margin-top:2rem;border-top:1px solid var(--linia);padding-top:1rem;font-size:.9rem;color:var(--cichy)}
+.jezyki{display:flex;gap:.15rem;margin:0}
+.jezyki button{font-size:.8rem;padding:.15rem .4rem;background:none;border:1px solid transparent;color:var(--cichy);border-radius:4px}
+.jezyki button[aria-current]{border-color:var(--linia);color:var(--tekst);font-weight:650}

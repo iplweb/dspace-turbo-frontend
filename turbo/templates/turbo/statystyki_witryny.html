@@ -4,7 +4,7 @@
 {% block tresc %}
 <h1>{% blocktranslate with nazwa=nazwa_repozytorium %}Statistics: {{ nazwa }}{% endblocktranslate %}</h1>
 {% if punkty %}<h2>{% translate "Total visits" %}</h2>
-<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" %}</th></tr></thead>
+<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" context "statistics" %}</th></tr></thead>
 <tbody>{% for tytul, url, n in punkty %}<tr><th scope="row">{% if url %}<a href="{{ url }}">{{ tytul }}</a>{% else %}{{ tytul }}{% endif %}</th><td>{{ n }}</td></tr>{% endfor %}</tbody></table>
 {% else %}<p class="pusto">{% translate "No data available." %}</p>{% endif %}
 {% endblock %}

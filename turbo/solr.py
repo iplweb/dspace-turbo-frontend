@@ -277,16 +277,6 @@ def _wartosc_fasety(surowa, liczba):
     return WartoscFasety(wyswietlana, wyswietlana, liczba, authority or None)
 
 
-ETYKIETY_STANDARDOWE = {
-    "true": "Tak",
-    "false": "Nie",
-    "open.access": "Otwarty dostęp",
-    "metadata.only": "Tylko metadane",
-    "embargo": "Embargo",
-    "restricted": "Ograniczony dostęp",
-}
-
-
 def _zakresy_lat(pary, limit):
     """Lata z fasety ``dateIssued.year`` w przedziały, najnowsze na górze.
 
@@ -376,9 +366,6 @@ def szukaj(
             limit = 25 if rozwin == f.nazwa else f.limit
             wiecej = len(wartosci) > limit
             wartosci = wartosci[:limit]
-            if f.typ == "standard" or f.nazwa == "access_status":
-                for w in wartosci:
-                    w.etykieta = ETYKIETY_STANDARDOWE.get(w.wartosc, w.wartosc)
         if wartosci:
             fasety.append(WynikFasety(f, wartosci, wiecej))
     return Wynik(

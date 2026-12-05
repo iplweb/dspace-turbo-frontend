@@ -1,4 +1,4 @@
-{% extends "turbo/base.html" %}
+{% extends "turbo/base.html" %}{% load i18n turbo %}
 {% block tytul %}{{ rekord.nazwa }} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}{% for nazwa, wartosc in meta_tagi %}
 <meta name="{{ nazwa }}" content="{{ wartosc }}">{% endfor %}
@@ -6,7 +6,7 @@
 {% block tresc %}
 {% include "turbo/_okruszki.html" %}
 {% include "turbo/_wersja_uwaga.html" %}
-{% if typ_po_polsku %}<span class="typ">{{ typ_po_polsku }}</span>{% endif %}
+{% if typ_rekordu %}<span class="typ">{{ typ_rekordu }}</span>{% endif %}
 <h1>{{ rekord.nazwa }}</h1>
 <div class="uklad">
 {% include "turbo/_boczny.html" %}
@@ -16,11 +16,11 @@
 {% for w in s.wartosci %}{% if s.rodzaj == "akapit" %}<p class="akapit">{{ w }}</p>{% elif s.rodzaj == "link" %}<p><a href="{{ w }}">{{ w }}</a></p>{% elif s.rodzaj == "doi" %}<p><a href="https://doi.org/{{ w }}">{{ w }}</a></p>{% else %}<p>{{ w }}</p>{% endif %}{% endfor %}
 {% endfor %}
 {% for g in rekord.powiazania %}
-<h2>{{ g.etykieta }}{% if g.wszystkich > g.rekordy|length %} ({{ g.rekordy|length }} z {{ g.wszystkich }}){% endif %}</h2>
+<h2>{{ g.etykieta }}{% if g.wszystkich > g.rekordy|length %} ({% blocktranslate with n=g.rekordy|length razem=g.wszystkich %}{{ n }} of {{ razem }}{% endblocktranslate %}){% endif %}</h2>
 <ul class="powiazane">{% for r in g.rekordy %}<li><a href="{{ r.sciezka }}">{{ r.nazwa }}</a>{% if r.data %} <span class="cichy">({{ r.data }})</span>{% endif %}</li>{% endfor %}</ul>
 {% endfor %}
 {% if rekord.kolekcje %}
-<h2>Kolekcje</h2>
+<h2>{% translate "Collections" %}</h2>
 {% for k in rekord.kolekcje %}<p><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></p>{% endfor %}
 {% endif %}
 {% include "turbo/_wersje.html" %}

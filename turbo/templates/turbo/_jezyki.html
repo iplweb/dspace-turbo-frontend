@@ -1,0 +1,5 @@
+{% load i18n %}{# Przełącznik języka (TURBO_LANGUAGES): bez JS to zwykły formularz, który ustawia ciasteczko dsLanguage (jak Angular) i wraca na tę samą stronę. #}
+{% if jezyki %}{% get_current_language as JEZYK %}<form class="jezyki" method="post" action="/__turbo__/jezyk" aria-label="{% translate "Language switch" %}">
+<input type="hidden" name="next" value="{{ request.get_full_path }}">
+{% for kod, nazwa in jezyki %}<button name="language" value="{{ kod }}" lang="{{ kod }}" title="{{ nazwa }}"{% if kod|lower == JEZYK|lower %} aria-current="true"{% endif %}>{{ kod|upper }}</button>{% endfor %}
+</form>{% endif %}

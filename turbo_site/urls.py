@@ -1,6 +1,13 @@
 from django.urls import path, re_path
 
-from turbo import views, views_info, views_kontenery, views_statystyki, views_szukaj
+from turbo import (
+    jezyk,
+    views,
+    views_info,
+    views_kontenery,
+    views_statystyki,
+    views_szukaj,
+)
 
 # Ścieżki Angulara, które Turbo odsyła do panelu (ta sama ścieżka i query).
 # Pod communities/collections/statistics/info Turbo obsługuje strony
@@ -40,6 +47,7 @@ urlpatterns = [
     path("home", views.tymczasowa_glowna, name="home"),
     path("robots.txt", views.robots),
     path("__turbo__/zdrowie", views.zdrowie, name="zdrowie"),
+    path("__turbo__/jezyk", jezyk.ustaw_jezyk, name="jezyk"),
     path("__turbo__/miniatura/<str:uuid>", views.miniatura, name="miniatura"),
     # Rekordy
     path("items/<str:identyfikator>", views.strona_rekordu),

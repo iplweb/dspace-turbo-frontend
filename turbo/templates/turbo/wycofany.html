@@ -1,7 +1,7 @@
-{% extends "turbo/base.html" %}
+{% extends "turbo/base.html" %}{% load i18n %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block tresc %}
-<h1>Rekord wycofany</h1>
-<p>Ten rekord został wycofany z repozytorium i nie jest już dostępny.</p>
+<h1>{% translate "Item withdrawn" %}</h1>
+<p>{% translate "This item has been withdrawn from the repository and is no longer available." %}</p>
 {% if rekord.handle %}<p class="cichy">Handle: {{ rekord.handle }}</p>{% endif %}
 {% endblock %}

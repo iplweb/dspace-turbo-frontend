@@ -37,7 +37,7 @@ def klient():
 
 
 def _razem(html):
-    m = re.search(r"z (\d+)</span>", html)
+    m = re.search(r" of (\d+)</span>", html)
     return int(m.group(1)) if m else 0
 
 

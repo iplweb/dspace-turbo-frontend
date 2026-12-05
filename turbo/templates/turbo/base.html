@@ -1,5 +1,5 @@
-{% load static %}<!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE|default:'pl' }}">
+{% load static i18n %}<!DOCTYPE html>
+{% get_current_language as JEZYK %}<html lang="{{ JEZYK }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,6 +20,8 @@ document.addEventListener("keydown",function(e){
  else if(e.key==="ArrowDown"&&opcje.length){e.preventDefault();(opcje[i+1]||opcje[0]).focus();}
  else if(e.key==="ArrowUp"&&opcje.length){e.preventDefault();(i>0?opcje[i-1]:f.querySelector("input")).focus();}
 });
+/* Przełącznik języka: wróć na bieżący adres (hx-boost mógł go zmienić bez przeładowania). */
+document.addEventListener("submit",function(e){var f=e.target;if(f.classList.contains("jezyki"))f.elements.next.value=location.pathname+location.search;});
 document.addEventListener("click",function(e){document.querySelectorAll(".szukajka").forEach(function(f){if(!f.contains(e.target))f.querySelector(".podpowiedzi").innerHTML="";});});
 </script>
 <script>document.addEventListener("htmx:beforeSwap",function(e){var x=e.detail.xhr,t=e.detail.target;if(x&&t&&t.id&&x.responseText.indexOf('id="'+t.id+'"')<0){e.detail.shouldSwap=false;location.href=x.responseURL||e.detail.pathInfo.finalRequestPath;}});</script>

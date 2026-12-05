@@ -5,7 +5,7 @@
 <h1>{% blocktranslate %}Statistics: {{ nazwa }}{% endblocktranslate %}</h1>
 {% for tytul, r in raporty %}
 <h2>{{ tytul }}</h2>
-<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" %}</th></tr></thead>
+<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" context "statistics" %}</th></tr></thead>
 <tbody>{% for p in r.punkty %}<tr><th scope="row">{{ p.etykieta }}</th><td>{{ p.odslony }}</td></tr>{% endfor %}</tbody></table>
 {% empty %}<p class="pusto">{% translate "No data available." %}</p>
 {% endfor %}

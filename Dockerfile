@@ -6,6 +6,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY manage.py ./
 COPY turbo_site ./turbo_site
 COPY turbo ./turbo
+COPY templates ./templates
+# Skompilowane tłumaczenia (.mo) są w repo: obraz nie potrzebuje gettext.
+COPY locale ./locale
 RUN DSPACE_DB_HOST=/nieistotne uv run --no-sync python manage.py collectstatic --noinput
 
 FROM python:3.14-slim-trixie

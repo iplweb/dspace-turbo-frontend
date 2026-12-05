@@ -143,6 +143,14 @@ GROUPS = [
                 "Europe/Warsaw",
             ),
             Field(
+                "TURBO_LANGUAGES",
+                "Interface languages",
+                "Comma-separated codes like in dspace-angular's languages "
+                "(e.g. en,pl); the first is the default. One code = no "
+                "language switcher. Each needs locale/<code>/ (docs/i18n.md).",
+                "en,pl",
+            ),
+            Field(
                 "DSPACE_DEFAULT_LOCALE",
                 "Default metadata language",
                 "default.locale in DSpace.",

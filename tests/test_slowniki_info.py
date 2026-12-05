@@ -90,9 +90,11 @@ def test_strony_info(klient, adres, pole, domyslny):
     html = klient.get(adres).content.decode()
     teksty = _pola_site(pole)
     if teksty:
-        # Język czytelnika (domyślnie pl), potem en — jak Angular.
-        oczekiwany = tekst_site(pole, "pl")
+        # Język czytelnika (domyślnie en), potem en — jak Angular.
+        oczekiwany = tekst_site(pole, "en")
         assert oczekiwany and oczekiwany in html
+        po_polsku = klient.get(adres, HTTP_COOKIE="dsLanguage=pl").content.decode()
+        assert tekst_site(pole, "pl") in po_polsku
     else:
         assert domyslny in html
 

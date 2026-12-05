@@ -6,77 +6,80 @@ person, org-unit, project, journal*). Pełny rekord (/full) pokazuje wszystko.
 
 from dataclasses import dataclass
 
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+
 TEKST, AKAPIT, LINK, DOI = "tekst", "akapit", "link", "doi"
 
 WSPOLNE_KONIEC = [
-    ("Słowa kluczowe", ["dc.subject"], TEKST),
-    ("Identyfikator URI", ["dc.identifier.uri"], LINK),
+    (_("Keywords"), ["dc.subject"], TEKST),
+    (_("URI"), ["dc.identifier.uri"], LINK),
 ]
 
 UKLADY = {
     None: [
-        ("Data wydania", ["dc.date.issued"], TEKST),
-        ("Autorzy", ["dc.contributor.author", "dc.creator"], TEKST),
-        ("Abstrakt", ["dc.description.abstract"], AKAPIT),
-        ("Opis", ["dc.description"], AKAPIT),
+        (_("Date issued"), ["dc.date.issued"], TEKST),
+        (_("Authors"), ["dc.contributor.author", "dc.creator"], TEKST),
+        (_("Abstract"), ["dc.description.abstract"], AKAPIT),
+        (_("Description"), ["dc.description"], AKAPIT),
         *WSPOLNE_KONIEC,
     ],
     "Publication": [
-        ("Data wydania", ["dc.date.issued"], TEKST),
-        ("Autorzy", ["dc.contributor.author", "dc.creator"], TEKST),
-        ("Typ", ["dc.type"], TEKST),
-        ("Wydawca", ["dc.publisher"], TEKST),
-        ("Część", ["dc.relation.ispartof"], TEKST),
+        (_("Date issued"), ["dc.date.issued"], TEKST),
+        (_("Authors"), ["dc.contributor.author", "dc.creator"], TEKST),
+        (_("Type"), ["dc.type"], TEKST),
+        (_("Publisher"), ["dc.publisher"], TEKST),
+        (_("Part of"), ["dc.relation.ispartof"], TEKST),
         ("DOI", ["dc.identifier.doi"], DOI),
         ("ISSN", ["dc.identifier.issn"], TEKST),
         ("ISBN", ["dc.identifier.isbn"], TEKST),
-        ("Abstrakt", ["dc.description.abstract"], AKAPIT),
-        ("Opis", ["dc.description"], AKAPIT),
+        (_("Abstract"), ["dc.description.abstract"], AKAPIT),
+        (_("Description"), ["dc.description"], AKAPIT),
         *WSPOLNE_KONIEC,
     ],
     "Person": [
-        ("Stanowisko", ["person.jobTitle"], TEKST),
-        ("Afiliacja", ["person.affiliation.name"], TEKST),
-        ("Data urodzenia", ["person.birthDate"], TEKST),
+        (_("Job title"), ["person.jobTitle"], TEKST),
+        (_("Affiliation"), ["person.affiliation.name"], TEKST),
+        (_("Birth date"), ["person.birthDate"], TEKST),
         ("ORCID", ["person.identifier.orcid"], TEKST),
         ("Scopus Author ID", ["person.identifier.scopus-author-id"], TEKST),
-        ("Opis", ["dc.description.abstract", "dc.description"], AKAPIT),
-        ("Identyfikator URI", ["dc.identifier.uri"], LINK),
+        (_("Description"), ["dc.description.abstract", "dc.description"], AKAPIT),
+        (_("URI"), ["dc.identifier.uri"], LINK),
     ],
     "OrgUnit": [
-        ("Data założenia", ["organization.foundingDate"], TEKST),
-        ("Miejscowość", ["organization.address.addressLocality"], TEKST),
-        ("Kraj", ["organization.address.addressCountry"], TEKST),
-        ("Identyfikator", ["organization.identifier"], TEKST),
-        ("Opis", ["dc.description"], AKAPIT),
-        ("Identyfikator URI", ["dc.identifier.uri"], LINK),
+        (_("Date founded"), ["organization.foundingDate"], TEKST),
+        (_("City"), ["organization.address.addressLocality"], TEKST),
+        (_("Country"), ["organization.address.addressCountry"], TEKST),
+        (_("Identifier"), ["organization.identifier"], TEKST),
+        (_("Description"), ["dc.description"], AKAPIT),
+        (_("URI"), ["dc.identifier.uri"], LINK),
     ],
     "Project": [
-        ("Identyfikator projektu", ["dc.identifier"], TEKST),
-        ("Program finansowania", ["oaire.fundingStream"], TEKST),
-        ("Data rozpoczęcia", ["project.startDate", "dc.date.issued"], TEKST),
-        ("Opis", ["dc.description"], AKAPIT),
+        (_("Project identifier"), ["dc.identifier"], TEKST),
+        (_("Funding stream"), ["oaire.fundingStream"], TEKST),
+        (_("Start date"), ["project.startDate", "dc.date.issued"], TEKST),
+        (_("Description"), ["dc.description"], AKAPIT),
         *WSPOLNE_KONIEC,
     ],
     "Journal": [
         ("ISSN", ["creativeworkseries.issn"], TEKST),
-        ("Wydawca", ["creativework.publisher"], TEKST),
-        ("Redaktor", ["creativework.editor"], TEKST),
-        ("Opis", ["dc.description"], AKAPIT),
-        ("Identyfikator URI", ["dc.identifier.uri"], LINK),
+        (_("Publisher"), ["creativework.publisher"], TEKST),
+        (_("Editor"), ["creativework.editor"], TEKST),
+        (_("Description"), ["dc.description"], AKAPIT),
+        (_("URI"), ["dc.identifier.uri"], LINK),
     ],
     "JournalVolume": [
-        ("Tom", ["publicationvolume.volumeNumber"], TEKST),
-        ("Data wydania", ["creativework.datePublished"], TEKST),
-        ("Opis", ["dc.description"], AKAPIT),
-        ("Identyfikator URI", ["dc.identifier.uri"], LINK),
+        (_("Volume"), ["publicationvolume.volumeNumber"], TEKST),
+        (_("Date issued"), ["creativework.datePublished"], TEKST),
+        (_("Description"), ["dc.description"], AKAPIT),
+        (_("URI"), ["dc.identifier.uri"], LINK),
     ],
     "JournalIssue": [
-        ("Numer", ["publicationissue.issueNumber"], TEKST),
-        ("Data wydania", ["creativework.datePublished"], TEKST),
-        ("Słowa kluczowe", ["creativework.keywords"], TEKST),
-        ("Opis", ["dc.description"], AKAPIT),
-        ("Identyfikator URI", ["dc.identifier.uri"], LINK),
+        (_("Issue"), ["publicationissue.issueNumber"], TEKST),
+        (_("Date issued"), ["creativework.datePublished"], TEKST),
+        (_("Keywords"), ["creativework.keywords"], TEKST),
+        (_("Description"), ["dc.description"], AKAPIT),
+        (_("URI"), ["dc.identifier.uri"], LINK),
     ],
 }
 
@@ -97,12 +100,18 @@ def sekcje(rekord) -> list[Sekcja]:
     return wynik
 
 
-TYPY_PO_POLSKU = {
-    "Publication": "Publikacja",
-    "Person": "Osoba",
-    "OrgUnit": "Jednostka",
-    "Project": "Projekt",
-    "Journal": "Czasopismo",
-    "JournalVolume": "Tom czasopisma",
-    "JournalIssue": "Numer czasopisma",
+# Nazwy typów encji na etykiecie przy rekordzie (lista wyników, strona rekordu).
+TYPY = {
+    "Publication": pgettext_lazy("entity type", "Publication"),
+    "Person": pgettext_lazy("entity type", "Person"),
+    "OrgUnit": pgettext_lazy("entity type", "Organizational unit"),
+    "Project": pgettext_lazy("entity type", "Project"),
+    "Journal": pgettext_lazy("entity type", "Journal"),
+    "JournalVolume": pgettext_lazy("entity type", "Journal volume"),
+    "JournalIssue": pgettext_lazy("entity type", "Journal issue"),
 }
+
+
+def typ_encji(typ):
+    """Nazwa typu encji w bieżącym języku (nieznany typ bez zmian)."""
+    return str(TYPY[typ]) if typ in TYPY else (typ or "")

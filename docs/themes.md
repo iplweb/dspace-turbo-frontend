@@ -50,8 +50,11 @@ name. Anything not in the theme stays the default. A ready example:
 - Page cache: the key contains a hash of the template and theme files taken at
   startup. After changing the theme, **restart Turbo** (e.g. `kill -HUP` on
   gunicorn), and old pages in the cache will stop being used.
-- Interface texts are in the templates (in Polish); facet and sort labels are
-  in `turbo/templatetags/turbo.py`.
+- Interface texts are English `{% translate %}` strings with translations in
+  `locale/` (see `docs/i18n.md`); facet, sort and browse labels use the same
+  i18n keys as dspace-angular (`turbo/angular_labels.py`). New text in a theme
+  template: wrap it in `{% translate %}` and run `make messages`, or keep it
+  in one language.
 - Templates use the ordinary Django template language: `{{ zmienna }}`,
   `{% if %}`, `{% for %}`. One-line comment `{# … #}` (each line
   separately).

@@ -12,7 +12,7 @@
 {% if strona.wstep %}<div class="tresc-html">{{ strona.wstep|safe }}</div>{% endif %}
 {% if strona.nowosci %}<h2>{% translate "News" %}</h2><div class="tresc-html">{{ strona.nowosci|safe }}</div>{% endif %}
 </header>
-<nav class="zakladki" aria-label="{% translate "Views" %}">{% for id, nazwa, url in zakladki %}<a href="{{ url }}"{% if id == biezaca %} aria-current="page"{% endif %}>{{ nazwa }}</a>{% endfor %}</nav>
+<nav class="zakladki" aria-label="{% translate "Views" context "tabs" %}">{% for id, nazwa, url in zakladki %}<a href="{{ url }}"{% if id == biezaca %} aria-current="page"{% endif %}>{{ nazwa }}</a>{% endfor %}</nav>
 {% include czesc %}
 {% if strona.prawa %}<footer class="prawa tresc-html">{{ strona.prawa|safe }}</footer>{% endif %}
 {% endblock %}

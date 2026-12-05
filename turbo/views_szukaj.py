@@ -10,6 +10,7 @@ from turbo.baza import wiersz
 from turbo.cache import cache_strony
 from turbo.metadane import jezyk_dspace
 from turbo.rekord import jako_uuid, skroty_rekordow
+from turbo.templatetags.turbo import angular
 from turbo.views import do_panelu
 
 NA_STRONIE = (10, 20, 40, 60, 80, 100)
@@ -221,8 +222,16 @@ def kontekst_przegladania(request, id, *, scope=None):
             request, value=None, authority=None, bbm__page=None
         ),
         "kierunki": [
-            ("Rosnąco", _adres(request, bbm__sd="ASC", bbm__page=None), not malejaco),
-            ("Malejąco", _adres(request, bbm__sd="DESC", bbm__page=None), malejaco),
+            (
+                angular("sorting.ASC", "Ascending"),
+                _adres(request, bbm__sd="ASC", bbm__page=None),
+                not malejaco,
+            ),
+            (
+                angular("sorting.DESC", "Descending"),
+                _adres(request, bbm__sd="DESC", bbm__page=None),
+                malejaco,
+            ),
         ],
     }
 

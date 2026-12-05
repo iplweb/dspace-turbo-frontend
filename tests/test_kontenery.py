@@ -87,7 +87,7 @@ def test_kazdy_zbior_i_kolekcja_sie_renderuje(klient, rest):
 
 
 def _razem(html):
-    m = re.search(r"z (\d+)</span>", html)
+    m = re.search(r" of (\d+)</span>", html)
     return int(m.group(1)) if m else 0
 
 

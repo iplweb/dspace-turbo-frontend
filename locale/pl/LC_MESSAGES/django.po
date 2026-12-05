@@ -1,0 +1,1041 @@
+# Polish translation of dspace-turbo-frontend.
+# Angular labels (msgctxt = i18n key) come from dspace-angular's pl.json5:
+# bin/angular_labels.py po locale/pl/LC_MESSAGES/django.po pl.json5
+msgid ""
+msgstr ""
+"Project-Id-Version: dspace-turbo-frontend\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 00:52+0100\n"
+"PO-Revision-Date: 2026-12-06 00:00+0100\n"
+"Last-Translator: dspace-turbo-frontend\n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
+"(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
+"n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+
+#: motywy/przyklad/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:5
+msgid "Communities"
+msgstr "Zbiory"
+
+#: motywy/przyklad/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_podpowiedzi.html:4 turbo/uklad.py:22
+#: turbo/uklad.py:29
+msgid "Authors"
+msgstr "Autorzy"
+
+#: motywy/przyklad/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:5
+msgid "Titles"
+msgstr "Tytuły"
+
+#: motywy/przyklad/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:5
+msgid "Dates"
+msgstr "Daty"
+
+#: motywy/przyklad/templates/turbo/_naglowek.html:5
+msgid "University"
+msgstr "Uczelnia"
+
+#: motywy/przyklad/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:5
+msgid "Log in"
+msgstr "Zaloguj"
+
+#: motywy/przyklad/templates/turbo/_stopka.html:1
+#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:69
+msgid "End User Agreement"
+msgstr "Regulamin"
+
+#: motywy/przyklad/templates/turbo/_stopka.html:1
+#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:56
+msgid "Privacy Statement"
+msgstr "Polityka prywatności"
+
+#: templates/404.html:2
+msgid "Page not found"
+msgstr "Nie znaleziono strony"
+
+#: templates/404.html:3
+msgid "Not found"
+msgstr "Nie znaleziono"
+
+#: templates/404.html:3
+msgid "There is nothing at this address."
+msgstr "Pod tym adresem nic nie ma."
+
+#: templates/404.html:3 templates/500.html:5
+msgid "Home page"
+msgstr "Strona główna"
+
+#: templates/500.html:3 templates/500.html:5
+msgid "Server error"
+msgstr "Błąd serwera"
+
+#: templates/500.html:5
+msgid "Something went wrong on our side. Please try again in a moment."
+msgstr "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę."
+
+#: turbo/angular_labels.py:10
+msgctxt "browse.metadata.author"
+msgid "Author"
+msgstr "Autor"
+
+#: turbo/angular_labels.py:12
+msgctxt "browse.metadata.dateissued"
+msgid "Issue Date"
+msgstr "Data wydania"
+
+#: turbo/angular_labels.py:15
+msgctxt "browse.metadata.map"
+msgid "Browse by Geolocation"
+msgstr "Przeglądaj według geolokalizacji"
+
+#: turbo/angular_labels.py:17
+msgctxt "browse.metadata.srsc"
+msgid "Subject Category"
+msgstr "Kategoria tematyczna"
+
+#: turbo/angular_labels.py:18
+msgctxt "browse.metadata.subject"
+msgid "Subject"
+msgstr "Temat"
+
+#: turbo/angular_labels.py:19
+msgctxt "browse.metadata.title"
+msgid "Title"
+msgstr "Tytuł"
+
+#: turbo/angular_labels.py:21
+msgctxt "search.filters.access_status.embargo"
+msgid "Embargoed access"
+msgstr "Dostęp z embargo"
+
+#: turbo/angular_labels.py:24
+msgctxt "search.filters.access_status.metadata.only"
+msgid "Metadata only"
+msgstr "Tylko metadane"
+
+#: turbo/angular_labels.py:27
+msgctxt "search.filters.access_status.open.access"
+msgid "Open access"
+msgstr "Otwarty dostęp"
+
+#: turbo/angular_labels.py:30
+msgctxt "search.filters.access_status.restricted"
+msgid "Restricted access"
+msgstr "Dostęp ograniczony"
+
+#: turbo/angular_labels.py:33
+msgctxt "search.filters.access_status.unknown"
+msgid "Unknown"
+msgstr "Nieznany"
+
+#: turbo/angular_labels.py:36
+msgctxt "search.filters.applied.f.access_status"
+msgid "Access type"
+msgstr "Typ dostępu"
+
+#: turbo/angular_labels.py:39
+msgctxt "search.filters.applied.f.author"
+msgid "Author"
+msgstr "Autor"
+
+#: turbo/angular_labels.py:42
+msgctxt "search.filters.applied.f.birthDate.max"
+msgid "End birth date"
+msgstr "Data zakończenia tworzenia"
+
+#: turbo/angular_labels.py:45
+msgctxt "search.filters.applied.f.birthDate.min"
+msgid "Start birth date"
+msgstr "Data rozpoczęcia tworzenia"
+
+#: turbo/angular_labels.py:48
+msgctxt "search.filters.applied.f.dateIssued.max"
+msgid "End date"
+msgstr "Data zakończenia"
+
+#: turbo/angular_labels.py:51
+msgctxt "search.filters.applied.f.dateIssued.min"
+msgid "Start date"
+msgstr "Data rozpoczęcia"
+
+#: turbo/angular_labels.py:54
+msgctxt "search.filters.applied.f.entityType"
+msgid "Item Type"
+msgstr "Typ pozycji"
+
+#: turbo/angular_labels.py:57
+msgctxt "search.filters.applied.f.has_content_in_original_bundle"
+msgid "Has files"
+msgstr "Ma przypisane pliki"
+
+#: turbo/angular_labels.py:60
+msgctxt "search.filters.applied.f.has_geospatial_metadata"
+msgid "Has geographical location"
+msgstr "Ma lokalizację geograficzną"
+
+#: turbo/angular_labels.py:63
+msgctxt "search.filters.applied.f.itemtype"
+msgid "Type"
+msgstr "Typ"
+
+#: turbo/angular_labels.py:66
+msgctxt "search.filters.applied.f.jobTitle"
+msgid "Job Title"
+msgstr "Stanowisko"
+
+#: turbo/angular_labels.py:69
+msgctxt "search.filters.applied.f.original_bundle_descriptions"
+msgid "File description"
+msgstr "Opis pliku"
+
+#: turbo/angular_labels.py:72
+msgctxt "search.filters.applied.f.original_bundle_filenames"
+msgid "File name"
+msgstr "Nazwa pliku"
+
+#: turbo/angular_labels.py:75
+msgctxt "search.filters.applied.f.point"
+msgid "Coordinates"
+msgstr "Współrzędne"
+
+#: turbo/angular_labels.py:78
+msgctxt "search.filters.applied.f.subject"
+msgid "Subject"
+msgstr "Temat"
+
+#: turbo/angular_labels.py:81
+msgctxt "search.filters.applied.f.title"
+msgid "Title"
+msgstr "Tytuł"
+
+#: turbo/angular_labels.py:84
+msgctxt "search.filters.entityType.JournalIssue"
+msgid "Journal Issue"
+msgstr "Numer czasopisma"
+
+#: turbo/angular_labels.py:87
+msgctxt "search.filters.entityType.JournalVolume"
+msgid "Journal Volume"
+msgstr "Tom czasopisma"
+
+#: turbo/angular_labels.py:90
+msgctxt "search.filters.entityType.OrgUnit"
+msgid "Organizational Unit"
+msgstr "Jednostka organizacyjna"
+
+#: turbo/angular_labels.py:93
+msgctxt "search.filters.entityType.Person"
+msgid "Person"
+msgstr "Osoba"
+
+#: turbo/angular_labels.py:96
+msgctxt "search.filters.entityType.Project"
+msgid "Project"
+msgstr "Projekt"
+
+#: turbo/angular_labels.py:99
+msgctxt "search.filters.entityType.Publication"
+msgid "Publication"
+msgstr "Publikacja"
+
+#: turbo/angular_labels.py:102
+msgctxt "search.filters.filter.access_status.head"
+msgid "Access type"
+msgstr "Typ dostępu"
+
+#: turbo/angular_labels.py:105
+msgctxt "search.filters.filter.author.head"
+msgid "Author"
+msgstr "Autor"
+
+#: turbo/angular_labels.py:108
+msgctxt "search.filters.filter.birthDate.head"
+msgid "Birth Date"
+msgstr "Data urodzenia"
+
+#: turbo/angular_labels.py:111
+msgctxt "search.filters.filter.creativeDatePublished.head"
+msgid "Date Published"
+msgstr "Data opublikowania"
+
+#: turbo/angular_labels.py:114
+msgctxt "search.filters.filter.creativeWorkEditor.head"
+msgid "Editor"
+msgstr "Redaktor"
+
+#: turbo/angular_labels.py:117
+msgctxt "search.filters.filter.creativeWorkKeywords.head"
+msgid "Subject"
+msgstr "Słowo kluczowe"
+
+#: turbo/angular_labels.py:120
+msgctxt "search.filters.filter.creativeWorkPublisher.head"
+msgid "Publisher"
+msgstr "Wydawca"
+
+#: turbo/angular_labels.py:123
+msgctxt "search.filters.filter.dateIssued.head"
+msgid "Date"
+msgstr "Data"
+
+#: turbo/angular_labels.py:126
+msgctxt "search.filters.filter.entityType.head"
+msgid "Item Type"
+msgstr "Typ pozycji"
+
+#: turbo/angular_labels.py:129
+msgctxt "search.filters.filter.funding.head"
+msgid "Funding"
+msgstr "Finansowanie"
+
+#: turbo/angular_labels.py:132
+msgctxt "search.filters.filter.has_content_in_original_bundle.head"
+msgid "Has files"
+msgstr "Ma przypisane pliki"
+
+#: turbo/angular_labels.py:136
+msgctxt "search.filters.filter.has_geospatial_metadata.head"
+msgid "Has geographical location"
+msgstr "Ma lokalizację geograficzną"
+
+#: turbo/angular_labels.py:139
+msgctxt "search.filters.filter.itemtype.head"
+msgid "Type"
+msgstr "Typ"
+
+#: turbo/angular_labels.py:142
+msgctxt "search.filters.filter.jobTitle.head"
+msgid "Job Title"
+msgstr "Stanowisko"
+
+#: turbo/angular_labels.py:145
+msgctxt "search.filters.filter.knowsLanguage.head"
+msgid "Known language"
+msgstr "Znajomość języka"
+
+#: turbo/angular_labels.py:148
+msgctxt "search.filters.filter.objectpeople.head"
+msgid "People"
+msgstr "Osoby"
+
+#: turbo/angular_labels.py:151
+msgctxt "search.filters.filter.organizationAddressCountry.head"
+msgid "Country"
+msgstr "Kraj"
+
+#: turbo/angular_labels.py:154
+msgctxt "search.filters.filter.organizationAddressLocality.head"
+msgid "City"
+msgstr "Miasto"
+
+#: turbo/angular_labels.py:157
+msgctxt "search.filters.filter.organizationFoundingDate.head"
+msgid "Date Founded"
+msgstr "Data założenia"
+
+#: turbo/angular_labels.py:160
+msgctxt "search.filters.filter.original_bundle_descriptions.head"
+msgid "File description"
+msgstr "Opis pliku"
+
+#: turbo/angular_labels.py:163
+msgctxt "search.filters.filter.original_bundle_filenames.head"
+msgid "File name"
+msgstr "Nazwa pliku"
+
+#: turbo/angular_labels.py:166
+msgctxt "search.filters.filter.subject.head"
+msgid "Subject"
+msgstr "Temat"
+
+#: turbo/angular_labels.py:169
+msgctxt "search.filters.filter.title.head"
+msgid "Title"
+msgstr "Tytuł"
+
+#: turbo/angular_labels.py:172
+msgctxt "search.filters.has_content_in_original_bundle.false"
+msgid "No"
+msgstr "Nie"
+
+#: turbo/angular_labels.py:175
+msgctxt "search.filters.has_content_in_original_bundle.true"
+msgid "Yes"
+msgstr "Tak"
+
+#: turbo/angular_labels.py:177
+msgctxt "sorting.ASC"
+msgid "Ascending"
+msgstr "Rosnąco"
+
+#: turbo/angular_labels.py:178
+msgctxt "sorting.DESC"
+msgid "Descending"
+msgstr "Malejąco"
+
+#: turbo/angular_labels.py:180
+msgctxt "sorting.dc.date.accessioned.ASC"
+msgid "Accessioned Date Ascending"
+msgstr "Data dostępu rosnąco"
+
+#: turbo/angular_labels.py:183
+msgctxt "sorting.dc.date.accessioned.DESC"
+msgid "Accessioned Date Descending"
+msgstr "Data dostępu malejąco"
+
+#: turbo/angular_labels.py:186
+msgctxt "sorting.dc.date.issued.ASC"
+msgid "Date Issued Ascending"
+msgstr "Data wydania rosnąco"
+
+#: turbo/angular_labels.py:189
+msgctxt "sorting.dc.date.issued.DESC"
+msgid "Date Issued Descending"
+msgstr "Data wydania malejąco"
+
+#: turbo/angular_labels.py:191
+msgctxt "sorting.dc.title.ASC"
+msgid "Title Ascending"
+msgstr "Tytułami rosnąco"
+
+#: turbo/angular_labels.py:192
+msgctxt "sorting.dc.title.DESC"
+msgid "Title Descending"
+msgstr "Tytułami malejąco"
+
+#: turbo/angular_labels.py:194
+msgctxt "sorting.lastModified.ASC"
+msgid "Last modified Ascending"
+msgstr "Ostatnia modyfikacja rosnąco"
+
+#: turbo/angular_labels.py:197
+msgctxt "sorting.lastModified.DESC"
+msgid "Last modified Descending"
+msgstr "Ostatnia modyfikacja malejąco"
+
+#: turbo/angular_labels.py:200
+msgctxt "sorting.person.birthDate.ASC"
+msgid "Birth Date Ascending"
+msgstr "Data urodzenia rosnąco"
+
+#: turbo/angular_labels.py:203
+msgctxt "sorting.person.birthDate.DESC"
+msgid "Birth Date Descending"
+msgstr "Data urodzenia malejąco"
+
+#: turbo/angular_labels.py:206
+msgctxt "sorting.person.familyName.ASC"
+msgid "Surname Ascending"
+msgstr "Nazwisko rosnąco"
+
+#: turbo/angular_labels.py:209
+msgctxt "sorting.person.familyName.DESC"
+msgid "Surname Descending"
+msgstr "Nazwisko malejąco"
+
+#: turbo/angular_labels.py:212
+msgctxt "sorting.person.givenName.ASC"
+msgid "Name Ascending"
+msgstr "Imię rosnąco"
+
+#: turbo/angular_labels.py:215
+msgctxt "sorting.person.givenName.DESC"
+msgid "Name Descending"
+msgstr "Imię malejąco"
+
+#: turbo/angular_labels.py:217
+msgctxt "sorting.score.ASC"
+msgid "Least Relevant"
+msgstr "Najmniej trafne"
+
+#: turbo/angular_labels.py:218
+msgctxt "sorting.score.DESC"
+msgid "Most Relevant"
+msgstr "Najbardziej trafne"
+
+#: turbo/rekord.py:51
+msgid "Untitled"
+msgstr "Bez tytułu"
+
+#: turbo/rekord.py:303
+msgid "file"
+msgstr "plik"
+
+#: turbo/rekord.py:368
+msgctxt "relation"
+msgid "Authors"
+msgstr "Autorzy"
+
+#: turbo/rekord.py:369
+msgctxt "relation"
+msgid "Publications"
+msgstr "Publikacje"
+
+#: turbo/rekord.py:370 turbo/rekord.py:376 turbo/rekord.py:378
+msgctxt "relation"
+msgid "Organizational units"
+msgstr "Jednostki"
+
+#: turbo/rekord.py:371
+msgctxt "relation"
+msgid "Publications of the unit"
+msgstr "Publikacje jednostki"
+
+#: turbo/rekord.py:372 turbo/rekord.py:374 turbo/rekord.py:379
+msgctxt "relation"
+msgid "Projects"
+msgstr "Projekty"
+
+#: turbo/rekord.py:373
+msgctxt "relation"
+msgid "Publications of the project"
+msgstr "Publikacje projektu"
+
+#: turbo/rekord.py:375 turbo/rekord.py:377
+msgctxt "relation"
+msgid "People"
+msgstr "Osoby"
+
+#: turbo/rekord.py:380
+msgctxt "relation"
+msgid "Child units"
+msgstr "Jednostki podrzędne"
+
+#: turbo/rekord.py:381
+msgctxt "relation"
+msgid "Parent unit"
+msgstr "Jednostka nadrzędna"
+
+#: turbo/rekord.py:382
+msgctxt "relation"
+msgid "Journal issue"
+msgstr "Numer czasopisma"
+
+#: turbo/rekord.py:383
+msgctxt "relation"
+msgid "Articles"
+msgstr "Artykuły"
+
+#: turbo/rekord.py:384
+msgctxt "relation"
+msgid "Volume"
+msgstr "Tom"
+
+#: turbo/rekord.py:385
+msgctxt "relation"
+msgid "Issues"
+msgstr "Numery"
+
+#: turbo/rekord.py:386
+msgctxt "relation"
+msgid "Journal"
+msgstr "Czasopismo"
+
+#: turbo/rekord.py:387
+msgctxt "relation"
+msgid "Volumes"
+msgstr "Tomy"
+
+#: turbo/rekord.py:388
+msgctxt "relation"
+msgid "Funding agency"
+msgstr "Instytucja finansująca"
+
+#: turbo/rekord.py:389
+msgctxt "relation"
+msgid "Funded projects"
+msgstr "Finansowane projekty"
+
+#: turbo/rekord.py:524 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+#: turbo/templates/turbo/kontener.html:8
+msgid "Collection"
+msgstr "Kolekcja"
+
+#: turbo/rekord.py:530 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+#: turbo/templates/turbo/kontener.html:8
+msgid "Community"
+msgstr "Zbiór"
+
+#: turbo/statystyki.py:55 turbo/templates/turbo/statystyki_witryny.html:6
+msgid "Total visits"
+msgstr "Wszystkie odsłony"
+
+#: turbo/statystyki.py:56
+msgid "Total visits per month"
+msgstr "Odsłony w kolejnych miesiącach"
+
+#: turbo/statystyki.py:57
+msgid "File Visits"
+msgstr "Pobrania plików"
+
+#: turbo/statystyki.py:58
+msgid "Top country views"
+msgstr "Najwięcej odsłon z krajów"
+
+#: turbo/statystyki.py:59
+msgid "Top city views"
+msgstr "Najwięcej odsłon z miast"
+
+#: turbo/templates/turbo/_boczny.html:4
+msgid "Files"
+msgstr "Pliki"
+
+#: turbo/templates/turbo/_boczny.html:9
+#, python-format
+msgid "available from %(data)s"
+msgstr "dostępny od %(data)s"
+
+#: turbo/templates/turbo/_boczny.html:9
+msgid "restricted access"
+msgstr "dostęp ograniczony"
+
+#: turbo/templates/turbo/_boczny.html:13
+msgid "See also"
+msgstr "Zobacz też"
+
+#: turbo/templates/turbo/_boczny.html:15
+msgid "Simple item page"
+msgstr "Prosty widok rekordu"
+
+#: turbo/templates/turbo/_boczny.html:15
+msgid "Full item page"
+msgstr "Pełny rekord"
+
+#: turbo/templates/turbo/_boczny.html:16
+msgid "Open in the panel"
+msgstr "Otwórz w panelu"
+
+#: turbo/templates/turbo/_jezyki.html:2
+msgid "Language switch"
+msgstr "Zmień język"
+
+#: turbo/templates/turbo/_lista_wynikow.html:8
+msgid "et al."
+msgstr "i in."
+
+#: turbo/templates/turbo/_lista_wynikow.html:11
+msgid "Nothing found."
+msgstr "Nic nie znaleziono."
+
+#: turbo/templates/turbo/_litery.html:2
+msgid "From year"
+msgstr "Od roku"
+
+#: turbo/templates/turbo/_litery.html:2
+msgid "Show"
+msgstr "Pokaż"
+
+#: turbo/templates/turbo/_litery.html:3
+msgid "All"
+msgstr "Wszystkie"
+
+#: turbo/templates/turbo/_litery.html:4
+msgid "Starts with…"
+msgstr "Zaczyna się od…"
+
+#: turbo/templates/turbo/_litery.html:4
+msgid "Starts with"
+msgstr "Zaczyna się od"
+
+#: turbo/templates/turbo/_naglowek.html:5
+msgid "Subjects"
+msgstr "Tematy"
+
+#: turbo/templates/turbo/_paginacja.html:2
+msgid "Pages"
+msgstr "Strony"
+
+#: turbo/templates/turbo/_paginacja.html:3
+msgid "Previous"
+msgstr "Poprzednia"
+
+#: turbo/templates/turbo/_paginacja.html:5
+msgid "Next"
+msgstr "Następna"
+
+#: turbo/templates/turbo/_podpowiedzi.html:5
+#, python-format
+msgid "All results (%(razem)s)"
+msgstr "Wszystkie wyniki (%(razem)s)"
+
+#: turbo/templates/turbo/_podpowiedzi.html:5
+#, python-format
+msgid "No results for “%(tekst)s”"
+msgstr "Brak wyników dla „%(tekst)s”"
+
+#: turbo/templates/turbo/_przegladaj_drzewo.html:3
+#: turbo/templates/turbo/_przegladaj_rekordy.html:2
+#: turbo/templates/turbo/_przegladaj_wartosci.html:2
+#: turbo/templates/turbo/przegladaj.html:2
+#, python-format
+msgid "Browse by %(nazwa)s"
+msgstr "Przeglądaj: %(nazwa)s"
+
+#: turbo/templates/turbo/_przegladaj_drzewo.html:5
+msgid "Select the subjects to use as search filters."
+msgstr "Zaznacz tematy, które mają trafić do wyszukiwania jako filtry."
+
+#: turbo/templates/turbo/_przegladaj_drzewo.html:8
+msgid "Browse"
+msgstr "Przeglądaj"
+
+#: turbo/templates/turbo/_przegladaj_rekordy.html:3
+msgid "all values"
+msgstr "wszystkie wartości"
+
+#: turbo/templates/turbo/_przegladaj_rekordy.html:5
+#: turbo/templates/turbo/_wyszukiwanie.html:19
+#, python-format
+msgid "%(od)s–%(do)s of %(razem)s"
+msgstr "%(od)s–%(do)s z %(razem)s"
+
+#: turbo/templates/turbo/_przegladaj_rekordy.html:5
+msgid "No records"
+msgstr "Brak rekordów"
+
+#: turbo/templates/turbo/_przegladaj_wartosci.html:5
+#, python-format
+msgid "No values starting with “%(prefiks)s”."
+msgstr "Brak wartości na „%(prefiks)s”."
+
+#: turbo/templates/turbo/_przegladaj_wartosci.html:5
+msgid "No values."
+msgstr "Brak wartości."
+
+#: turbo/templates/turbo/_szukajka.html:3
+msgid "Search the repository"
+msgstr "Szukaj w repozytorium"
+
+#: turbo/templates/turbo/_szukajka.html:3
+#: turbo/templates/turbo/_wyszukiwanie.html:4
+#: turbo/templates/turbo/_wyszukiwanie.html:6
+#: turbo/templates/turbo/szukaj.html:2 turbo/views_kontenery.py:67
+msgid "Search"
+msgstr "Szukaj"
+
+#: turbo/templates/turbo/_wersja_uwaga.html:1
+msgid "This is not the latest version of this item."
+msgstr "To nie jest najnowsza wersja tego rekordu."
+
+#: turbo/templates/turbo/_wersja_uwaga.html:1
+msgid "Latest version"
+msgstr "Najnowsza wersja"
+
+#: turbo/templates/turbo/_wersje.html:2
+msgid "Version History"
+msgstr "Historia wersji"
+
+#: turbo/templates/turbo/_wersje.html:3
+#, python-format
+msgid "You are viewing version %(numer)s of this item."
+msgstr "Oglądasz wersję %(numer)s tego rekordu."
+
+#: turbo/templates/turbo/_wersje.html:4
+msgid "Version"
+msgstr "Wersja"
+
+#: turbo/templates/turbo/_wersje.html:4
+msgid "Date"
+msgstr "Data"
+
+#: turbo/templates/turbo/_wersje.html:4
+msgid "Summary"
+msgstr "Opis zmian"
+
+#: turbo/templates/turbo/_wersje.html:5
+msgid "in progress"
+msgstr "w przygotowaniu"
+
+#: turbo/templates/turbo/_wersje.html:6
+msgid "the version you are viewing"
+msgstr "wersja, którą oglądasz"
+
+#: turbo/templates/turbo/_wyszukiwanie.html:4
+msgid "Search within this scope"
+msgstr "Szukaj w tym miejscu"
+
+#: turbo/templates/turbo/_wyszukiwanie.html:13
+msgid "more…"
+msgstr "więcej…"
+
+#: turbo/templates/turbo/_wyszukiwanie.html:17
+msgid "Remove filter"
+msgstr "Usuń filtr"
+
+#: turbo/templates/turbo/_wyszukiwanie.html:19
+msgid "No results"
+msgstr "Brak wyników"
+
+#: turbo/templates/turbo/_wyszukiwanie.html:20
+msgid "Sort"
+msgstr "Sortuj"
+
+#: turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+msgid "This community has no subcommunities or collections."
+msgstr "Ten zbiór nie ma podzbiorów ani kolekcji."
+
+#: turbo/templates/turbo/home.html:6
+msgid "Browse:"
+msgstr "Przeglądaj:"
+
+#: turbo/templates/turbo/home.html:6
+msgid "authors"
+msgstr "autorzy"
+
+#: turbo/templates/turbo/home.html:6
+msgid "titles"
+msgstr "tytuły"
+
+#: turbo/templates/turbo/home.html:6
+msgid "dates"
+msgstr "daty"
+
+#: turbo/templates/turbo/home.html:6
+msgid "subjects"
+msgstr "tematy"
+
+#: turbo/templates/turbo/home.html:8
+msgid "Recently added"
+msgstr "Ostatnio dodane"
+
+#: turbo/templates/turbo/kontener.html:10
+#, python-format
+msgid "Logo: %(nazwa)s"
+msgstr "Logo: %(nazwa)s"
+
+#: turbo/templates/turbo/kontener.html:11
+msgid "Permanent link:"
+msgstr "Stały adres:"
+
+#: turbo/templates/turbo/kontener.html:13
+msgid "News"
+msgstr "Aktualności"
+
+#: turbo/templates/turbo/kontener.html:15
+msgctxt "tabs"
+msgid "Views"
+msgstr "Widoki"
+
+#: turbo/templates/turbo/lista_zbiorow.html:2
+#: turbo/templates/turbo/lista_zbiorow.html:4
+msgid "Communities & Collections"
+msgstr "Zbiory i kolekcje"
+
+#: turbo/templates/turbo/lista_zbiorow.html:5
+msgid "All communities in the repository and their collections."
+msgstr "Wszystkie zbiory w repozytorium i ich kolekcje."
+
+#: turbo/templates/turbo/rekord.html:19
+#, python-format
+msgid "%(n)s of %(razem)s"
+msgstr "%(n)s z %(razem)s"
+
+#: turbo/templates/turbo/rekord.html:23
+#: turbo/templates/turbo/rekord_pelny.html:21
+msgid "Collections"
+msgstr "Kolekcje"
+
+#: turbo/templates/turbo/rekord_pelny.html:2
+msgid "full item page"
+msgstr "pełny rekord"
+
+#: turbo/templates/turbo/rekord_pelny.html:15
+msgid "Field"
+msgstr "Pole"
+
+#: turbo/templates/turbo/rekord_pelny.html:15
+msgid "Value"
+msgstr "Wartość"
+
+#: turbo/templates/turbo/rekord_pelny.html:15
+msgid "Language"
+msgstr "Język"
+
+#: turbo/templates/turbo/statystyki.html:2
+#: turbo/templates/turbo/statystyki.html:5
+#: turbo/templates/turbo/statystyki_witryny.html:5
+#, python-format
+msgid "Statistics: %(nazwa)s"
+msgstr "Statystyki: %(nazwa)s"
+
+#: turbo/templates/turbo/statystyki.html:8
+#: turbo/templates/turbo/statystyki_witryny.html:7
+msgctxt "statistics"
+msgid "Views"
+msgstr "Odsłony"
+
+#: turbo/templates/turbo/statystyki.html:10
+#: turbo/templates/turbo/statystyki_witryny.html:9
+msgid "No data available."
+msgstr "Brak danych."
+
+#: turbo/templates/turbo/statystyki_witryny.html:2
+msgid "Statistics"
+msgstr "Statystyki"
+
+#: turbo/templates/turbo/wycofany.html:4
+msgid "Item withdrawn"
+msgstr "Rekord wycofany"
+
+#: turbo/templates/turbo/wycofany.html:5
+msgid ""
+"This item has been withdrawn from the repository and is no longer available."
+msgstr "Ten rekord został wycofany z repozytorium i nie jest już dostępny."
+
+#: turbo/uklad.py:15 turbo/uklad.py:80
+msgid "Keywords"
+msgstr "Słowa kluczowe"
+
+#: turbo/uklad.py:16 turbo/uklad.py:47 turbo/uklad.py:55 turbo/uklad.py:69
+#: turbo/uklad.py:75 turbo/uklad.py:82
+msgid "URI"
+msgstr "Identyfikator URI"
+
+#: turbo/uklad.py:21 turbo/uklad.py:28 turbo/uklad.py:73 turbo/uklad.py:79
+msgid "Date issued"
+msgstr "Data wydania"
+
+#: turbo/uklad.py:23 turbo/uklad.py:36
+msgid "Abstract"
+msgstr "Abstrakt"
+
+#: turbo/uklad.py:24 turbo/uklad.py:37 turbo/uklad.py:46 turbo/uklad.py:54
+#: turbo/uklad.py:61 turbo/uklad.py:68 turbo/uklad.py:74 turbo/uklad.py:81
+msgid "Description"
+msgstr "Opis"
+
+#: turbo/uklad.py:30
+msgid "Type"
+msgstr "Typ"
+
+#: turbo/uklad.py:31 turbo/uklad.py:66
+msgid "Publisher"
+msgstr "Wydawca"
+
+#: turbo/uklad.py:32
+msgid "Part of"
+msgstr "Część"
+
+#: turbo/uklad.py:41
+msgid "Job title"
+msgstr "Stanowisko"
+
+#: turbo/uklad.py:42
+msgid "Affiliation"
+msgstr "Afiliacja"
+
+#: turbo/uklad.py:43
+msgid "Birth date"
+msgstr "Data urodzenia"
+
+#: turbo/uklad.py:50
+msgid "Date founded"
+msgstr "Data założenia"
+
+#: turbo/uklad.py:51
+msgid "City"
+msgstr "Miejscowość"
+
+#: turbo/uklad.py:52
+msgid "Country"
+msgstr "Kraj"
+
+#: turbo/uklad.py:53
+msgid "Identifier"
+msgstr "Identyfikator"
+
+#: turbo/uklad.py:58
+msgid "Project identifier"
+msgstr "Identyfikator projektu"
+
+#: turbo/uklad.py:59
+msgid "Funding stream"
+msgstr "Program finansowania"
+
+#: turbo/uklad.py:60
+msgid "Start date"
+msgstr "Data rozpoczęcia"
+
+#: turbo/uklad.py:67
+msgid "Editor"
+msgstr "Redaktor"
+
+#: turbo/uklad.py:72
+msgid "Volume"
+msgstr "Tom"
+
+#: turbo/uklad.py:78
+msgid "Issue"
+msgstr "Numer"
+
+#: turbo/uklad.py:105
+msgctxt "entity type"
+msgid "Publication"
+msgstr "Publikacja"
+
+#: turbo/uklad.py:106
+msgctxt "entity type"
+msgid "Person"
+msgstr "Osoba"
+
+#: turbo/uklad.py:107
+msgctxt "entity type"
+msgid "Organizational unit"
+msgstr "Jednostka"
+
+#: turbo/uklad.py:108
+msgctxt "entity type"
+msgid "Project"
+msgstr "Projekt"
+
+#: turbo/uklad.py:109
+msgctxt "entity type"
+msgid "Journal"
+msgstr "Czasopismo"
+
+#: turbo/uklad.py:110
+msgctxt "entity type"
+msgid "Journal volume"
+msgstr "Tom czasopisma"
+
+#: turbo/uklad.py:111
+msgctxt "entity type"
+msgid "Journal issue"
+msgstr "Numer czasopisma"
+
+#: turbo/views_kontenery.py:57
+msgid "By Author"
+msgstr "Autorzy"
+
+#: turbo/views_kontenery.py:58
+msgid "By Title"
+msgstr "Tytuły"
+
+#: turbo/views_kontenery.py:59
+msgid "By Issue Date"
+msgstr "Daty wydania"
+
+#: turbo/views_kontenery.py:60
+msgid "By Subject"
+msgstr "Tematy"
+
+#: turbo/views_kontenery.py:61
+msgid "By Subject Category"
+msgstr "Kategorie tematyczne"
+
+#: turbo/views_kontenery.py:72
+msgid "Subcommunities and Collections"
+msgstr "Zbiory i kolekcje"
+
+#: turbo/views_statystyki.py:137
+msgid "(item not available)"
+msgstr "(rekord niedostępny)"

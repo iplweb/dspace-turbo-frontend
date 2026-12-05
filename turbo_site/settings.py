@@ -32,7 +32,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
+    "turbo.jezyk.JezykMiddleware",
     "django.middleware.common.CommonMiddleware",
 ]
 
@@ -124,8 +124,22 @@ DSPACE_UKRYTE_POLA = _lista(
 DSPACE_JEZYK_DOMYSLNY = _env("DSPACE_DEFAULT_LOCALE", "en")
 DSPACE_JEZYKI = _lista("DSPACE_SUPPORTED_LOCALES", "") or [DSPACE_JEZYK_DOMYSLNY]
 
-LANGUAGE_CODE = "pl"
-LANGUAGES = [("pl", "Polski"), ("en", "English")]
+# Języki interfejsu, jak languages w konfiguracji dspace-angular: kody Angulara
+# (en, pl, pt-BR, ...), pierwszy jest domyślny. Wybór: turbo/jezyk.py.
+TURBO_LANGUAGES = _lista("TURBO_LANGUAGES", "en,pl")
+LANGUAGE_CODE = TURBO_LANGUAGES[0]
+
+
+def _nazwa_jezyka(kod):
+    from django.conf.locale import LANG_INFO
+
+    info = LANG_INFO.get(kod.lower()) or LANG_INFO.get(kod.split("-")[0].lower())
+    nazwa = info.get("name_local", kod) if info else kod
+    return nazwa[:1].upper() + nazwa[1:]
+
+
+LANGUAGES = [(kod, _nazwa_jezyka(kod)) for kod in TURBO_LANGUAGES]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 # Ta sama strefa co backend DSpace'a (TZ jego kontenera): według niej mijają
 # embarga i kończy się dostęp (turbo.widocznosc.DZIS).
 TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")

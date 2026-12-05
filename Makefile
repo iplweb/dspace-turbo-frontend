@@ -2,7 +2,7 @@
 STOS ?= ../dspace-iplweb
 KONTENER_DB ?= dspace-iplweb-db-1
 
-.PHONY: rola test lint uruchom configure web-configure
+.PHONY: rola test lint uruchom configure web-configure messages
 
 # Hasło właściciela bazy czytamy z .env stosu w chwili uruchomienia,
 # nie kopiujemy go do repo Turbo.
@@ -35,3 +35,12 @@ configure:
 
 web-configure:
 	uv run python bin/configure.py web $(if $(NO_BROWSER),--no-browser)
+
+# Tłumaczenia: wyciągnij teksty do locale/*/LC_MESSAGES/django.po, skompiluj .mo
+# (commitujemy oba: obraz Dockera nie potrzebuje gettext) i sprawdź, czy nic
+# nie zostało bez tłumaczenia. Instrukcja: docs/i18n.md.
+MAKEMESSAGES_IGNORE = --ignore=.venv --ignore=staticroot --ignore=tests --ignore=bin --ignore=deploy
+messages:
+	uv run python manage.py makemessages --all --no-obsolete --add-location=file $(MAKEMESSAGES_IGNORE)
+	uv run python manage.py compilemessages --ignore=.venv
+	uv run pytest -q tests/test_tlumaczenia.py
