@@ -38,6 +38,7 @@ urlpatterns = [
     path("handle/<str:prefiks>/<str:sufiks>", views.handle),
     re_path(r"^handle/(?P<prefiks>[^/]+)/(?P<sufiks>[^/]+)/.*$", views.handle),
     # Pliki
+    path("id/<str:typ>/<path:reszta>", views.po_identyfikatorze),
     path("bitstreams/<str:uuid>/download", views.pobierz_plik),
     re_path(r"^bitstreams/.+$", views.do_panelu),
     path(

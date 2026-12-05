@@ -18,10 +18,19 @@ wywołać w transakcji wycofywanej na końcu.
 import datetime
 import enum
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
 
 from turbo.baza import wiersze
 
 READ = 0
+
+# Dzisiejsza data jak w DSpace: ResourcePolicyServiceImpl.isDateValid porównuje
+# daty polityk z LocalDate.now() w strefie backendu (TZ kontenera), nie z datą
+# bazy w UTC. TIME_ZONE Turbo musi być tą samą strefą (TURBO_TIME_ZONE).
+# ZoneInfo odrzuca nieznaną nazwę, więc literał w SQL jest bezpieczny.
+DZIS = f"(now() at time zone '{ZoneInfo(settings.TIME_ZONE).key}')::date"
 
 GRUPY_ANONIMA = """
     select g.uuid from epersongroup g where g.name = 'Anonymous'
@@ -39,9 +48,7 @@ def _polityka_read(kolumna_obiektu, *, z_dzisiaj=True):
     Z ``z_dzisiaj=False`` pomija datę początku (do wykrywania embarga).
     """
     data_poczatku = (
-        "and (r.start_date is null or r.start_date <= current_date)"
-        if z_dzisiaj
-        else ""
+        f"and (r.start_date is null or r.start_date <= {DZIS})" if z_dzisiaj else ""
     )
     return f"""
         exists (
@@ -50,7 +57,7 @@ def _polityka_read(kolumna_obiektu, *, z_dzisiaj=True):
                and r.action_id = {READ}
                and r.epersongroup_id in ({GRUPY_ANONIMA})
                {data_poczatku}
-               and (r.end_date is null or r.end_date >= current_date)
+               and (r.end_date is null or r.end_date >= {DZIS})
         )
     """
 
@@ -115,7 +122,7 @@ def embargo_pliku_sql(b):
           where r.dspace_object = {b}.uuid
             and r.action_id = {READ}
             and r.epersongroup_id in ({GRUPY_ANONIMA})
-            and r.start_date > current_date)
+            and r.start_date > {DZIS})
     """
 
 

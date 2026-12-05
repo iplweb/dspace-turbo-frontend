@@ -187,3 +187,28 @@ def test_cache_strony(klient):
         assert druga.content == pierwsza.content
         warunkowa = klient.get(sciezka, HTTP_IF_NONE_MATCH=druga["ETag"])
         assert warunkowa.status_code == 304
+
+
+@pytest.mark.parametrize(
+    "adres",
+    [
+        "/id/handle/123456789/1138",
+        "/id/handle/hdl:123456789/1138",
+        "/id/123456789/1138",
+        "/id/uuid/100cb6a1-cc3b-439f-a0ae-cab2d8f28103",
+    ],
+)
+def test_id_jak_lookup_w_angularze(klient, adres):
+    odp = klient.get(adres)
+    assert odp.status_code == 301
+    assert odp["Location"] == "/items/100cb6a1-cc3b-439f-a0ae-cab2d8f28103"
+
+
+def test_id_kolekcja_po_uuid_i_nieznane(klient):
+    odp = klient.get("/id/uuid/282164f5-d325-4740-8dd1-fa4d6d3e7200")
+    assert odp["Location"] == "/collections/282164f5-d325-4740-8dd1-fa4d6d3e7200"
+    assert (
+        klient.get("/id/uuid/00000000-0000-0000-0000-000000000000").status_code == 404
+    )
+    assert klient.get("/id/uuid/zle").status_code == 404
+    assert klient.get("/id/handle/123456789/999999").status_code == 404

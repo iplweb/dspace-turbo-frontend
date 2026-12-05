@@ -9,6 +9,7 @@ import datetime
 
 import pytest
 from django.test import override_settings
+from django.utils import timezone
 
 from turbo.metadane import metadane_obiektu
 from turbo.widocznosc import (
@@ -77,7 +78,8 @@ def _ustaw_politike_read(kursor, obiekt, *, start=None, koniec=None, grupa=ANONI
     )
 
 
-DZIS = datetime.date.today()
+# Data w strefie Turbo, jak w widocznosc.DZIS (nie data systemu ani bazy).
+DZIS = timezone.localdate()
 JUTRO = DZIS + datetime.timedelta(days=1)
 WCZORAJ = DZIS - datetime.timedelta(days=1)
 

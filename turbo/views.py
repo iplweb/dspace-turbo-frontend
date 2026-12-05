@@ -129,8 +129,38 @@ SQL_HANDLE = f"""
 """
 
 
+SQL_UUID = SQL_HANDLE.replace(
+    "select h.resource_type_id, h.resource_id,",
+    """select case when exists (select 1 from item where uuid = %(uuid)s) then 2
+                when exists (select 1 from collection where uuid = %(uuid)s) then 3
+                when exists (select 1 from community where uuid = %(uuid)s) then 4
+           end, h.resource_id,""",
+).replace(
+    "from handle h where h.handle = %(handle)s",
+    "from (select %(uuid)s::uuid as resource_id) h",
+)
+
+
 def handle(request, prefiks, sufiks):
-    w = wiersz(SQL_HANDLE, {"handle": f"{prefiks}/{sufiks}"})
+    return _do_obiektu(wiersz(SQL_HANDLE, {"handle": f"{prefiks}/{sufiks}"}))
+
+
+def po_identyfikatorze(request, typ, reszta):
+    """/id/handle/<handle>, /id/uuid/<uuid>, /id/<prefiks>/<numer> jak lookup-guard
+    w Angularze (nieznany typ = stary adres handle)."""
+    if typ == "uuid":
+        uuid = jako_uuid(reszta)
+        if not uuid:
+            raise Http404
+        return _do_obiektu(wiersz(SQL_UUID, {"uuid": uuid}))
+    if typ == "handle":
+        typ, _, reszta = reszta.removeprefix("hdl:").partition("/")
+    if not reszta or "/" in reszta:
+        raise Http404
+    return handle(request, typ, reszta)
+
+
+def _do_obiektu(w):
     if not w or w[1] is None or w[0] not in TYPY_HANDLE:
         raise Http404
     typ_zasobu, uuid, typ_encji, custom_url = w

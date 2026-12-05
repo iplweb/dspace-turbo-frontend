@@ -126,6 +126,8 @@ DSPACE_JEZYKI = _lista("DSPACE_SUPPORTED_LOCALES", "") or [DSPACE_JEZYK_DOMYSLNY
 
 LANGUAGE_CODE = "pl"
 LANGUAGES = [("pl", "Polski"), ("en", "English")]
+# Ta sama strefa co backend DSpace'a (TZ jego kontenera): według niej mijają
+# embarga i kończy się dostęp (turbo.widocznosc.DZIS).
 TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")
 USE_I18N = True
 USE_TZ = True

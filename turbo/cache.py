@@ -5,12 +5,12 @@ odcisk zmian obiektu (``odcisk(request, **kwargs)``), więc zmiana w DSpace
 daje nową stronę od razu, a TTL jest tylko zabezpieczeniem.
 """
 
-import datetime
 import functools
 import hashlib
 
 from django.conf import settings
 from django.core.cache import cache
+from django.utils import timezone
 from django.utils.cache import get_conditional_response, patch_vary_headers
 
 
@@ -29,8 +29,9 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                     request.LANGUAGE_CODE,
                     request.headers.get("HX-Request", ""),
                     settings.TURBO_WERSJA_WYGLADU,
-                    # Embargo mija o północy, bez zmiany w bazie.
-                    datetime.date.today().isoformat(),
+                    # Embargo mija o północy (strefa jak w widocznosc.DZIS),
+                    # bez zmiany w bazie.
+                    timezone.localdate().isoformat(),
                     stan,
                 )
             )
