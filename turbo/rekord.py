@@ -176,6 +176,8 @@ def uuid_rekordu(identyfikator):
 
 # --- odcisk zmian do klucza cache --------------------------------------------
 
+# Bez "or": przy "or" planner skanuje wszystkie polityki i relacje
+# (docs/profil-postgresql.md, ×100: 10,3 ms → 0,19 ms).
 SQL_ODCISK = """
     select i.last_modified,
            (select md5(coalesce(string_agg(
@@ -183,13 +185,17 @@ SQL_ODCISK = """
                               r.start_date, r.end_date), ',' order by r.policy_id),
                     ''))
               from resourcepolicy r
-             where r.dspace_object = i.uuid
-                or r.dspace_object in (
+             where r.dspace_object = any (array(
+                    select i.uuid
+                    union all
                     select bb.bitstream_id from item2bundle ib
                       join bundle2bitstream bb on bb.bundle_id = ib.bundle_id
-                     where ib.item_id = i.uuid)),
-           (select count(*) || ':' || coalesce(max(r.id), 0) from relationship r
-             where r.left_id = i.uuid or r.right_id = i.uuid)
+                     where ib.item_id = i.uuid))),
+           (select count(*) || ':' || coalesce(max(x.id), 0) from (
+                select r.id from relationship r where r.left_id = i.uuid
+                union all
+                select r.id from relationship r
+                 where r.right_id = i.uuid and r.left_id <> i.uuid) x)
       from item i where i.uuid = %(uuid)s
 """
 
@@ -273,15 +279,28 @@ def _pliki(uuid):
     return oryginaly
 
 
-SQL_RELACJE = """
-    select case when r.left_id = %(uuid)s then rt.leftward_type
-                else rt.rightward_type end,
-           case when r.left_id = %(uuid)s then r.right_id else r.left_id end,
-           case when r.left_id = %(uuid)s then r.left_place else r.right_place end
-      from relationship r
-      join relationship_type rt on rt.id = r.type_id
-     where r.left_id = %(uuid)s or r.right_id = %(uuid)s
-     order by 1, 3
+# Widoczność, liczność i pierwsze LIMIT_W_GRUPIE w grupie liczy baza:
+# osoba z 19 tys. publikacji nie ściąga metadanych wszystkich
+# (docs/profil-postgresql.md, ×100: ~470 ms → ~25 ms).
+SQL_RELACJE = f"""
+    with rel as (
+        select rt.leftward_type etykieta, r.right_id inny, r.left_place miejsce
+          from relationship r join relationship_type rt on rt.id = r.type_id
+         where r.left_id = %(uuid)s
+        union all
+        select rt.rightward_type, r.left_id, r.right_place
+          from relationship r join relationship_type rt on rt.id = r.type_id
+         where r.right_id = %(uuid)s and r.left_id <> %(uuid)s
+    ), widoczne as (
+        select rel.*,
+               row_number() over (partition by etykieta order by miejsce, inny) nr,
+               count(*) over (partition by etykieta) razem
+          from rel join item i on i.uuid = rel.inny
+         where {stan_rekordu_sql("i")} = '{StanRekordu.PUBLICZNY}'
+    )
+    select etykieta, inny, razem from widoczne
+     where nr <= %(limit)s
+     order by etykieta, nr
 """
 
 POLA_POWIAZANYCH = (
@@ -403,18 +422,15 @@ def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
 
 
 def _powiazania(uuid, jezyk):
-    relacje = wiersze(SQL_RELACJE, {"uuid": uuid})
+    relacje = wiersze(SQL_RELACJE, {"uuid": uuid, "limit": LIMIT_W_GRUPIE})
     if not relacje:
         return []
     skroty = skroty_rekordow((r[1] for r in relacje), jezyk)
     grupy: dict[str, list[Powiazany]] = defaultdict(list)
-    liczby: dict[str, int] = defaultdict(int)
-    for etykieta, inny, _place in relacje:
-        skrot = skroty.get(str(inny))
-        if skrot is None:
-            continue  # niepubliczne powiązanie nie zdradza nawet nazwy
-        liczby[etykieta] += 1
-        if len(grupy[etykieta]) < LIMIT_W_GRUPIE:
+    liczby: dict[str, int] = {}
+    for etykieta, inny, razem in relacje:
+        liczby[etykieta] = razem
+        if (skrot := skroty.get(str(inny))) is not None:
             grupy[etykieta].append(skrot)
     return [
         GrupaPowiazan(ETYKIETY_RELACJI.get(e, e), grupy[e], liczby[e]) for e in grupy

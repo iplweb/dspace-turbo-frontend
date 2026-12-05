@@ -12,6 +12,17 @@
 
 ## Wydajność: pomiary i indeksy PostgreSQL (po fazie 1)
 
+Profil zrobiony 2026-12-05 na kopii demo ×100: `docs/profil-postgresql.md`,
+indeksy do założenia przez właściciela bazy: `sql/turbo_indeksy.sql`.
+Poprawki 1 (odcisk) i 2 (powiązania) z raportu wdrożone, 3 częściowo
+(`server_side_binding`).
+
+- [ ] Numery pól metadanych i UUID grupy Anonymous jako stałe w SQL
+      (raport, poprawka 3): krótsze plany, warunek indeksu custom URL.
+- [ ] Założyć indeksy z `sql/turbo_indeksy.sql` na stosie docelowym
+      (na lokalnym demo NIE zakładane: baza wspólna z inną sesją).
+- [ ] Signposting z REST (~10 ms) to teraz największy koszt strony bez cache.
+
 Robimy, gdy jest strona rekordu i wyszukiwarka, czyli gdy jest co mierzyć.
 
 ### Pomiar bazowy (2026-12-05, lokalny stos dspace-iplweb, DSpace 10.1, demo)

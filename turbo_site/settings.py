@@ -99,6 +99,11 @@ DATABASES = {
             # Druga linia obrony obok ALTER ROLE ... default_transaction_read_only:
             # nawet gdyby rola miała prawa zapisu, sesja Turbo ich nie użyje.
             "options": "-c default_transaction_read_only=on",
+            # Parametry wiązane po stronie serwera: psycopg przygotowuje
+            # zapytanie po 5 wykonaniach na połączeniu i dalej go nie planuje
+            # (planowanie kosztowało tyle co wykonanie, docs/profil-postgresql.md).
+            # Wymaga trwałych połączeń; nie z PgBouncerem w trybie transakcji.
+            "server_side_binding": True,
         },
     }
 }
