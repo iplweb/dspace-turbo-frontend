@@ -1,0 +1,7 @@
+{% load turbo %}{% if tekst|length >= 2 %}
+<div class="podpowiedzi-lista" role="listbox">
+{% for r in rekordy %}<a role="option" href="{{ r.sciezka }}">{% if r.typ %}<span class="typ">{{ r.typ|typ_pl }}</span> {% endif %}{{ r.nazwa }}{% if r.data %} <span class="cichy">{{ r.data|slice:":4" }}</span>{% endif %}</a>{% endfor %}
+{% if autorzy %}<div class="podpowiedzi-naglowek">Autorzy</div>{% for a, url in autorzy %}<a role="option" href="{{ url }}">{{ a.wartosc }} <span class="cichy">{{ a.liczba }}</span></a>{% endfor %}{% endif %}
+{% if razem %}<a role="option" class="podpowiedzi-wszystkie" href="{{ wszystkie }}">Wszystkie wyniki ({{ razem }}) →</a>{% else %}<div class="podpowiedzi-naglowek">Brak wyników dla „{{ tekst }}”</div>{% endif %}
+</div>
+{% endif %}

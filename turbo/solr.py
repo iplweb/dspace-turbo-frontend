@@ -464,3 +464,55 @@ def rekordy_indeksu(
         [d["search.resourceid"] for d in dane["response"]["docs"]],
         dane["response"]["numFound"],
     )
+
+
+# --- podpowiedzi przy pisaniu ---------------------------------------------------
+
+
+def zapytanie_podpowiedzi(tekst):
+    """„deng fev” → ``deng AND fev*``: ostatnie słowo jako prefiks."""
+    slowa = [s for s in tekst.split() if s]
+    if not slowa:
+        return None
+    czesci = [ucieknij(s) for s in slowa[:-1]]
+    ostatnie = ucieknij(slowa[-1].lower())
+    # Pełne słowo albo jego początek (słowo w trakcie pisania).
+    czesci.append(f"({ostatnie} OR {ostatnie}*)")
+    return " AND ".join(czesci)
+
+
+def podpowiedzi(tekst, *, rekordow=6, autorow=4):
+    """Najlepsze rekordy (uuid), ich liczba i autorzy zaczynający się od tekstu."""
+    q = zapytanie_podpowiedzi(tekst)
+    if q is None:
+        return [], 0, []
+    parametry = [
+        ("q", q),
+        ("fl", "search.resourceid"),
+        ("rows", str(rekordow)),
+        *filtry_stale(),
+    ]
+    try:
+        dane = zapytaj(parametry)
+    except BladSolr:
+        return [], 0, []
+    # Autorzy: z całego repozytorium, nie tylko z trafionych rekordów.
+    autorzy_dane = zapytaj(
+        [
+            ("q", "*:*"),
+            ("rows", "0"),
+            *filtry_stale(),
+            ("facet", "true"),
+            ("facet.field", "author_filter"),
+            ("facet.limit", str(autorow)),
+            ("facet.mincount", "1"),
+            ("facet.prefix", tekst.strip().lower()),
+        ]
+    )
+    surowe = autorzy_dane["facet_counts"]["facet_fields"]["author_filter"]
+    autorzy = [_wartosc_fasety(w, n) for w, n in zip(surowe[::2], surowe[1::2])]
+    return (
+        [d["search.resourceid"] for d in dane["response"]["docs"]],
+        dane["response"]["numFound"],
+        autorzy,
+    )

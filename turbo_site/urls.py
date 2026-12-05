@@ -32,6 +32,7 @@ urlpatterns = [
     path("search", views_szukaj.szukaj),
     path("search/<str:configuration>", views_szukaj.szukaj),
     path("browse/<str:id>", views_szukaj.przegladaj),
+    path("__turbo__/podpowiedzi", views_szukaj.podpowiedzi),
     re_path(r"^(search|browse)(/.*)?$", views.do_panelu),
     # Handle
     path("handle/<str:prefiks>/<str:sufiks>", views.handle),

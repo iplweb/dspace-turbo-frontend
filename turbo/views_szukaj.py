@@ -235,3 +235,29 @@ def przegladaj(request, id):
     kontekst["paginacja"] = _paginacja(request, "bbm", strona, na_stronie, razem)
     kontekst["lata"] = indeks.typ_danych == "date"
     return render(request, "turbo/przegladaj_rekordy.html", kontekst)
+
+
+# --- podpowiedzi przy pisaniu (nagłówek i strona główna) ---------------------------
+
+
+@cache_strony(_odcisk_listy, ttl=300, max_age=30)
+def podpowiedzi(request):
+    tekst = request.GET.get("query", "").strip()[:200]
+    if len(tekst) < 2:
+        return render(request, "turbo/_podpowiedzi.html", {"tekst": tekst})
+    uuidy, razem, autorzy = solr.podpowiedzi(tekst)
+    skroty = skroty_rekordow(uuidy, jezyk_dspace(request.LANGUAGE_CODE))
+    return render(
+        request,
+        "turbo/_podpowiedzi.html",
+        {
+            "tekst": tekst,
+            "rekordy": [skroty[u] for u in uuidy if u in skroty],
+            "razem": razem,
+            "autorzy": [
+                (a, f"/browse/author?{urlencode({'value': a.wartosc})}")
+                for a in autorzy
+            ],
+            "wszystkie": f"/search?{urlencode({'query': tekst})}",
+        },
+    )

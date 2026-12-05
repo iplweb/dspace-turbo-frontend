@@ -1,5 +1,6 @@
 {% load turbo %}
-<ul class="wyniki">
+{# Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
+<ul class="wyniki" hx-boost="false">
 {% for r in wyniki %}<li{% if r.miniatura %} class="z-miniatura"{% endif %}>
 {% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="64" loading="lazy">{% endif %}
 <div>

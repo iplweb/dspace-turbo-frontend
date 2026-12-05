@@ -447,7 +447,7 @@ SQL_OSTATNIE = f"""
 
 def ostatnie_rekordy(jezyk, limit=40) -> list[Powiazany]:
     uuidy = [str(w[0]) for w in wiersze(SQL_OSTATNIE, {"limit": limit})]
-    skroty = skroty_rekordow(uuidy, jezyk)
+    skroty = skroty_rekordow(uuidy, jezyk, z_opisem=True)
     return [skroty[u] for u in uuidy if u in skroty]
 
 

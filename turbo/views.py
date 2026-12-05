@@ -244,5 +244,5 @@ def strona_glowna(request):
 
 def tymczasowa_glowna(request):
     """Do czasu fazy 3: lista ostatnich rekordów, żeby było co klikać."""
-    rekordy = ostatnie_rekordy(jezyk_dspace(request.LANGUAGE_CODE), limit=60)
+    rekordy = ostatnie_rekordy(jezyk_dspace(request.LANGUAGE_CODE), limit=20)
     return render(request, "turbo/home.html", {"rekordy": rekordy})

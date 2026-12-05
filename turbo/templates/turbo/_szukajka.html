@@ -1,0 +1,6 @@
+{# Pole wyszukiwania z podpowiedziami (nagłówek i strona główna). Bez JS: zwykły formularz do /search. #}
+<form class="szukajka{% if duza %} szukajka-duza{% endif %}" action="/search" method="get" role="search">
+<input type="search" name="query" placeholder="Szukaj w repozytorium{% if not duza %}  ( / ){% endif %}" aria-label="Szukaj" value="{{ zapytanie|default:'' }}" autocomplete="off"
+ hx-get="/__turbo__/podpowiedzi" hx-trigger="input changed delay:150ms, focus" hx-target="next .podpowiedzi" hx-sync="this:replace" hx-boost="false"{% if duza %} autofocus{% endif %}>
+<div class="podpowiedzi"></div>
+</form>

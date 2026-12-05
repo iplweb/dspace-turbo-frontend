@@ -118,3 +118,20 @@ def test_hierarchiczne_do_panelu(klient):
 def test_fq_negacji_lokalnych_parametrow():
     f = solr.Filtr("author", "X", "notequals")
     assert solr.fq_filtra(f).startswith("*:* -_query_:")
+
+
+def test_podpowiedzi_rekordy_autorzy_i_link_do_wszystkich(klient):
+    html = klient.get("/__turbo__/podpowiedzi?query=simm").content.decode()
+    assert "/entities/publication/" in html
+    assert "/browse/author?value=Simmons%2C+Cameron" in html
+    assert "/search?query=simm" in html
+
+
+def test_podpowiedzi_krotki_tekst_i_zly_skladni(klient):
+    assert b"<a" not in klient.get("/__turbo__/podpowiedzi?query=s").content
+    assert klient.get("/__turbo__/podpowiedzi?query=(zle").status_code == 200
+
+
+def test_naglowek_ma_szukajke_z_podpowiedziami(klient):
+    html = klient.get("/browse/author").content.decode()
+    assert 'hx-get="/__turbo__/podpowiedzi"' in html

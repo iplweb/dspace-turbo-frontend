@@ -8,6 +8,21 @@
 {# CSS wbudowany w stronę: zero dodatkowych żądań. Motyw dopisuje swój po bazowym. #}
 <style>{% include "turbo/style.css" %}{% include "turbo/motyw.css" %}</style>
 <script src="{% static 'turbo/htmx-2.0.11.min.js' %}" defer></script>
+{# Zabezpieczenie: gdy odpowiedź nie ma obszaru do podmiany, zwykła nawigacja zamiast pustej strony. #}
+<script>
+/* "/" — do wyszukiwarki; Esc — zamknij podpowiedzi; strzałki — wybór podpowiedzi. */
+document.addEventListener("keydown",function(e){
+ var a=document.activeElement,pole=document.querySelector(".szukajka input");
+ if(e.key==="/"&&pole&&!/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.isContentEditable){e.preventDefault();pole.focus();pole.select();return;}
+ var f=a&&a.closest&&a.closest(".szukajka");if(!f)return;
+ var opcje=[].slice.call(f.querySelectorAll(".podpowiedzi a")),i=opcje.indexOf(a);
+ if(e.key==="Escape"){f.querySelector(".podpowiedzi").innerHTML="";f.querySelector("input").focus();}
+ else if(e.key==="ArrowDown"&&opcje.length){e.preventDefault();(opcje[i+1]||opcje[0]).focus();}
+ else if(e.key==="ArrowUp"&&opcje.length){e.preventDefault();(i>0?opcje[i-1]:f.querySelector("input")).focus();}
+});
+document.addEventListener("click",function(e){document.querySelectorAll(".szukajka").forEach(function(f){if(!f.contains(e.target))f.querySelector(".podpowiedzi").innerHTML="";});});
+</script>
+<script>document.addEventListener("htmx:beforeSwap",function(e){var x=e.detail.xhr,t=e.detail.target;if(x&&t&&t.id&&x.responseText.indexOf('id="'+t.id+'"')<0){e.detail.shouldSwap=false;location.href=x.responseURL||e.detail.pathInfo.finalRequestPath;}});</script>
 {% include "turbo/_glowa.html" %}
 </head>
 <body>

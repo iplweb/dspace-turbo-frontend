@@ -1,8 +1,10 @@
 {% extends "turbo/base.html" %}
 {% block tresc %}
-<h1>Ostatnio dodane</h1>
-<p class="cichy">Tymczasowa strona główna DSpace Turbo (faza 1).</p>
-<ul class="lista">
-{% for r in rekordy %}<li><a href="{{ r.sciezka }}">{{ r.nazwa }}</a><br><small class="cichy">{{ r.typ|default:"Rekord" }}{% if r.data %} · {{ r.data }}{% endif %}</small></li>{% endfor %}
-</ul>
+<section class="powitanie">
+<h1>{{ nazwa_repozytorium }}</h1>
+{% include "turbo/_szukajka.html" with duza=True %}
+<p class="cichy">Przeglądaj: <a href="/browse/author">autorzy</a> · <a href="/browse/title">tytuły</a> · <a href="/browse/dateissued">daty</a> · <a href="/browse/subject">tematy</a></p>
+</section>
+<h2>Ostatnio dodane</h2>
+{% include "turbo/_lista_wynikow.html" with wyniki=rekordy %}
 {% endblock %}

@@ -1,6 +1,6 @@
 {% load static %}
 <header class="naglowek"><div>
 <a class="logo" href="/home"><img src="{% static 'motyw/logo.svg' %}" alt="">{{ nazwa_repozytorium }}</a>
-{% if request.path != "/search" %}<form class="szukajka" action="/search" method="get" role="search"><input type="search" name="query" placeholder="Szukaj w repozytorium" aria-label="Szukaj" value="{{ zapytanie|default:'' }}"></form>{% endif %}
+{% if request.path != "/search" and request.path != "/home" %}{% include "turbo/_szukajka.html" %}{% endif %}
 <nav><a href="/browse/author">Autorzy</a><a href="/browse/title">Tytuły</a><a href="/browse/dateissued">Daty</a><a href="https://www.example.edu.pl">Uczelnia</a><a href="/login">Zaloguj</a></nav>
 </div></header>
