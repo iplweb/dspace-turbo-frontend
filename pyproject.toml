@@ -8,9 +8,11 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "cryptography>=44",
     "django>=5.2,<5.3",
     "gunicorn>=23",
     "httpx>=0.28",
+    "psycopg-pool>=3.2",
     "psycopg[binary]>=3.2",
     "redis>=5",
     "whitenoise>=6.8",

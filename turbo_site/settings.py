@@ -179,3 +179,20 @@ else:
             "OPTIONS": {"MAX_ENTRIES": 5000},
         }
     }
+
+# --- serwer handle (manage.py serwer_handle) -----------------------------------
+# Zamiennik serwera CNRI z wtyczką DSpace'a: docs/serwer-handle.md.
+# Katalog serwera handle (privkey.bin, siteinfo.json) — ten sam co dla CNRI.
+TURBO_HANDLE_KATALOG = _env("TURBO_HANDLE_DIR", "/dspace/handle-server")
+# dspace.ui.url: handle wskazuje na <adres>/handle/<prefiks>/<n>.
+DSPACE_UI_URL = _env("DSPACE_UI_URL", TURBO_PANEL_URL).rstrip("/")
+# handle.prefix i handle.additional.prefixes DSpace'a.
+DSPACE_HANDLE_PREFIKSY = [
+    p.strip()
+    for p in [_env("DSPACE_HANDLE_PREFIX", "123456789")]
+    + _env("DSPACE_HANDLE_ADDITIONAL_PREFIXES", "").split(",")
+    if p.strip()
+]
+TURBO_HANDLE_ADRES = _env("TURBO_HANDLE_BIND", "0.0.0.0")
+TURBO_HANDLE_PORT = int(_env("TURBO_HANDLE_PORT", "2641"))
+TURBO_HANDLE_PORT_HTTP = int(_env("TURBO_HANDLE_HTTP_PORT", "8000"))

@@ -338,6 +338,9 @@ w `postgres/initdb` plus jednorazowo na istniejących bazach.
    `bbm.*`, `value`, `startsWith`) z Solra; fasety i sortowania z konfiguracji
    discovery; HTMX (`hx-boost`) bez wymogu JS; motywy (`docs/motywy.md`).
    Wyniki i kolejność zgodne z REST (`tests/test_szukaj.py`).
+2a. ✅ (2026-12-05) Serwer handle (`manage.py serwer_handle`): zamiennik
+    serwera CNRI z wtyczką DSpace'a, odpowiedzi bajt w bajt jak CNRI
+    (`docs/serwer-handle.md`).
 3. Strona główna, lista zbiorów, zbiory, kolekcje, strony info, CMS.
 4. Podział turbo/panel: subdomena, Caddy, `dspace.ui.url`, CORS, test
    kompletu tras, wdrożenie na staging.
