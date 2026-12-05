@@ -3,3 +3,5 @@ __pycache__/
 .env
 staticroot/
 *.pyc
+.env.bak-*
+bench/results/

@@ -2,7 +2,7 @@
 STOS ?= ../dspace-iplweb
 KONTENER_DB ?= dspace-iplweb-db-1
 
-.PHONY: rola test lint uruchom
+.PHONY: rola test lint uruchom configure web-configure
 
 # Hasło właściciela bazy czytamy z .env stosu w chwili uruchomienia,
 # nie kopiujemy go do repo Turbo.
@@ -27,3 +27,11 @@ serwer:
 	uv run --env-file .env gunicorn turbo_site.wsgi -w 4 --capture-output \
 		-b 127.0.0.1:$(PORT_SERWERA) -b 127.0.1.1:$(PORT_SERWERA) \
 		-b $(shell tailscale ip -4 2>/dev/null | head -1):$(PORT_SERWERA)
+
+# Konfiguracja .env: pytania w terminalu albo formularz w przeglądarce
+# (127.0.0.1, jednorazowy token). Oba sprawdzają bazę, Solr, REST i panel.
+configure:
+	uv run python bin/configure.py tui
+
+web-configure:
+	uv run python bin/configure.py web $(if $(NO_BROWSER),--no-browser)
