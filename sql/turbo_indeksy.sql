@@ -1,4 +1,4 @@
--- Indeksy dla dspace-turbo w bazie DSpace'a (PostgreSQL 13+).
+-- Indeksy dla dspace-turbo-frontend w bazie DSpace'a (PostgreSQL 13+).
 --
 -- Uzasadnienie i pomiary: docs/profil-postgresql.md.
 --

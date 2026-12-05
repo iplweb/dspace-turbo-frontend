@@ -1,10 +1,10 @@
 # Nakładka na docker-compose.yml stosu dspace-iplweb:
 #
-#   docker compose -f docker-compose.yml -f ../dspace-turbo/deploy/compose.turbo.yml up -d
+#   docker compose -f docker-compose.yml -f ../dspace-turbo-frontend/deploy/compose.turbo.yml up -d
 #
 # UWAGA: zmienia usługę `db` (wolumin socketu + utwardzony pg_hba), więc
 # `up` odtworzy kontener bazy (krótka przerwa). Przed pierwszym uruchomieniem
-# załóż rolę: `make rola` w repo dspace-turbo.
+# załóż rolę: `make rola` w repo dspace-turbo-frontend.
 #
 # Ścieżki względne liczą się od katalogu pierwszego pliku compose (dspace-iplweb).
 
@@ -18,11 +18,11 @@ services:
       - ident_file=/etc/turbo/pg_ident.conf
     volumes:
       - pgsocket:/var/run/postgresql
-      - ../dspace-turbo/deploy/postgres:/etc/turbo:ro
+      - ../dspace-turbo-frontend/deploy/postgres:/etc/turbo:ro
 
   turbo:
-    build: ../dspace-turbo
-    image: ghcr.io/iplweb/dspace-turbo:dev
+    build: ../dspace-turbo-frontend
+    image: ghcr.io/iplweb/dspace-turbo-frontend:dev
     restart: unless-stopped
     depends_on:
       db: {condition: service_healthy}

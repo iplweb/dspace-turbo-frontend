@@ -251,7 +251,7 @@ class SerwerHandle:
                     f"Content-Length: {len(tresc)}",
                     *dodatkowe,
                     f"Date: {formatdate(usegmt=True)}",
-                    "Server: dspace-turbo",
+                    "Server: dspace-turbo-frontend",
                 ]
                 if not zostaw:
                     odp.append("Connection: close")

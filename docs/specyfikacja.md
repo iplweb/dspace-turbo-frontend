@@ -1,4 +1,4 @@
-# dspace-turbo — lekki, serwerowy frontend do DSpace 10 (tylko odczyt)
+# dspace-turbo-frontend — lekki, serwerowy frontend do DSpace 10 (tylko odczyt)
 
 Stan: szkic specyfikacji, 2026-12-05. Fakty o schemacie, Solrze i trasach
 sprawdzone na lokalnym stosie `dspace-iplweb` (DSpace 10.1, dane demo: 518

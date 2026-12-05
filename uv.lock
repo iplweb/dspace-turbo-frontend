@@ -187,7 +187,7 @@ wheels = [
 ]
 
 [[package]]
-name = "dspace-turbo"
+name = "dspace-turbo-frontend"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -1,5 +1,5 @@
 [project]
-name = "dspace-turbo"
+name = "dspace-turbo-frontend"
 version = "0.1.0"
 description = "Lekki, serwerowy frontend (tylko odczyt) do DSpace 10"
 readme = "README.md"
