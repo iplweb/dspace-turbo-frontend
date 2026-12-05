@@ -4,6 +4,19 @@ Co robi baza, gdy Turbo serwuje strony, które indeksy brakują, i czy opłaca s
 denormalizacja. Wynik: **4 indeksy** (`sql/turbo_indeksy.sql`) i **3 poprawki
 zapytań w Turbo** (opisane niżej, jeszcze niewdrożone). Matview odrzucony.
 
+> **Korekta (2026-12-06).** Baza demo pochodzi ze zrzutu demo7, który wykonał
+> migrację encji DSpace'a w maju 2018, zanim dopisano do niej indeksy
+> `relationship_by_left_id_idx` i `relationship_by_right_id_idx` (marzec 2019).
+> Pomiary „przed” dla zapytań o relacje (`SQL_RELACJE`, odcisk, powiązania)
+> były więc robione na schemacie **bez indeksów, które zwykła instalacja
+> DSpace'a ma**. Indeks 1 nie jest dodatkowym indeksem Turbo, tylko
+> odtworzeniem brakujących indeksów DSpace'a (pod ich nazwami, `IF NOT
+> EXISTS`). Poprawki zapytań Turbo (odcisk bez `or`, limit powiązań w SQL)
+> pozostają zasadne, ale ich zysk na zwykłej instalacji jest mniejszy niż w
+> tabeli. Pozostałe indeksy (2–4) dotyczą tabel, w których baza demo nie
+> odbiega od schematu DSpace'a. Zgłoszenie do DSpace'a (indeks na
+> `right_id`) odrzucone po recenzji: DSpace go ma.
+
 ## Metoda
 
 - Kopia bazy demo (`pg_dump` z `dspace-iplweb-db-1`, PostgreSQL 17) w
@@ -66,7 +79,9 @@ stary): **8 ms** zamiast 1 ms na demo — prawie cały ten czas to odcisk.
 
 Rozmiary na ×100; koszt zapisu dotyczy DSpace'a, bo to on pisze do bazy.
 
-1. **`turbo_relationship_right` na `relationship (right_id, type_id)`**,
+1. **Brakujące indeksy DSpace'a `relationship_by_left_id_idx` i
+   `relationship_by_right_id_idx`** (zob. korekta na początku). Pierwotnie
+   proponowany `turbo_relationship_right` na `relationship (right_id, type_id)`,
    1,9 MB. DSpace ma tylko `u_constraint (left_id, type_id, right_id)`, więc
    każde `right_id = X` (publikacje osoby, osoby jednostki) skanuje całą tabelę.
    Z indeksem `left_id = X or right_id = X` idzie przez BitmapOr na dwóch

@@ -16,15 +16,18 @@
 
 \set ON_ERROR_STOP on
 
--- 1. Relacje po stronie prawej.
--- DSpace ma tylko u_constraint (left_id, type_id, right_id): dla
--- `right_id = X` (osoba → jej publikacje, jednostka → jej osoby) zostaje skan
--- całej tabeli relationship. Turbo pyta o obie strony przy każdym rekordzie
--- (odcisk do cache i lista powiązań). Kolumna type_id na drugiej pozycji, bo
--- RelationshipDAO DSpace'a też szuka po (prawy rekord, typ relacji).
--- Koszt zapisu: jeden wpis indeksu na relację; relacje zmieniają się rzadko.
-create index concurrently if not exists turbo_relationship_right
-    on relationship (right_id, type_id);
+-- 1. Relacje: brakujące indeksy samego DSpace'a.
+-- DSpace zakłada relationship_by_left_id_idx i relationship_by_right_id_idx
+-- w migracji V7.0_2018.04.16__dspace-entities, ale dopisał je do niej dopiero
+-- w marcu 2019 (commit b828e56bb8). Bazy, które wykonały tę migrację wcześniej
+-- (wersje deweloperskie DSpace 7, w tym zrzut demo7 używany jako dane
+-- przykładowe), nie mają ich do dziś i każde `right_id = X` skanuje całą
+-- tabelę relationship. Instalacje od DSpace 7.0 mają je od początku: tam ten
+-- krok nic nie robi (IF NOT EXISTS, te same nazwy co w DSpace).
+create index concurrently if not exists relationship_by_left_id_idx
+    on relationship (left_id);
+create index concurrently if not exists relationship_by_right_id_idx
+    on relationship (right_id);
 
 -- 2. Polityki READ: częściowy indeks pokrywający.
 -- Każdy test widoczności Turbo (rekord, plik, kontener) to
