@@ -1,5 +1,33 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.db import connection
-from django.http import JsonResponse
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponse,
+    HttpResponsePermanentRedirect,
+    HttpResponseRedirect,
+    JsonResponse,
+)
+from django.shortcuts import render
+
+from turbo import rest
+from turbo.baza import id_pola, wiersz
+from turbo.cache import cache_strony
+from turbo.metadane import jezyk_dspace
+from turbo.rekord import (
+    DC_TITLE,
+    jako_uuid,
+    odcisk_rekordu,
+    ostatnie_rekordy,
+    sciezka_rekordu,
+    uuid_rekordu,
+    wczytaj_rekord,
+)
+from turbo.scholar import meta_tagi
+from turbo.uklad import TYPY_PO_POLSKU, sekcje
+from turbo.widocznosc import StanPliku, StanRekordu, widocznosc_pliku
 
 
 def zdrowie(request):
@@ -8,3 +36,213 @@ def zdrowie(request):
         kursor.execute("show transaction_read_only")
         (tylko_odczyt,) = kursor.fetchone()
     return JsonResponse({"baza": "ok", "tylko_odczyt": tylko_odczyt == "on"})
+
+
+def do_panelu(request, *args, **kwargs):
+    """Wszystko, czego Turbo nie obsługuje: ta sama ścieżka w panelu (Angular)."""
+    return HttpResponseRedirect(settings.TURBO_PANEL_URL + request.get_full_path())
+
+
+def _tresc_rest(uuid):
+    """Adres treści pliku w REST: DSpace sam liczy pobranie w statystykach."""
+    return f"{settings.DSPACE_REST_PUBLIC_URL}/api/core/bitstreams/{uuid}/content"
+
+
+# --- strona rekordu ----------------------------------------------------------
+
+
+def _odcisk_strony_rekordu(request, identyfikator, typ=None, pelny=False):
+    uuid = uuid_rekordu(identyfikator)
+    return odcisk_rekordu(uuid) if uuid else None
+
+
+@cache_strony(_odcisk_strony_rekordu, ttl=3600)
+def _strona_rekordu(request, identyfikator, typ=None, pelny=False):
+    uuid = uuid_rekordu(identyfikator)
+    if not uuid:
+        raise Http404
+    rekord = wczytaj_rekord(uuid, jezyk=jezyk_dspace(request.LANGUAGE_CODE))
+    if rekord is None or rekord.stan == StanRekordu.BRAK:
+        raise Http404
+    if rekord.stan == StanRekordu.ZASTRZEZONY:
+        return do_panelu(request)
+    if rekord.stan == StanRekordu.WYCOFANY:
+        return render(request, "turbo/wycofany.html", {"rekord": rekord}, status=410)
+
+    # Adres kanoniczny jak w Angularze: encja → /entities/<typ>/<id>,
+    # custom URL zamiast UUID.
+    kanoniczna = rekord.sciezka + ("/full" if pelny else "")
+    if request.path != kanoniczna:
+        cel = kanoniczna
+        if request.GET:
+            cel += "?" + request.GET.urlencode()
+        return HttpResponsePermanentRedirect(cel)
+
+    odpowiedz = render(
+        request,
+        "turbo/rekord_pelny.html" if pelny else "turbo/rekord.html",
+        {
+            "rekord": rekord,
+            "meta_tagi": meta_tagi(
+                rekord,
+                request.build_absolute_uri(rekord.sciezka),
+                lambda plik: request.build_absolute_uri(
+                    f"/bitstreams/{plik.uuid}/download"
+                ),
+            ),
+            "panel_url": settings.TURBO_PANEL_URL + rekord.sciezka,
+            "sekcje": sekcje(rekord),
+            "typ_po_polsku": TYPY_PO_POLSKU.get(rekord.typ, rekord.typ),
+        },
+    )
+    if link := rest.naglowek_link(rekord.uuid):
+        odpowiedz["Link"] = link
+    odpowiedz.turbo_odslona = rekord.uuid
+    return odpowiedz
+
+
+def strona_rekordu(request, identyfikator, typ=None, pelny=False):
+    odpowiedz = _strona_rekordu(request, identyfikator, typ=typ, pelny=pelny)
+    # Odsłona także przy trafieniu w cache (atrybut przeżywa pickle odpowiedzi).
+    cel = getattr(odpowiedz, "turbo_odslona", None)
+    if cel and odpowiedz.status_code in (200, 304) and request.method == "GET":
+        rest.zarejestruj_odslone(request, cel)
+    return odpowiedz
+
+
+# --- handle ------------------------------------------------------------------
+
+# resource_type_id z org.dspace.core.Constants
+TYPY_HANDLE = {2: "items", 3: "collections", 4: "communities"}
+
+SQL_HANDLE = f"""
+    select h.resource_type_id, h.resource_id,
+           (select v.text_value from metadatavalue v
+             where v.dspace_object_id = h.resource_id
+               and v.metadata_field_id = {id_pola("'dspace.entity.type'")}
+             order by v.place limit 1),
+           (select v.text_value from metadatavalue v
+             where v.dspace_object_id = h.resource_id
+               and v.metadata_field_id = {id_pola("'dspace.customurl'")}
+             order by v.place limit 1)
+      from handle h where h.handle = %(handle)s
+"""
+
+
+def handle(request, prefiks, sufiks):
+    w = wiersz(SQL_HANDLE, {"handle": f"{prefiks}/{sufiks}"})
+    if not w or w[1] is None or w[0] not in TYPY_HANDLE:
+        raise Http404
+    typ_zasobu, uuid, typ_encji, custom_url = w
+    if TYPY_HANDLE[typ_zasobu] == "items":
+        cel = sciezka_rekordu(str(uuid), typ_encji, custom_url)
+    else:
+        cel = f"/{TYPY_HANDLE[typ_zasobu]}/{uuid}"
+    return HttpResponsePermanentRedirect(cel)
+
+
+# --- pliki -------------------------------------------------------------------
+
+
+def pobierz_plik(request, uuid):
+    uuid = jako_uuid(uuid)
+    if not uuid:
+        raise Http404
+    stan = widocznosc_pliku(uuid).stan
+    if stan == StanPliku.BRAK:
+        raise Http404
+    if stan != StanPliku.PUBLICZNY:
+        # Embargo, zastrzeżony: logowanie i request-a-copy są w panelu.
+        return do_panelu(request)
+    return HttpResponseRedirect(_tresc_rest(uuid))
+
+
+SQL_PLIK_PO_HANDLE = f"""
+    select b.uuid from handle h
+      join item2bundle ib on ib.item_id = h.resource_id
+      join bundle2bitstream bb on bb.bundle_id = ib.bundle_id
+      join bitstream b on b.uuid = bb.bitstream_id
+      left join metadatavalue n on n.dspace_object_id = b.uuid
+           and n.metadata_field_id = {DC_TITLE}
+     where h.handle = %(handle)s and not b.deleted
+       and (b.sequence_id = %(seq)s or (%(seq)s is null and n.text_value = %(nazwa)s))
+     order by b.sequence_id
+     limit 1
+"""
+
+
+def _plik_po_handle(handle, sekwencja=None, nazwa=None):
+    w = wiersz(SQL_PLIK_PO_HANDLE, {"handle": handle, "seq": sekwencja, "nazwa": nazwa})
+    return str(w[0]) if w else None
+
+
+def plik_stary_handle(request, prefiks, sufiks, nazwa):
+    """/bitstream/handle/<p>/<s>/<nazwa>?sequence=N (adresy z DSpace 6)."""
+    sekwencja = request.GET.get("sequence", "")
+    uuid = _plik_po_handle(
+        f"{prefiks}/{sufiks}",
+        sekwencja=int(sekwencja) if sekwencja.isdigit() else None,
+        nazwa=nazwa,
+    )
+    if not uuid:
+        raise Http404
+    return HttpResponsePermanentRedirect(f"/bitstreams/{uuid}/download")
+
+
+def plik_stary_sekwencja(request, prefiks, sufiks, sekwencja, nazwa):
+    """/bitstream/<p>/<s>/<sekwencja>/<nazwa>."""
+    uuid = _plik_po_handle(f"{prefiks}/{sufiks}", sekwencja=sekwencja)
+    if not uuid:
+        raise Http404
+    return HttpResponsePermanentRedirect(f"/bitstreams/{uuid}/download")
+
+
+SQL_PLIK_W_ASSETSTORE = """
+    select b.internal_id, b.store_number, f.mimetype from bitstream b
+      left join bitstreamformatregistry f
+             on f.bitstream_format_id = b.bitstream_format_id
+     where b.uuid = %(uuid)s
+"""
+
+
+def miniatura(request, uuid):
+    """Miniatura z assetstore (bez statystyk), a gdy go nie ma — przez REST."""
+    uuid = jako_uuid(uuid)
+    if not uuid or widocznosc_pliku(uuid).stan != StanPliku.PUBLICZNY:
+        raise Http404
+    if katalog := settings.DSPACE_ASSETSTORE_DIR:
+        internal_id, magazyn, mime = wiersz(SQL_PLIK_W_ASSETSTORE, {"uuid": uuid})
+        # DSBitStoreService: trzy poziomy katalogów po dwa znaki internal_id.
+        czesci = (internal_id[0:2], internal_id[2:4], internal_id[4:6], internal_id)
+        sciezka = Path(katalog, *czesci)
+        if magazyn == 0 and sciezka.is_file():
+            odpowiedz = FileResponse(
+                sciezka.open("rb"), content_type=mime or "image/jpeg"
+            )
+            odpowiedz["Cache-Control"] = "public, max-age=86400"
+            return odpowiedz
+    return HttpResponseRedirect(_tresc_rest(uuid))
+
+
+def robots(request):
+    tresc = "\n".join(
+        [
+            "User-agent: *",
+            "Disallow: /search",
+            "Disallow: /browse",
+            "Disallow: /__turbo__/",
+            f"Sitemap: {request.build_absolute_uri('/sitemap_index.xml')}",
+            "",
+        ]
+    )
+    return HttpResponse(tresc, content_type="text/plain")
+
+
+def strona_glowna(request):
+    return HttpResponseRedirect("/home")
+
+
+def tymczasowa_glowna(request):
+    """Do czasu fazy 3: lista ostatnich rekordów, żeby było co klikać."""
+    rekordy = ostatnie_rekordy(jezyk_dspace(request.LANGUAGE_CODE), limit=60)
+    return render(request, "turbo/home.html", {"rekordy": rekordy})

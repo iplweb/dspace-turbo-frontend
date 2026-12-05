@@ -1,0 +1,36 @@
+:root{--tlo:#fbfaf7;--tekst:#1d1d1b;--cichy:#5d5b55;--linia:#e4e1d8;--akcent:#1f5c99;--akcent-tlo:#eaf1f8;--karta:#fff}
+@media (prefers-color-scheme:dark){:root{--tlo:#16171a;--tekst:#e9e7e1;--cichy:#a6a39b;--linia:#30323a;--akcent:#8fbdf0;--akcent-tlo:#1d2733;--karta:#1d1f23}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--tlo);color:var(--tekst);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--akcent);text-underline-offset:2px}
+.naglowek{border-bottom:1px solid var(--linia);background:var(--karta)}
+.naglowek div,main,.stopka{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+.naglowek div{display:flex;justify-content:space-between;align-items:center;min-height:3.5rem}
+.naglowek a{text-decoration:none;color:var(--tekst);font-weight:650}
+.naglowek nav a{font-weight:400;color:var(--cichy);margin-left:1.25rem;font-size:.95rem}
+main{padding-top:1.5rem;padding-bottom:3rem}
+.okruszki{font-size:.88rem;color:var(--cichy);margin:0 0 1rem;padding:0;list-style:none;display:flex;flex-wrap:wrap}
+.okruszki li+li:before{content:"›";margin:0 .45rem}
+.okruszki a{color:var(--cichy)}
+h1{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.25;margin:.2rem 0 1.5rem;font-weight:680;letter-spacing:-.01em}
+.typ{display:inline-block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--akcent);background:var(--akcent-tlo);padding:.15rem .55rem;border-radius:99px}
+.uklad{display:grid;grid-template-columns:16rem 1fr;gap:2.5rem}
+@media (max-width:52rem){.uklad{grid-template-columns:1fr}}
+.boczny img{width:100%;max-width:16rem;border:1px solid var(--linia);border-radius:6px;background:var(--karta)}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cichy);margin:1.6rem 0 .4rem;font-weight:650}
+.boczny h2:first-child,.tresc h2:first-child{margin-top:0}
+.pliki{list-style:none;margin:0;padding:0}
+.pliki li{padding:.5rem 0;border-bottom:1px solid var(--linia);word-break:break-word}
+.pliki small,.cichy{color:var(--cichy);font-size:.86rem}
+.akcje a{display:block;margin:.35rem 0;font-size:.95rem}
+.tresc p{margin:0 0 .3rem}
+.akapit{white-space:pre-line;max-width:46rem}
+.powiazane{list-style:none;padding:0;margin:0}
+.powiazane li{padding:.2rem 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--linia)}
+th{font-weight:600;white-space:nowrap}
+td{word-break:break-word}
+.lista{list-style:none;padding:0;columns:2 26rem}
+.lista li{break-inside:avoid;padding:.35rem 0}
+.stopka{color:var(--cichy);font-size:.85rem;padding-top:1.5rem;padding-bottom:2rem;border-top:1px solid var(--linia)}

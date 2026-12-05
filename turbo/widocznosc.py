@@ -19,7 +19,7 @@ import datetime
 import enum
 from dataclasses import dataclass
 
-from django.db import connection
+from turbo.baza import wiersze
 
 READ = 0
 
@@ -79,32 +79,50 @@ class WidocznoscPliku:
     dostepny_od: datetime.date | None = None
 
 
-SQL_STAN_REKORDOW = f"""
-    select i.uuid,
-           case
-             when i.withdrawn then '{StanRekordu.WYCOFANY}'
-             when not i.in_archive then '{StanRekordu.BRAK}'
-             when {_polityka_read("i.uuid")} then '{StanRekordu.PUBLICZNY}'
-             else '{StanRekordu.ZASTRZEZONY}'
-           end
-      from item i
-"""
+def stan_rekordu_sql(i):
+    """Wyrażenie SQL ze stanem rekordu; ``i`` to alias tabeli ``item``.
+
+    Do wklejania w zapytania stron (rekord, powiązane rekordy), żeby nie liczyć
+    widoczności osobnym zapytaniem.
+    """
+    return f"""
+        case
+          when {i}.withdrawn then '{StanRekordu.WYCOFANY}'
+          when not {i}.in_archive then '{StanRekordu.BRAK}'
+          when {_polityka_read(f"{i}.uuid")} then '{StanRekordu.PUBLICZNY}'
+          else '{StanRekordu.ZASTRZEZONY}'
+        end
+    """
+
+
+def stan_pliku_sql(b):
+    """Wyrażenie SQL ze stanem pliku; ``b`` to alias tabeli ``bitstream``."""
+    return f"""
+        case
+          when {b}.deleted then '{StanPliku.BRAK}'
+          when {_polityka_read(f"{b}.uuid")} then '{StanPliku.PUBLICZNY}'
+          when {_polityka_read(f"{b}.uuid", z_dzisiaj=False)}
+            then '{StanPliku.EMBARGO}'
+          else '{StanPliku.ZASTRZEZONY}'
+        end
+    """
+
+
+def embargo_pliku_sql(b):
+    """Wyrażenie SQL: najwcześniejsza przyszła data READ dla anonima."""
+    return f"""
+        (select min(r.start_date) from resourcepolicy r
+          where r.dspace_object = {b}.uuid
+            and r.action_id = {READ}
+            and r.epersongroup_id in ({GRUPY_ANONIMA})
+            and r.start_date > current_date)
+    """
+
+
+SQL_STAN_REKORDOW = f"select i.uuid, {stan_rekordu_sql('i')} from item i"
 
 SQL_STAN_PLIKOW = f"""
-    select b.uuid,
-           case
-             when b.deleted then '{StanPliku.BRAK}'
-             when {_polityka_read("b.uuid")} then '{StanPliku.PUBLICZNY}'
-             when {_polityka_read("b.uuid", z_dzisiaj=False)}
-               then '{StanPliku.EMBARGO}'
-             else '{StanPliku.ZASTRZEZONY}'
-           end,
-           (select min(r.start_date) from resourcepolicy r
-             where r.dspace_object = b.uuid
-               and r.action_id = {READ}
-               and r.epersongroup_id in ({GRUPY_ANONIMA})
-               and r.start_date > current_date)
-      from bitstream b
+    select b.uuid, {stan_pliku_sql("b")}, {embargo_pliku_sql("b")} from bitstream b
 """
 
 # Zbiory i kolekcje: jedna funkcja, bo reguła jest ta sama (READ dla anonima).
@@ -115,59 +133,47 @@ SQL_STAN_KONTENEROW = f"""
 """
 
 
-def _wiersze(sql, parametry=None, kursor=None):
-    """Wykonuje zapytanie na podanym kursorze albo na połączeniu Django."""
-    if kursor is not None:
-        kursor.execute(sql, parametry)
-        return kursor.fetchall()
-    with connection.cursor() as k:
-        k.execute(sql, parametry)
-        return k.fetchall()
-
-
 def stan_rekordu(uuid, kursor=None) -> StanRekordu:
-    wiersze = _wiersze(
+    wynik = wiersze(
         SQL_STAN_REKORDOW + " where i.uuid = %(uuid)s", {"uuid": str(uuid)}, kursor
     )
-    return StanRekordu(wiersze[0][1]) if wiersze else StanRekordu.BRAK
+    return StanRekordu(wynik[0][1]) if wynik else StanRekordu.BRAK
 
 
 def stany_rekordow(kursor=None) -> dict[str, StanRekordu]:
-    return {
-        str(u): StanRekordu(s) for u, s in _wiersze(SQL_STAN_REKORDOW, None, kursor)
-    }
+    return {str(u): StanRekordu(s) for u, s in wiersze(SQL_STAN_REKORDOW, None, kursor)}
 
 
-def _widocznosc(stan, dostepny_od):
+def widocznosc_z_wiersza(stan, dostepny_od) -> WidocznoscPliku:
     stan = StanPliku(stan)
     return WidocznoscPliku(stan, dostepny_od if stan == StanPliku.EMBARGO else None)
 
 
 def widocznosc_pliku(uuid, kursor=None) -> WidocznoscPliku:
-    wiersze = _wiersze(
+    wynik = wiersze(
         SQL_STAN_PLIKOW + " where b.uuid = %(uuid)s", {"uuid": str(uuid)}, kursor
     )
-    if not wiersze:
+    if not wynik:
         return WidocznoscPliku(StanPliku.BRAK)
-    return _widocznosc(*wiersze[0][1:])
+    return widocznosc_z_wiersza(*wynik[0][1:])
 
 
 def widocznosc_plikow(kursor=None) -> dict[str, WidocznoscPliku]:
     return {
-        str(u): _widocznosc(s, od)
-        for u, s, od in _wiersze(SQL_STAN_PLIKOW, None, kursor)
+        str(u): widocznosc_z_wiersza(s, od)
+        for u, s, od in wiersze(SQL_STAN_PLIKOW, None, kursor)
     }
 
 
 def kontener_publiczny(uuid, kursor=None) -> bool:
     """Zbiór albo kolekcja istnieje i anonim może je czytać."""
-    wiersze = _wiersze(
+    wynik = wiersze(
         f"select * from ({SQL_STAN_KONTENEROW}) x where x.uuid = %(uuid)s",
         {"uuid": str(uuid)},
         kursor,
     )
-    return bool(wiersze and wiersze[0][1])
+    return bool(wynik and wynik[0][1])
 
 
 def kontenery_publiczne(kursor=None) -> dict[str, bool]:
-    return {str(u): bool(p) for u, p in _wiersze(SQL_STAN_KONTENEROW, None, kursor)}
+    return {str(u): bool(p) for u, p in wiersze(SQL_STAN_KONTENEROW, None, kursor)}

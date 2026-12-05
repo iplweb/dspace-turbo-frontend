@@ -1,0 +1,7 @@
+{% extends "turbo/base.html" %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block tresc %}
+<h1>Rekord wycofany</h1>
+<p>Ten rekord został wycofany z repozytorium i nie jest już dostępny.</p>
+{% if rekord.handle %}<p class="cichy">Handle: {{ rekord.handle }}</p>{% endif %}
+{% endblock %}

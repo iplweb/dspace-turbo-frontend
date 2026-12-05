@@ -27,7 +27,8 @@ składa je osobny moduł w fazie 1.
 from dataclasses import dataclass
 
 from django.conf import settings
-from django.db import connection
+
+from turbo.baza import wiersze
 
 
 @dataclass(frozen=True)
@@ -102,17 +103,25 @@ def metadane_obiektu(
 
     ``jezyk``: język interfejsu czytelnika (dla rekordów wpływa na wynik).
     """
-    parametry = {"uuid": str(uuid)}
-    if kursor is not None:
-        kursor.execute(SQL_METADANE, parametry)
-        wiersze = kursor.fetchall()
-    else:
-        with connection.cursor() as k:
-            k.execute(SQL_METADANE, parametry)
-            wiersze = k.fetchall()
+    return przefiltruj(
+        wiersze(SQL_METADANE, {"uuid": str(uuid)}, kursor), rekord=rekord, jezyk=jezyk
+    )
 
+
+def przefiltruj(wiersze_metadanych, *, rekord, jezyk=None):
+    """Wiersze jak z ``SQL_METADANE`` (bez uuid) → metadane widoczne dla anonima."""
     pola: dict[str, list[Wartosc]] = {}
-    for schemat, element, kwal, tekst, jez, auth, conf, place, poziom in wiersze:
+    for (
+        schemat,
+        element,
+        kwal,
+        tekst,
+        jez,
+        auth,
+        conf,
+        place,
+        poziom,
+    ) in wiersze_metadanych:
         pola.setdefault(nazwa_pola(schemat, element, kwal), []).append(
             Wartosc(tekst, jez, auth, conf if conf is not None else -1, place, poziom)
         )

@@ -1,0 +1,25 @@
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ rekord.nazwa }} · pełny rekord · {{ nazwa_repozytorium }}{% endblock %}
+{% block meta %}{% for nazwa, wartosc in meta_tagi %}
+<meta name="{{ nazwa }}" content="{{ wartosc }}">{% endfor %}
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ rekord.sciezka }}">{% endblock %}
+{% block tresc %}
+{% include "turbo/_okruszki.html" %}
+{% if typ_po_polsku %}<span class="typ">{{ typ_po_polsku }}</span>{% endif %}
+<h1>{{ rekord.nazwa }}</h1>
+<div class="uklad">
+{% include "turbo/_boczny.html" with pelny=True %}
+<div class="tresc">
+<table>
+<thead><tr><th>Pole</th><th>Wartość</th><th>Język</th></tr></thead>
+<tbody>
+{% for pole, wartosci in rekord.metadane.items %}{% for w in wartosci %}<tr><th>{{ pole }}</th><td>{{ w.wartosc }}</td><td>{{ w.jezyk|default:"" }}</td></tr>{% endfor %}{% endfor %}
+</tbody>
+</table>
+{% if rekord.kolekcje %}
+<h2>Kolekcje</h2>
+{% for k in rekord.kolekcje %}<p><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></p>{% endfor %}
+{% endif %}
+</div>
+</div>
+{% endblock %}

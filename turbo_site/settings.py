@@ -30,8 +30,13 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
 ]
+
+# Adresy Angulara mają/nie mają końcowego "/" po swojemu — nie dopisujemy.
+APPEND_SLASH = False
 
 ROOT_URLCONF = "turbo_site.urls"
 WSGI_APPLICATION = "turbo_site.wsgi.application"
@@ -42,7 +47,10 @@ TEMPLATES = [
         "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
-            "context_processors": ["django.template.context_processors.request"]
+            "context_processors": [
+                "django.template.context_processors.request",
+                "turbo.context_processors.turbo",
+            ]
         },
     }
 ]
@@ -84,6 +92,7 @@ DSPACE_JEZYK_DOMYSLNY = _env("DSPACE_DEFAULT_LOCALE", "en")
 DSPACE_JEZYKI = _lista("DSPACE_SUPPORTED_LOCALES", "") or [DSPACE_JEZYK_DOMYSLNY]
 
 LANGUAGE_CODE = "pl"
+LANGUAGES = [("pl", "Polski"), ("en", "English")]
 TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")
 USE_I18N = True
 USE_TZ = True
@@ -96,4 +105,39 @@ LOGGING = {
     "disable_existing_loggers": False,
     "handlers": {"konsola": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["konsola"], "level": _env("TURBO_LOG_LEVEL", "INFO")},
+    # httpx loguje każde żądanie na INFO (Signposting, viewevents).
+    "loggers": {"httpx": {"level": "WARNING"}},
 }
+
+# --- Turbo -------------------------------------------------------------------
+
+TURBO_NAZWA = _env("TURBO_NAZWA", "Repozytorium")
+# Angular (logowanie, deponowanie, administracja). Bez końcowego "/".
+TURBO_PANEL_URL = _env("TURBO_PANEL_URL", "http://panel.localhost").rstrip("/")
+# REST widziany z przeglądarki (pobieranie plików). DSPACE_REST_URL to adres
+# wewnętrzny, z sieci dockerowej.
+DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip("/")
+# Assetstore zamontowany tylko do odczytu (miniatury z dysku). Puste = przez REST.
+DSPACE_ASSETSTORE_DIR = _env("DSPACE_ASSETSTORE_DIR", "")
+# Odsłony do statystyk DSpace'a (viewevents).
+TURBO_STATYSTYKI = _env("TURBO_STATYSTYKI", "1") == "1"
+# Ufaj X-Forwarded-For (tylko za własnym proxy, np. Caddy).
+TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
+# Cache całych stron (turbo/cache.py).
+TURBO_CACHE = _env("TURBO_CACHE", "1") == "1"
+
+if _url_cache := _env("TURBO_CACHE_URL"):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": _url_cache,
+        }
+    }
+else:
+    # Tylko dev: każdy worker gunicorna ma wtedy własny cache.
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "OPTIONS": {"MAX_ENTRIES": 5000},
+        }
+    }

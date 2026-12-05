@@ -1,0 +1,61 @@
+"""Cache całych stron dla anonimów, z kluczem, który sam się dezaktualizuje.
+
+Wbudowany ``cache_page`` Django unieważnia tylko po czasie. Tu klucz zawiera
+odcisk zmian obiektu (``odcisk(request, **kwargs)``), więc zmiana w DSpace
+daje nową stronę od razu, a TTL jest tylko zabezpieczeniem.
+"""
+
+import datetime
+import functools
+import hashlib
+
+from django.conf import settings
+from django.core.cache import cache
+from django.utils.cache import get_conditional_response, patch_vary_headers
+
+
+def cache_strony(odcisk, *, ttl, max_age=60):
+    def dekorator(widok):
+        @functools.wraps(widok)
+        def opakowanie(request, *args, **kwargs):
+            if request.method not in ("GET", "HEAD") or not settings.TURBO_CACHE:
+                return widok(request, *args, **kwargs)
+            stan = odcisk(request, *args, **kwargs)
+            if stan is None:
+                return widok(request, *args, **kwargs)
+            surowy = "|".join(
+                (
+                    request.get_full_path(),
+                    request.LANGUAGE_CODE,
+                    request.headers.get("HX-Request", ""),
+                    # Embargo mija o północy, bez zmiany w bazie.
+                    datetime.date.today().isoformat(),
+                    stan,
+                )
+            )
+            skrot = hashlib.blake2b(surowy.encode(), digest_size=16).hexdigest()
+            klucz = f"turbo:strona:{skrot}"
+            etag = f'"{skrot}"'
+
+            odpowiedz = cache.get(klucz)
+            if odpowiedz is not None:
+                odpowiedz["X-Turbo-Cache"] = "hit"
+            else:
+                odpowiedz = widok(request, *args, **kwargs)
+                if odpowiedz.status_code != 200:
+                    return odpowiedz
+                odpowiedz["ETag"] = etag
+                odpowiedz["Cache-Control"] = (
+                    f"public, max-age={max_age}, stale-while-revalidate=300"
+                )
+                patch_vary_headers(odpowiedz, ("Accept-Language", "HX-Request"))
+                cache.set(klucz, odpowiedz, ttl)
+                odpowiedz["X-Turbo-Cache"] = "miss"
+            return (
+                get_conditional_response(request, etag=etag, response=odpowiedz)
+                or odpowiedz
+            )
+
+        return opakowanie
+
+    return dekorator

@@ -328,9 +328,11 @@ w `postgres/initdb` plus jednorazowo na istniejących bazach.
    i utwardzonym `pg_hba`, rola read-only, moduł widoczności i metadanych,
    **test parytetu z REST** (wszystkie rekordy, pliki, zbiory, kolekcje
    i metadane publicznych rekordów).
-1. Rekord: `/items`, `/entities`, `/full`, handle, custom URL, pliki
-   (nowe i legacy), miniatury, viewevents, Scholar, Signposting.
-   Pomiar wydajności względem Angulara.
+1. ✅ (2026-12-05) Rekord: `/items`, `/entities`, `/full`, handle, custom URL,
+   pliki (nowe i legacy), miniatury, viewevents, Scholar, Signposting, cache
+   całych stron. Pomiar względem Angulara w `TODO.md`. Otwarte: metadane
+   wirtualne encji (reguła wypierania z `TODO.md`), strona „wycofany” bez
+   porównania z Angularem, tłumaczenie interfejsu na angielski.
 2. Wyszukiwarka i przeglądanie: Solr, fasety, parametry Angulara, HTMX.
 3. Strona główna, lista zbiorów, zbiory, kolekcje, strony info, CMS.
 4. Podział turbo/panel: subdomena, Caddy, `dspace.ui.url`, CORS, test

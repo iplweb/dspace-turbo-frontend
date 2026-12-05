@@ -28,6 +28,33 @@ Strona rekordu `/items/0157eef4-…` (rekord z największą liczbą metadanych):
 - Do dołożenia po fazie 1: czas renderu szablonu Django, trafienie w cache,
   wyszukiwarka (Solr) i to samo na dużej bazie.
 
+### Pomiar fazy 1 (2026-12-05, ten sam stos, gunicorn 4 workery, LocMemCache)
+
+Serwer (`ab`, bez TLS, 127.0.0.1):
+
+| Strona | Cache trafiony | Bez cache, 8 naraz | Bez cache, 1 naraz |
+|---|---|---|---|
+| Publikacja `0157eef4-…` | p50 1 ms, ~6200 req/s | p50 28 ms, 278 req/s | p50 11 ms |
+| Osoba z 190 publikacjami `b1b2c768-…` | p50 1 ms, ~6300 req/s | p50 45 ms, 171 req/s | p50 19 ms |
+
+Bez cache: 8 zapytań SQL (~4,4 ms), Signposting z REST ~10 ms, reszta to
+szablon. Przeglądarka (headless Chromium, czas do nagłówka z treścią):
+
+| | Angular | Turbo |
+|---|---|---|
+| Publikacja, 1. wizyta | 855 ms, 56 żądań | 36 ms, 1 żądanie |
+| Publikacja, kolejne | 530–1120 ms | 30–33 ms |
+| Osoba, 1. wizyta | 2010 ms, 86 żądań | 30 ms, 1 żądanie |
+| Osoba, kolejne | ~500 ms | ~30 ms |
+
+Zastrzeżenie: Angular przez Caddy + TLS + Tailscale, Turbo lokalnie bez TLS —
+część różnicy to sieć, ale nie rząd wielkości.
+
+- [ ] Signposting (~10 ms z REST przy każdym chybieniu): osobny cache
+      z kluczem odcisku albo składanie linków samemu z bazy.
+- [ ] Redis zamiast LocMemCache (teraz każdy worker ma własny cache, więc
+      pierwsze wejście trafia w zimny cache do 4 razy).
+
 ### Pomiary
 
 - [ ] Benchmark (`oha`) turbo vs Angular SSR na tych samych adresach: strona

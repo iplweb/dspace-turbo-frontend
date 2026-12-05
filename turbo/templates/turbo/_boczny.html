@@ -1,0 +1,18 @@
+<aside class="boczny">
+{% if rekord.miniatura %}<img src="/__turbo__/miniatura/{{ rekord.miniatura }}" alt="" width="256" loading="lazy">{% endif %}
+{% if rekord.pliki_glowne %}
+<h2>Pliki</h2>
+<ul class="pliki">
+{% for p in rekord.pliki_glowne %}<li>
+{% if p.publiczny %}<a href="/bitstreams/{{ p.uuid }}/download">{{ p.nazwa }}</a>{% else %}{{ p.nazwa }}{% endif %}<br>
+<small>{{ p.rozmiar|filesizeformat }}{% if p.format %} · {{ p.format }}{% endif %}
+{% if p.widocznosc.stan == "embargo" %} · dostępny od {{ p.widocznosc.dostepny_od|date:"j E Y" }}{% elif not p.publiczny %} · dostęp ograniczony{% endif %}</small>
+</li>{% endfor %}
+</ul>
+{% endif %}
+<h2>Zobacz też</h2>
+<div class="akcje">
+{% if pelny %}<a href="{{ rekord.sciezka }}">Prosty widok rekordu</a>{% else %}<a href="{{ rekord.sciezka }}/full">Pełny rekord</a>{% endif %}
+<a href="{{ panel_url }}" rel="nofollow">Otwórz w panelu</a>
+</div>
+</aside>

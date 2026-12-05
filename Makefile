@@ -19,3 +19,11 @@ lint:
 
 uruchom:
 	uv run --env-file .env python manage.py runserver $(PORT)
+
+# gunicorn jak na produkcji (cache, 4 workery) na adresach bequiet:
+# localhost, bequiet (127.0.1.1) i Tailscale. Celowo bez 0.0.0.0.
+PORT_SERWERA ?= 8090
+serwer:
+	uv run --env-file .env gunicorn turbo_site.wsgi -w 4 --capture-output \
+		-b 127.0.0.1:$(PORT_SERWERA) -b 127.0.1.1:$(PORT_SERWERA) \
+		-b $(shell tailscale ip -4 2>/dev/null | head -1):$(PORT_SERWERA)
