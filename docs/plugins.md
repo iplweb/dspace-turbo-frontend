@@ -50,6 +50,7 @@ Built-in plugins:
 | `kanaly` | Atom/RSS feeds of recent items, export of search results to BibTeX, RIS, CSV |
 | `dla_ai` | `/llms.txt` and every item in Markdown, public data only |
 | `orcid` | ORCID iD icon with a link next to authors who have an ORCID |
+| `logowanie` | "Log in" dropdown in the header, like dspace-angular's; logs in to DSpace and opens the panel already logged in |
 | `dostepnosc` | An external accessibility widget from its provider's script (off by default) |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
@@ -103,6 +104,7 @@ item pages, `nazwa_repozytorium`, ...).
 | Slot | Where |
 |---|---|
 | `glowa` | end of `<head>` on every page (CSS, meta tags, scripts) |
+| `naglowek` | every page: header tools, right before the "Log in" link |
 | `rekord_akcje` | item page (simple and full): under the metadata, in the main column |
 | `rekord_boczny` | item page: end of the left column, under "See also" |
 | `glowna` | home page: after the sections from the appearance settings |
@@ -212,6 +214,66 @@ built-in plugins have complete, compiled translations.
 `tests/test_wtyczki.py` has `wlaczone("name")`, a context manager that switches
 plugins on for a block (settings, apps and URLs), and examples for start-up
 errors (a subprocess per configuration).
+
+## `logowanie`: log in from Turbo's header
+
+```
+TURBO_WTYCZKI=logowanie
+# optional; the defaults:
+TURBO_LOGOWANIE_REST=/server            # DSpace REST as the browser sees it, a path on Turbo's domain
+TURBO_LOGOWANIE_REJESTRACJA=1           # "New user? Click here to register." (panel /register)
+TURBO_LOGOWANIE_PRZYPOMNIENIE=1         # "Have you forgotten your password?" (panel /forgot)
+```
+
+"Log in" in the header opens a dropdown like dspace-angular's: email, password,
+"Log in", and the two links. After a successful login the browser goes to the
+same page in the panel (`TURBO_PANEL_URL`), where the user is already logged
+in. A wrong password is shown in the dropdown. Turbo itself still has no
+accounts and no session, and never receives the password: the form has no
+address, a script sends the data straight to DSpace's REST API.
+
+Requirements:
+
+- the REST API on Turbo's domain (`dspace.server.url` =
+  `https://<turbo domain>/server`, as in `deploy/nginx/turbo.conf`); Turbo
+  refuses to start when `TURBO_LOGOWANIE_REST` is not a path;
+- the panel in `rest.cors.allowed-origins` (it is anyway: it calls the REST
+  API on another domain);
+- password authentication in DSpace's `plugin.sequence.org.dspace.authenticate.AuthenticationMethod`.
+
+No change to DSpace or dspace-angular. How it works (DSpace 10.1):
+
+1. `GET /server/api/security/csrf` gives the CSRF token (`DSPACE-XSRF-TOKEN`
+   header; Turbo's page is on the REST domain, so the script can read it).
+2. `POST /server/api/authn/login` with `user`, `password` and `X-XSRF-TOKEN`:
+   200 and a JWT in the `Authorization` header, or 401 for wrong data.
+3. `GET /server/api/authn/oidc` with that JWT in the `Authorization` header.
+   The request is already authenticated, so DSpace only refreshes the token
+   (`EPersonRestAuthenticationProvider`) and, like after a Shibboleth, ORCID
+   or OIDC login, returns it in the temporary cookie `Authorization-cookie`
+   (`HttpOnly; Secure; SameSite=None; Path=/server/api/authn`, set by
+   `JWTTokenRestAuthenticationServiceImpl.addTokenToResponse`). OIDC does not
+   have to be configured: unlike the Shibboleth, ORCID and SAML endpoints, this
+   one does not check whether its method is enabled.
+4. `GET /server/api/authn/status` without the JWT checks that the cookie works.
+5. The browser opens the same page in the panel. dspace-angular, on start
+   without its own token, asks `/server/api/authn/status` with credentials
+   (`checkAuthenticationCookie`), sees `authenticated: true`, exchanges the
+   cookie for its token (`POST /server/api/authn/login`), and DSpace deletes
+   the cookie. This is the path dspace-angular takes after a Shibboleth login.
+
+Turbo and the panel are subdomains of one site, so the cookie is first-party
+for the panel's requests to REST, and browsers that block third-party cookies
+still send it.
+
+Step 3 relies on DSpace 10.1's `OidcLoginFilter` not checking whether OIDC is
+enabled. Check it again after a DSpace upgrade: if a later version adds that
+check, step 3 fails, the dropdown says "The login could not be completed" with
+a link to the panel's login page, and nothing else breaks.
+
+Without JavaScript the dropdown stays hidden and "Log in" is the usual link to
+the panel's login page. On narrow screens the "Log in" entry of the ☰ menu
+leads there too.
 
 ## `zgoda_cookies`: cookie consent
 
