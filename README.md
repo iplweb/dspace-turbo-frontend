@@ -228,8 +228,12 @@ system-wide alert; those follow DSpace automatically.
   the database, identical to DSpace's (`TURBO_SIGNPOSTING=rest` asks REST
   instead).
 - **Cache:** Turbo caches whole pages. Each cache key goes stale by itself
-  when an item changes or an embargo ends. In production, use Redis
-  (`TURBO_CACHE_URL`), so that all workers share one cache.
+  when an item changes or an embargo ends. A page is compressed once, when it
+  is rendered (Brotli and gzip), and stored as plain bytes with its headers;
+  a cache hit only picks the encoding the browser accepts, without
+  re-compressing or unpickling anything. In production, use Redis or
+  memcached (`TURBO_CACHE_URL=redis://…` or `memcached://…`), so that all
+  workers share one cache.
 - **Instant navigation:** pages carry Speculation Rules, so Chrome and Edge
   render the next page in the background as soon as the reader hovers over a
   link (or presses on it). Links to files, the panel and htmx-swapped areas are
@@ -311,6 +315,12 @@ machine, no network):
 
 dspace-angular renders search and browse pages in the browser only (the
 server sends an empty 1 KB shell), so they are not in the throughput table.
+
+Since then a page-cache hit serves a page compressed in advance (Brotli,
+gzip for older clients) instead of unpickling and gzipping it on every
+request: on the local demo, item page, 8 concurrent clients, **2,100 →
+4,200 requests/s**, median 4 → 2 ms, 7 % fewer bytes
+([`bench/`](bench/README.md#page-cache-hit-compressed-bytes-instead-of-a-pickled-response-7-december-2026)).
 
 ## Documentation
 

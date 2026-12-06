@@ -21,6 +21,7 @@ services:
     network_mode: host
     env_file: turbo.env
     environment:
+      # Albo memcached://127.0.0.1:<port> (bench/README.md: tak samo szybki).
       TURBO_CACHE_URL: redis://127.0.0.1:6390/0
       TURBO_MEDIA_CACHE_DIR: /app/media-cache
     command:
