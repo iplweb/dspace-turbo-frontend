@@ -42,7 +42,11 @@ Built-in plugins:
 | Name | What it does |
 |---|---|
 | `cytowania` | "Cite" button on the item page: APA, MLA, Chicago, Harvard, Vancouver, IEEE, BibTeX and RIS downloads |
+| `zgoda_cookies` | Cookie consent banner; other plugins load third-party scripts only after consent |
+| `analityka` | Matomo, Google Analytics 4 or Plausible, loaded after consent |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
+
+Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
 
 ## Writing a plugin
 
@@ -77,6 +81,11 @@ USTAWIENIA = {"TURBO_MOJA_OPCJA": "domyślna"}
 reads it while it builds its settings. Put code in other modules.
 
 Setting names must start with `TURBO_` and must not repeat a Turbo setting.
+In a template, `{% load turbo %}{% ustawienie "TURBO_MOJA_OPCJA" %}` prints
+a plugin setting (only settings declared in some plugin's `USTAWIENIA`, so
+a template cannot reach `SECRET_KEY` or the database password). Check
+settings in `apps.py`, `AppConfig.ready()`, and raise `ImproperlyConfigured`:
+a wrong value then stops Turbo at start with your message.
 
 ### Slots
 
@@ -90,7 +99,7 @@ item pages, `nazwa_repozytorium`, ...).
 | `rekord_akcje` | item page (simple and full): under the metadata, in the main column |
 | `rekord_boczny` | item page: end of the left column, under "See also" |
 | `glowna` | home page: after the sections from the appearance settings |
-| `stopka` | every page: right after the footer |
+| `stopka` | every page: right after the footer (wrapped in `<div class="wtyczki-stopka">` when not empty, so that the side-navigation layout puts it in the content column) |
 
 The list lives in `turbo/wtyczki.py` (`SLOTY`). A new slot is one line there
 plus `{% slot "name" %}` in a core template, appended to an existing line so
@@ -158,6 +167,64 @@ built-in plugins have complete, compiled translations.
 `tests/test_wtyczki.py` has `wlaczone("name")`, a context manager that switches
 plugins on for a block (settings, apps and URLs), and examples for start-up
 errors (a subprocess per configuration).
+
+## `zgoda_cookies`: cookie consent
+
+```
+TURBO_WTYCZKI=zgoda_cookies
+# optional:
+TURBO_ZGODA_POLITYKA_URL=/info/privacy   # link in the banner
+TURBO_ZGODA_DNI=365                      # how long the choice is kept
+```
+
+A banner with "Accept" and "Only necessary", and a "Cookie settings" link
+under the footer to change the choice. The choice is a first-party cookie,
+`turbo_zgoda=tak|nie`.
+
+The page cache is not affected: the HTML is the same for everybody (the
+banner is in it, hidden), and a few lines of inline JavaScript read the cookie
+and show the banner only when there is no choice yet. Without JavaScript nothing
+sets cookies anyway, so the banner stays hidden.
+
+For other plugins, in `<head>`: `turboZgoda(fn)` runs `fn` once there is
+consent (at once if already given, or after "Accept"); `turboZgodaStan()`
+returns `"tak"`, `"nie"` or `null`; the event `turbo:zgoda` fires on every
+choice. A plugin whose script may run before this one pushes to a queue
+instead, which works in any order:
+
+```js
+(window.turboZgodaKolejka = window.turboZgodaKolejka || []).push(function () {
+  /* load the third-party script here */
+});
+```
+
+"Only necessary" also removes the usual analytics cookies (`_ga*`, `_pk_*`,
+`mtm_*`) of this domain. Turbo's own cookies (`dsLanguage`, `dsColorScheme`)
+store the visitor's choices and need no consent.
+
+## `analityka`: Matomo, GA4, Plausible
+
+```
+TURBO_WTYCZKI=zgoda_cookies,analityka
+# one or more of:
+TURBO_ANALITYKA_MATOMO_URL=https://matomo.example.edu/   # with the trailing /
+TURBO_ANALITYKA_MATOMO_SITE_ID=3
+TURBO_ANALITYKA_GA4_ID=G-XXXXXXXXXX
+TURBO_ANALITYKA_PLAUSIBLE_DOMENA=repozytorium.example.edu
+TURBO_ANALITYKA_PLAUSIBLE_SKRYPT=https://plausible.io/js/script.js  # own instance: its URL
+```
+
+Before consent the page loads nothing from another domain and sets no cookie
+(checked in a browser: no third-party request until "Accept"). After "Accept"
+the scripts are added. Turbo refuses to start when `analityka` is on without
+`zgoda_cookies`, when no service is set, or when a value has the wrong form.
+
+`TURBO_ANALITYKA_BEZ_ZGODY=1` loads the scripts without asking. Use it only
+for a cookieless setup (Plausible, Matomo with cookies disabled) and only when
+your data protection officer agrees; then `zgoda_cookies` is not required.
+
+DSpace's own view statistics (Solr) work as before, without consent: Turbo
+reports page views to DSpace on the server.
 
 ## `cytowania`: citation export
 

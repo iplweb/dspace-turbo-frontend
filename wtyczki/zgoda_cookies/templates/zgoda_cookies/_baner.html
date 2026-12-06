@@ -1,0 +1,8 @@
+{% load i18n turbo %}{# Baner ukryty w HTML (strona w cache jest jedna dla wszystkich); pokazuje go skrypt, gdy nie ma decyzji. Bez JS nic nie ładuje ciasteczek, więc banera nie trzeba. #}<div class="zgoda" id="zgoda" role="dialog" aria-live="polite" aria-label="{% translate 'Cookie consent' %}" hidden>
+<p>{% translate "We would like to use cookies and external services to measure how the repository is used. Nothing is loaded until you agree." %} <a href="{% ustawienie "TURBO_ZGODA_POLITYKA_URL" %}">{% translate "Privacy Statement" %}</a></p>
+<div class="zgoda-przyciski"><button type="button" class="zgoda-tak" data-zgoda="tak">{% translate "Accept" %}</button><button type="button" data-zgoda="nie">{% translate "Only necessary" %}</button></div>
+</div>
+<p class="zgoda-ustawienia"><a href="#zgoda" data-zgoda-pokaz>{% translate "Cookie settings" %}</a></p>
+<script>(function(){var b=document.getElementById("zgoda"),dni={% ustawienie "TURBO_ZGODA_DNI" %};if(!window.turboZgodaStan())b.hidden=false;
+document.addEventListener("click",function(e){var t=e.target.closest("[data-zgoda],[data-zgoda-pokaz]");if(!t)return;e.preventDefault();
+if(t.hasAttribute("data-zgoda-pokaz")){b.hidden=false;b.querySelector("button").focus();return;}window.turboZgodaUstaw(t.getAttribute("data-zgoda"),dni);b.hidden=true;});})();</script>
