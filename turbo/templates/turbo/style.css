@@ -155,6 +155,7 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .wynik-tytul{display:block;font-size:1.25rem;font-weight:300;line-height:1.5;text-decoration:none}
 .wynik-tytul:hover{text-decoration:underline}
 .wynik-meta{color:var(--cichy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js .wynik:not(.rozwiniety) .wynik-reszta{display:none}.wynik.rozwiniety .wynik-meta{white-space:normal}
 .wyniki .skrot{font-size:1rem}
 /* Zwijanie jak ds-truncatable: tylko z JS (bez JS pełny tekst). */
 .js [data-zwin].zwiniete{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:var(--linie,3)}
