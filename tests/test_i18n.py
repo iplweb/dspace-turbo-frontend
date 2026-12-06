@@ -57,7 +57,7 @@ def test_html_lang_vary_i_przelacznik(klient):
     odp = klient.get("/home", HTTP_ACCEPT_LANGUAGE="pl")
     html = odp.content.decode()
     assert '<html lang="pl"' in html
-    assert "Ostatnio dodane" in html
+    assert "Najnowsze publikacje" in html
     assert {"Cookie", "Accept-Language"} <= {v.strip() for v in odp["Vary"].split(",")}
     assert odp["Content-Language"] == "pl"
     assert 'action="/__turbo__/jezyk"' in html
@@ -65,7 +65,7 @@ def test_html_lang_vary_i_przelacznik(klient):
 
     html = klient.get("/home").content.decode()
     assert '<html lang="en"' in html
-    assert "Recently added" in html
+    assert "Recent Submissions" in html
 
 
 def test_bez_przelacznika_przy_jednym_jezyku(klient):

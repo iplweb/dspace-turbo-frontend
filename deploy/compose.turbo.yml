@@ -35,8 +35,11 @@ services:
       DSPACE_SOLR_URL: http://solr:8983/solr
       TURBO_SECRET_KEY: ${TURBO_SECRET_KEY:?ustaw TURBO_SECRET_KEY w .env}
       TURBO_ALLOWED_HOSTS: ${TURBO_ALLOWED_HOSTS:-localhost}
+      # Logo, favicon i baner z tego samego katalogu witryny co frontend.
+      TURBO_SITE_DIR: /site
     volumes:
       - pgsocket:/var/run/postgresql
+      - ${SITE_DIR:-./site}:/site:ro
     networks: [dspacenet]
 
 volumes:

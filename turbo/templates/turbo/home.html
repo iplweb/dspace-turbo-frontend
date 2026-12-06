@@ -1,10 +1,4 @@
 {% extends "turbo/base.html" %}{% load i18n %}
-{% block tresc %}
-<section class="powitanie">
-<h1>{{ nazwa_repozytorium }}</h1>
-{% include "turbo/_szukajka.html" with duza=True %}
-<p class="cichy">{% translate "Browse:" %} <a href="/browse/author">{% translate "authors" %}</a> · <a href="/browse/title">{% translate "titles" %}</a> · <a href="/browse/dateissued">{% translate "dates" %}</a> · <a href="/browse/subject">{% translate "subjects" %}</a></p>
-</section>
-<h2>{% translate "Recently added" %}</h2>
-{% include "turbo/_lista_wynikow.html" with wyniki=rekordy %}
-{% endblock %}
+{# Strona główna: sekcje w kolejności z ustawień wyglądu (home.order), jak w Angularze. Każdą sekcję motyw może podmienić: turbo/glowna/_<sekcja>.html. #}
+{% block glowna %} class="glowna"{% endblock %}
+{% block tresc %}{% for s in sekcje %}{% with "turbo/glowna/_"|add:s|add:".html" as szablon %}{% include szablon %}{% endwith %}{% endfor %}{% endblock %}

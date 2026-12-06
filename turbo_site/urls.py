@@ -1,11 +1,12 @@
 from django.urls import path, re_path
 
 from turbo import (
+    branding,
     jezyk,
     views,
+    views_aktualnosci,
     views_info,
     views_kontenery,
-    views_aktualnosci,
     views_statystyki,
     views_szukaj,
     views_wyglad,
@@ -46,14 +47,19 @@ def _kontenery(rodzaj):
 
 urlpatterns = [
     path("", views.strona_glowna),
-    path("home", views.tymczasowa_glowna, name="home"),
+    path("home", views.glowna, name="home"),
     path("robots.txt", views.robots),
     path("__turbo__/zdrowie", views.zdrowie, name="zdrowie"),
     path("__turbo__/jezyk", jezyk.ustaw_jezyk, name="jezyk"),
     path("__turbo__/tryb", views_wyglad.tryb, name="tryb"),
-    path("__turbo__/zestaw", views_wyglad.zestaw, name="zestaw"),
+    path(
+        "__turbo__/branding/<str:nazwa>.<str:skrot>.<str:rozszerzenie>",
+        branding.serwuj,
+        name="branding",
+    ),
     path("news", views_aktualnosci.lista, name="aktualnosci"),
     path("news/<slug:adres>", views_aktualnosci.wpis, name="aktualnosc"),
+    path("__turbo__/zestaw", views_wyglad.zestaw, name="zestaw"),
     path("__turbo__/miniatura/<str:uuid>", views.miniatura, name="miniatura"),
     # Rekordy
     path("items/<str:identyfikator>", views.strona_rekordu),

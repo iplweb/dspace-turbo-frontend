@@ -187,6 +187,25 @@ GROUPS = [
                 "appearance.json",
             ),
             Field(
+                "TURBO_SITE_DIR",
+                "dspace-iplweb site directory",
+                "The same site/ directory the Angular frontend mounts (read-only): "
+                "logo, favicon and home page banner from its branding/.",
+                "",
+            ),
+            Field(
+                "TURBO_HOME_NEWS",
+                "News on the home page",
+                "How many (homePage.news.pageSize in Angular); 0 hides the block.",
+                "5",
+            ),
+            Field(
+                "TURBO_HOME_RECENT",
+                "Recent submissions on the home page",
+                "homePage.recentSubmissions.pageSize in Angular; 0 hides them.",
+                "5",
+            ),
+            Field(
                 "TURBO_THEME_PICKER",
                 "Let visitors pick a colour theme",
                 "A preset selector in the footer, for demos.",

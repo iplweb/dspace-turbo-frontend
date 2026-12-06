@@ -36,7 +36,11 @@ name. Anything not in the theme stays the default. A ready example:
 3. **Extras in `<head>`: `turbo/_glowa.html`.** Favicon, a font from a file,
    analytics.
 
-4. **Any page.** Every template in `turbo/templates/turbo/` can be replaced
+4. **Home page sections: `turbo/glowna/_<section>.html`** (`header`, `banner`,
+   `search`, `news`, `communities`, `recent`); their order comes from the
+   appearance settings (`docs/appearance.md`).
+
+5. **Any page.** Every template in `turbo/templates/turbo/` can be replaced
    entirely, e.g. `rekord.html` (the item page), `_lista_wynikow.html` (one
    result in the search and browse lists), `szukaj.html`, `home.html`.
    Pieces starting with `_` are shared by many pages, so a change applies

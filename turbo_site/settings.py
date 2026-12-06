@@ -190,6 +190,15 @@ TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "panel")
 TURBO_APPEARANCE_FILE = str(
     (BASE_DIR / _env("TURBO_APPEARANCE_FILE", "appearance.json")).resolve()
 )
+# Katalog witryny dspace-iplweb (logo, favicon, baner w branding/), tylko do
+# odczytu; ten sam, który montuje frontend Angulara.
+TURBO_SITE_DIR = (
+    str((BASE_DIR / _env("TURBO_SITE_DIR")).resolve()) if _env("TURBO_SITE_DIR") else ""
+)
+# Strona główna: ile aktualności i ostatnich rekordów (homePage.news.pageSize
+# i homePage.recentSubmissions.pageSize w Angularze; 0 = bez bloku).
+TURBO_HOME_NEWS = int(_env("TURBO_HOME_NEWS", "5"))
+TURBO_HOME_RECENT = int(_env("TURBO_HOME_RECENT", "5"))
 # Wybór zestawu przez odwiedzających (do pokazów), domyślnie wyłączony.
 TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).

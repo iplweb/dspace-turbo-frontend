@@ -1,0 +1,6 @@
+{% load i18n %}{# Zbiory najwyższego poziomu (home.communities: list albo cards). #}
+{% if zbiory %}<section class="sekcja zbiory-glowne">
+<h2>{% translate "Communities in DSpace" %}</h2>
+<p class="cichy">{% translate "Select a community to browse its collections." %}</p>
+<ul class="lista-zbiorow-glowna">{% for z in zbiory %}<li><a href="{{ z.sciezka }}">{{ z.nazwa }}</a>{% if z.krotki_opis %}<p class="cichy">{{ z.krotki_opis }}</p>{% endif %}</li>{% endfor %}</ul>
+</section>{% endif %}

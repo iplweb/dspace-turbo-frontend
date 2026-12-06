@@ -94,7 +94,11 @@ enough to audit:
 - **Appearance.** Colours, dark mode and fonts from the same settings as the
   Angular frontend (the panel's appearance editor, `dspace.cms.theme`), one of
   its 16 presets, or a file made in `make web-configure`. Fonts are
-  self-hosted. `docs/appearance.md`.
+  self-hosted. Layouts (header, home page sections and banner, result
+  cards, footer) and the logo, favicon and banner from the dspace-iplweb
+  site directory. `docs/appearance.md`.
+- **News.** The home page block, `/news` and `/news/<address>` from the news
+  written in the Angular admin. `docs/news.md`.
 - **Language.** English (default) and Polish, chosen like in dspace-angular
   (the `dsLanguage` cookie, then the browser's languages); facet, sort and
   browse labels match Angular's wording. More languages: `docs/i18n.md`.

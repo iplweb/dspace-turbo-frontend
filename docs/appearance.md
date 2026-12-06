@@ -1,4 +1,4 @@
-# Appearance: colours, dark mode and fonts
+# Appearance: colours, dark mode, fonts, layouts and branding
 
 Turbo takes its colours, light/dark mode and fonts from the same settings as
 the dspace-iplweb Angular frontend, so both look alike without extra work. The
@@ -76,6 +76,62 @@ fields), `--naglowek-tlo`/`--naglowek-tekst`/`--naglowek-hover`,
 `--zaznaczenie`, `--akcent-tlo`, and the mode-independent `--czcionka`,
 `--czcionka-naglowkow`, `--waga-naglowkow`, `--interlinia`, `--promien`,
 `--promien-przycisku`, `--cien`, `--gestosc`, `--szerokosc`, `--pasek-akcentu`.
+
+## Layouts
+
+The rest of the theme document is applied as well, with the same
+`data-ap-*` attributes on `<html>` as Angular and the CSS in `style.css`
+(the counterpart of `engine/layouts.ts`):
+
+- `header.variant`: `classic`, `centered` (logo above a full-width menu
+  bar), `compact`, `side` (a column on the left on wide screens), `bottom`
+  (fixed at the bottom), `overlay` (over the home page banner);
+  `header.logoHeight`, `header.sticky`, `header.accentBar`.
+- `home`: see below.
+- `results.layout` (`list`, `compact`, `cards`, `gallery`),
+  `results.columns`, `results.thumbnails` and `results.filters` (`left`,
+  `right`, `top`, `hidden`) on search and browse result lists.
+- `footer.variant`, `layout.width` (the same container widths per breakpoint
+  as Bootstrap/Angular), `shape` (radius, button style, shadows, density).
+
+Not applied yet: `item.layout` (Turbo keeps its own item page), the mega
+menu (Turbo's menu has no drop-downs) and the panel's custom CSS
+(`customCss`), which targets Angular's markup.
+
+## Home page
+
+The sections and their order come from `home.order` (sections missing from it
+are hidden, `news` is added to themes saved before it existed, like in
+Angular). Each section is a template that a theme can replace:
+`turbo/glowna/_<section>.html`.
+
+| Section | Content |
+|---|---|
+| `header` | Site text *Home page header* (`dspace.cms.home-header`, UI language, then English) |
+| `banner` | Site text *Home page text* (`dspace.cms.home-news`) over the banner image; `home.banner`: `image`, `tall`, `split` (text left, image right), `plain` (primary colour, no image), `none` |
+| `search` | The search box; `home.search`: `standard` or `large` |
+| `news` | Latest news, see `docs/news.md`; `TURBO_HOME_NEWS` (default 5, 0 = off) |
+| `communities` | Top-level communities; `home.communities`: `list` or `cards` |
+| `recent` | Recent submissions; `home.recent`: `list`, `cards` or `scroller`; `TURBO_HOME_RECENT` (default 5) |
+
+The banner image is one file for all widths (like in Angular), sent with its
+`width`/`height` and `fetchpriority="high"`, so the page does not jump.
+
+## Logo, favicon and banner
+
+The same files as the dspace-iplweb frontend (`docs/site.md` there):
+`branding/logo.{svg,png,jpg,jpeg,webp,gif}` (SVG wins),
+`branding/favicon.{svg,ico,png}` (PNG is also the Apple touch icon) and
+`branding/banner.{jpg,jpeg,webp}` in the site directory. Point
+`TURBO_SITE_DIR` at the same directory (read-only; `deploy/compose.turbo.yml`
+mounts `${SITE_DIR:-./site}` at `/site`). Missing files are looked up in the
+theme's `branding/` directory (`TURBO_MOTYW`); without a logo the header shows
+the repository name, without a banner image the banner uses a plain
+background.
+
+The files are read once per process (restart Turbo after changing them, as
+for the frontend) and served at `/__turbo__/branding/<name>.<hash>.<ext>` with
+a one-year immutable cache: a new file gets a new address.
 
 ## Light and dark mode
 

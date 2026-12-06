@@ -41,11 +41,24 @@ FALLBACK = {
     "slab": 'Rockwell, "Roboto Slab", Georgia, serif',
     "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 }
-SZEROKOSC = {"narrow": "860px", "standard": "72rem", "wide": "95rem", "full": "none"}
-CIENIE = {
-    "none": "none",
-    "soft": "0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06)",
-    "strong": "0 2px 6px rgba(0,0,0,.14),0 10px 30px rgba(0,0,0,.14)",
+# Szerokość treści na progach Bootstrapa (containerCss w render.ts).
+PROGI = ("576px", "768px", "992px", "1200px", "1400px")
+SZEROKOSC = {
+    "narrow": ("540px", "720px", "860px", "860px", "860px"),
+    "standard": ("540px", "720px", "960px", "1140px", "1320px"),
+    "wide": ("540px", "720px", "960px", "1280px", "1520px"),
+    "full": ("none",) * 5,
+}
+CIENIE = {  # (spoczynek, najechanie) jak w render.ts
+    "none": ("none", "none"),
+    "soft": (
+        "0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06)",
+        "0 4px 10px rgba(0,0,0,.08),0 12px 28px rgba(0,0,0,.10)",
+    ),
+    "strong": (
+        "0 2px 6px rgba(0,0,0,.14),0 10px 30px rgba(0,0,0,.14)",
+        "0 6px 14px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.18)",
+    ),
 }
 
 
@@ -99,7 +112,22 @@ def kolory_pochodne(motyw, tryb):
         "footerTextFinal": stopka_tekst,
         "footerLink": readable_hsl(stopka_tekst, stopka_tlo),
         "shadowColor": "rgba(0,0,0,.45)" if dark else "rgba(0,0,0,.12)",
+        "bannerFlat": flatten(c["bannerOverlay"], "#000000"),
+        "bannerLink": _link_na_banerze(
+            c["accent"], flatten(c["bannerOverlay"], "#000000")
+        ),
+        "heroBg": darken(c["background"], 0.35)
+        if dark
+        else mix(c["surface"], c["text"], 0.88),
     }
+
+
+def _link_na_banerze(akcent, tlo):
+    """bannerLink z render.ts: akcent, gdy czyta się jak tekst, inaczej jego odcień."""
+    wlasny = readable_hsl(akcent, tlo, 7)
+    if kontrast(wlasny, tlo) >= 4.5:
+        return wlasny
+    return tekst_na(tlo, darken(akcent, 0.6), lighten(akcent, 0.7))
 
 
 @dataclass
@@ -138,6 +166,10 @@ def pary_kontrastu(motyw, tryb):
         ("footer text", d["footerTextFinal"], d["footerBgFinal"]),
         ("footer links", d["footerLink"], d["footerBgFinal"]),
         ("buttons, badges, current page", d["fillText"], d["fill"]),
+        ("banner text", d["bannerText"], d["bannerFlat"]),
+        ("banner links", d["bannerLink"], d["bannerFlat"]),
+        ("plain banner text", d["fillText"], d["fill"]),
+        ("split banner text", d["text"], d["surface"]),
     ]
     return [Para(co, t, b, 4.5) for co, t, b in pary] + [
         Para("accent bar against the header (non-text)", d["accent"], d["headerBg"], 1)
@@ -178,6 +210,10 @@ def _zmienne_trybu(motyw, tryb):
         "--zaznaczenie": z_alfa(d["primary"], 0.3),
         "--cien-kolor": d["shadowColor"],
         "--akcent-tlo": mix(d["surface"], d["primary"], 0.08),
+        "--baner-tekst": d["bannerText"],
+        "--baner-tlo": d["bannerOverlay"],
+        "--baner-link": d["bannerLink"],
+        "--hero-tlo": d["heroBg"],
     }
     blok = ";".join(f"{k}:{v}" for k, v in zmienne.items())
     return f':root:where([data-bs-theme="{tryb}"]){{{blok};color-scheme:{tryb}}}'
@@ -209,9 +245,11 @@ def renderuj(motyw):
         "--interlinia": str(t["lineHeight"]),
         "--promien": f"{promien}px",
         "--promien-przycisku": przycisk,
-        "--cien": CIENIE[ks["shadow"]],
+        "--cien": CIENIE[ks["shadow"]][0],
+        "--cien-hover": CIENIE[ks["shadow"]][1],
+        "--logo": f"{motyw['header']['logoHeight']}px",
+        "--kolumny": str(motyw["results"]["columns"]),
         "--gestosc": gestosc,
-        "--szerokosc": SZEROKOSC[motyw["layout"]["width"]],
         "--pasek-akcentu": "5px" if motyw["header"]["accentBar"] else "0px",
     }
     css = [
@@ -219,9 +257,11 @@ def renderuj(motyw):
         + ";".join(f"{k}:{v}" for k, v in wspolne.items())
         + f";font-size:{t['baseSize']}px}}",
         *(_zmienne_trybu(motyw, tryb) for tryb in tryby(motyw)),
+        *(
+            f"@media (min-width:{prog}){{:root{{--szerokosc:{w}}}}}"
+            for prog, w in zip(PROGI, SZEROKOSC[motyw["layout"]["width"]], strict=True)
+        ),
     ]
-    if motyw["footer"]["variant"] == "centered":
-        css.append(".stopka{text-align:center}")
     ostrzezenia = [
         f"{tryb}: low contrast {p.wynik:.1f}:1 (needs {p.minimum}:1) for {p.co}"
         for tryb in tryby(motyw)
@@ -233,7 +273,22 @@ def renderuj(motyw):
         "data-bs-theme": motyw["mode"] if domyslny == "system" else domyslny,
         "data-ap-scheme": domyslny,
         "data-ap": motyw.get("preset") or "custom",
+        # Układy (style.css): te same atrybuty co w Angularze (render.ts).
+        "data-ap-header": motyw["header"]["variant"],
+        "data-ap-banner": motyw["home"]["banner"],
+        "data-ap-results": motyw["results"]["layout"],
+        "data-ap-filters": motyw["results"]["filters"],
+        "data-ap-item": motyw["item"]["layout"],
+        "data-ap-footer": motyw["footer"]["variant"],
+        "data-ap-width": motyw["layout"]["width"],
+        "data-ap-recent": motyw["home"]["recent"],
+        "data-ap-communities": motyw["home"]["communities"],
+        "data-ap-search": motyw["home"]["search"],
     }
     if motyw["scheme"]["toggle"]:
         atrybuty["data-ap-toggle"] = ""
+    if motyw["header"]["sticky"]:
+        atrybuty["data-ap-sticky"] = ""
+    if not motyw["results"]["thumbnails"]:
+        atrybuty["data-ap-no-thumbnails"] = ""
     return Wyglad("\n".join(css), atrybuty, czcionki_do_pobrania(motyw), ostrzezenia)

@@ -314,14 +314,42 @@ def strona_glowna(request):
     return HttpResponseRedirect("/home")
 
 
-def _odcisk_glownej(request):
-    from turbo.views_szukaj import generacja  # views_szukaj importuje views
+def _odcisk_glownej(request, *args, **kwargs):
+    """Nowy rekord (generacja) albo zmiana Site (teksty, aktualności, motyw)."""
+    from turbo.views_info import _odcisk
+    from turbo.views_szukaj import generacja
 
-    return generacja()
+    return f"{generacja()}|{_odcisk(request)}"
 
 
 @cache_strony(_odcisk_glownej, ttl=300, max_age=60)
-def tymczasowa_glowna(request):
-    """Do czasu fazy 3: lista ostatnich rekordów, żeby było co klikać."""
-    rekordy = ostatnie_rekordy(jezyk_dspace(request.LANGUAGE_CODE), limit=20)
-    return render(request, "turbo/home.html", {"rekordy": rekordy})
+def glowna(request):
+    """Strona główna: sekcje w kolejności i stylach z ustawień wyglądu (home)."""
+    from turbo import aktualnosci, branding, kontenery
+    from turbo.views_aktualnosci import wpisy
+    from turbo.views_info import tekst_site
+    from turbo.wyglad import wyglad_dla
+
+    _, motyw, _ = wyglad_dla(request)
+    home = motyw["home"]
+    jezyk = request.LANGUAGE_CODE
+    sekcje = [
+        s for s in home["order"] if not (s == "banner" and home["banner"] == "none")
+    ]
+    kontekst = {"sekcje": sekcje, "home": home}
+    if "header" in sekcje:
+        kontekst["naglowek_strony"] = tekst_site("dspace.cms.home-header", jezyk)
+    if "banner" in sekcje:
+        kontekst["tekst_banera"] = tekst_site("dspace.cms.home-news", jezyk)
+        kontekst["baner"] = branding.baner() if home["banner"] != "plain" else None
+    if "news" in sekcje and settings.TURBO_HOME_NEWS > 0:
+        kontekst["aktualnosci"] = wpisy(
+            aktualnosci.widoczne(jezyk)[: settings.TURBO_HOME_NEWS], jezyk
+        )
+    if "communities" in sekcje:
+        kontekst["zbiory"] = kontenery.zbiory_glowne()
+    if "recent" in sekcje and settings.TURBO_HOME_RECENT > 0:
+        kontekst["rekordy"] = ostatnie_rekordy(
+            jezyk_dspace(jezyk), limit=settings.TURBO_HOME_RECENT
+        )
+    return render(request, "turbo/home.html", kontekst)

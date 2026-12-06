@@ -154,6 +154,11 @@ def drzewo_zbiorow() -> list[Wezel]:
     return korzenie
 
 
+def zbiory_glowne() -> list[Wezel]:
+    """Zbiory najwyższego poziomu (findAllTop), po tytule — strona główna."""
+    return _wezly(_z_solr("-location.parent:* AND search.resourcetype:Community"))
+
+
 def dzieci(uuid) -> list[Wezel]:
     """Podzbiory i kolekcje zbioru (zakładka „Zbiory i kolekcje”)."""
     return _zbiory_najpierw(_wezly(_z_solr(f"location.parent:{uuid}")))

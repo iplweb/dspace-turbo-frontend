@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block tytul %}{{ nazwa_repozytorium }}{% endblock %}</title>
 {% block meta %}{% endblock %}
+{% for f in favicony %}{% if f.rozszerzenie == "svg" %}<link rel="icon" href="{{ f.url }}" type="image/svg+xml">{% elif f.rozszerzenie == "ico" %}<link rel="icon" href="{{ f.url }}" sizes="32x32">{% else %}<link rel="icon" href="{{ f.url }}" type="image/png"><link rel="apple-touch-icon" href="{{ f.url }}">{% endif %}
+{% endfor %}
 {# Tryb przed pierwszym malowaniem: ciasteczko dsColorScheme, inaczej domyślny motywu ('system' = ustawienie urządzenia). Ten sam skrypt co w Angularze. #}
 <script>(function(){var d=document.documentElement,s=d.getAttribute('data-ap-scheme');if(!s)return;var m=d.hasAttribute('data-ap-toggle')&&/(?:^|;\s*)dsColorScheme=(light|dark)(?:;|$)/.exec(document.cookie);d.setAttribute('data-bs-theme',m?m[1]:s==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s);})();</script>
 {% for f in wyglad_czcionki %}<link rel="stylesheet" href="{% static f %}">
@@ -32,7 +34,7 @@ document.addEventListener("click",function(e){document.querySelectorAll(".szukaj
 <script>document.addEventListener("htmx:beforeSwap",function(e){var x=e.detail.xhr,t=e.detail.target;if(x&&t&&t.id&&x.responseText.indexOf('id="'+t.id+'"')<0){e.detail.shouldSwap=false;location.href=x.responseURL||e.detail.pathInfo.finalRequestPath;}});</script>
 {% include "turbo/_glowa.html" %}
 </head>
-<body>
+<body{% block glowna %}{% endblock %}>
 {% include "turbo/_naglowek.html" %}
 <main>{% block tresc %}{% endblock %}</main>
 {% include "turbo/_stopka.html" %}

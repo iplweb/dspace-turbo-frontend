@@ -3,7 +3,7 @@ from functools import lru_cache
 from django.conf import settings
 from django.contrib.staticfiles import finders
 
-from turbo import wyglad
+from turbo import branding, wyglad
 from turbo.wyglad import motyw as M
 from turbo.wyglad.nazwy import nazwa_zestawu
 
@@ -22,6 +22,9 @@ def turbo(request):
         atrybuty["data-bs-theme"] = tryb
     return {
         "nazwa_repozytorium": settings.TURBO_NAZWA,
+        # Logo i favicon z site/branding/ (TURBO_SITE_DIR) albo z motywu.
+        "logo": branding.logo(),
+        "favicony": branding.favicony(),
         # Przełącznik języka tylko, gdy jest z czego wybierać.
         "jezyki": settings.LANGUAGES if len(settings.LANGUAGES) > 1 else [],
         "wyglad_css": wyg.css,

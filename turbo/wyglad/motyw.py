@@ -1,9 +1,9 @@
 """Dokument wyglądu (JSON jak dspace.cms.theme): zestawy i walidacja.
 
 Ten sam schemat co silnik wyglądu dspace-iplweb (engine/theme.model.ts,
-engine/validate.ts). Turbo czyta tylko to, czego używa (kolory, tryb jasny
-i ciemny, typografia, kształt, szerokość, stopka); reszta dokumentu
-(układy nagłówka, strony głównej, CSS administratora) jest ignorowana.
+engine/validate.ts). Turbo czyta to, czego używa (kolory, tryb jasny
+i ciemny, typografia, kształt, szerokość, nagłówek, strona główna, wyniki,
+rekord, stopka); CSS administratora i własny CSS z panelu są pomijane.
 
 Bez Django: korzysta z tego też konfigurator (bin/configure.py).
 """
@@ -25,6 +25,36 @@ SHADOWS = ("none", "soft", "strong")
 DENSITIES = ("compact", "normal", "spacious")
 WIDTHS = ("narrow", "standard", "wide", "full")
 FOOTER_VARIANTS = ("default", "minimal", "centered", "dark", "light")
+HEADER_VARIANTS = ("classic", "centered", "compact", "side", "bottom", "overlay")
+BANNER_STYLES = ("image", "tall", "split", "plain", "none")
+HOME_SECTIONS = ("header", "banner", "search", "news", "communities", "recent")
+RECENT_STYLES = ("list", "cards", "scroller")
+COMMUNITY_STYLES = ("list", "cards")
+SEARCH_STYLES = ("standard", "large")
+RESULT_LAYOUTS = ("list", "compact", "cards", "gallery")
+FILTER_POSITIONS = ("left", "right", "top", "hidden")
+ITEM_LAYOUTS = ("classic", "hero", "wide", "reading", "reversed")
+# Sekcje dodane po tym, jak motywy już zapisywano: pokazane, chyba że ukryte.
+LATE_SECTIONS = ("news",)
+
+
+def z_pozna_sekcja(kolejnosc, sekcja):
+    """withLateSection: przed zbiorami, inaczej po wyszukiwarce, inaczej na końcu."""
+    if sekcja in kolejnosc:
+        return kolejnosc
+    wynik = list(kolejnosc)
+    if "communities" in wynik:
+        miejsce = wynik.index("communities")
+    elif "search" in wynik:
+        miejsce = wynik.index("search") + 1
+    else:
+        miejsce = len(wynik)
+    wynik.insert(miejsce, sekcja)
+    return wynik
+
+
+def ukryte_sekcje(kolejnosc):
+    return [s for s in HOME_SECTIONS if s not in kolejnosc]
 
 
 @cache
@@ -148,7 +178,49 @@ def waliduj(dane, baza=None):
     jedno_z(s, "shape", "shadow", SHADOWS, ks, "shadow")
     jedno_z(s, "shape", "density", DENSITIES, ks, "density")
     jedno_z(grupa("layout"), "layout", "width", WIDTHS, wynik["layout"], "width")
-    tak_nie(grupa("header"), "header", "accentBar", wynik["header"])
+    h, kh = grupa("header"), wynik["header"]
+    jedno_z(h, "header", "variant", HEADER_VARIANTS, kh, "variant")
+    liczba(h, "header", "logoHeight", 20, 160, kh, calkowita=True)
+    for klucz in ("sticky", "megaMenu", "accentBar"):
+        tak_nie(h, "header", klucz, kh)
+
+    home, kd = grupa("home"), wynik["home"]
+    jedno_z(home, "home", "banner", BANNER_STYLES, kd, "banner")
+    if "order" in home:
+        if not isinstance(home["order"], list):
+            bledy.append("home.order: expected a list of sections")
+        else:
+            kolejnosc = []
+            for v in home["order"]:
+                if v in HOME_SECTIONS and v not in kolejnosc:
+                    kolejnosc.append(v)
+                else:
+                    bledy.append(f"home.order: {v!r} ignored")
+            kd["order"] = kolejnosc
+    # Zapisana kolejność bez „hidden” jest starsza niż to pole: liczy się
+    # wtedy tylko kolejność.
+    ukryte = (
+        [] if "order" in home else list(kd.get("hidden") or ukryte_sekcje(kd["order"]))
+    )
+    if "hidden" in home:
+        if not isinstance(home["hidden"], list):
+            bledy.append("home.hidden: expected a list of sections")
+        else:
+            ukryte = [v for v in dict.fromkeys(home["hidden"]) if v in HOME_SECTIONS]
+    for sekcja in LATE_SECTIONS:
+        if sekcja not in ukryte:
+            kd["order"] = z_pozna_sekcja(kd["order"], sekcja)
+    kd["hidden"] = ukryte_sekcje(kd["order"])
+    jedno_z(home, "home", "recent", RECENT_STYLES, kd, "recent")
+    jedno_z(home, "home", "communities", COMMUNITY_STYLES, kd, "communities")
+    jedno_z(home, "home", "search", SEARCH_STYLES, kd, "search")
+
+    r, kr = grupa("results"), wynik["results"]
+    jedno_z(r, "results", "layout", RESULT_LAYOUTS, kr, "layout")
+    liczba(r, "results", "columns", 2, 5, kr, calkowita=True)
+    jedno_z(r, "results", "filters", FILTER_POSITIONS, kr, "filters")
+    tak_nie(r, "results", "thumbnails", kr)
+    jedno_z(grupa("item"), "item", "layout", ITEM_LAYOUTS, wynik["item"], "layout")
     jedno_z(
         grupa("footer"),
         "footer",
