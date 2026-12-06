@@ -1,0 +1,102 @@
+{% load static %}/* Akademia WSB-NLU (gałąź Angulara akademia-wyglad-10): Outfit, granat #0B335C, złoto #B68E55, złoty hover linków #8C6A3B. Kolory bazowe w appearance.json, tu to, czego ustawienia wyglądu nie mają. */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:300 700;font-display:swap;src:url({% static 'motyw/fonty/outfit-latin-ext.woff2' %}) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:300 700;font-display:swap;src:url({% static 'motyw/fonty/outfit-latin.woff2' %}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--czcionka:'Outfit',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--czcionka-naglowkow:var(--czcionka);--granat:#0B335C;--zloto:#B68E55;--niebieski:#1F5A96;--ciemny:#0E1D34;--szary:#EAEAEA}
+:root:where([data-bs-theme="light"]){--link:#0B335C;--link-hover:#8C6A3B;--akcent:#B68E55;--wypelnienie:#0B335C;--wypelnienie-tekst:#fff;--naglowek-hover:#8C6A3B}
+body{font-family:var(--czcionka)}
+a:hover,a:focus-visible{color:#8C6A3B}
+h1,h2,h3{color:var(--granat)}
+/* Nagłówek jak w Angularze: 90 px, logo poziome 50 px, złota linia 3 px. */
+.naglowek{border-bottom:3px solid var(--zloto)}
+.naglowek>div{min-height:calc(90px - 3px)}
+.naglowek .menu-pozycja{font-weight:500}
+/* Baner (propozycja 2): jasna karta na zdjęciu z zaokrąglonymi rogami. */
+.akademia-hero{position:relative;min-height:500px;width:calc(100% - 2.5rem);max-width:calc(var(--szerokosc) - 2.5rem);margin:2.5rem auto 0}
+.akademia-hero .hero-zdjecie{position:absolute;top:0;right:0;width:64%;height:100%;border-radius:8px;overflow:hidden}
+.akademia-hero .hero-zdjecie img{width:100%;height:100%;object-fit:cover;display:block}
+.akademia-hero .hero-karta{position:relative;z-index:1;width:46%;margin-top:28px;min-height:444px;padding:64px 56px;background:var(--szary);border-radius:8px;box-sizing:border-box}
+.akademia-hero h1{margin:0;color:var(--granat);font-weight:700;font-size:3.1rem;line-height:1.12}
+.akademia-hero .hero-nadtytul{margin:22px 0 10px;color:var(--granat);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.akademia-hero .hero-opis{margin:0;color:#3C5470;font-size:1.1rem;font-weight:500}
+.akademia-hero .hero-szukaj{display:flex;align-items:stretch;position:relative;max-width:none;margin-top:28px;background:#fff;border-radius:6px;box-shadow:0 10px 30px rgba(6,20,40,.18)}
+.akademia-hero .hero-szukaj:focus-within{outline:3px solid var(--zloto);outline-offset:2px}
+.akademia-hero .hero-lupa{align-self:center;width:18px;height:18px;margin:0 6px 0 22px;flex:none;background:#6B7A89;-webkit-mask:url({% static 'motyw/ikony/magnifying-glass.svg' %}) center/contain no-repeat;mask:url({% static 'motyw/ikony/magnifying-glass.svg' %}) center/contain no-repeat}
+.akademia-hero .hero-szukaj input{flex:1;min-width:0;height:54px;padding:0 14px;border:0;outline:none;background:transparent;color:var(--granat);font:inherit;font-size:1.05rem;box-shadow:none}
+.akademia-hero .hero-szukaj button{padding:0 30px;border:0;border-radius:0 6px 6px 0;background:var(--granat);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.akademia-hero .hero-szukaj button:hover,.akademia-hero .hero-szukaj button:focus-visible{background:#072441}
+.akademia-hero .podpowiedzi{position:absolute;left:0;right:0;top:100%;z-index:5}
+@media (max-width:61.99rem){.akademia-hero{min-height:0}.akademia-hero .hero-zdjecie{position:static;width:100%;height:220px;margin-top:16px}.akademia-hero .hero-karta{width:auto;min-height:0;margin:0;padding:32px 24px}.akademia-hero h1{font-size:2.1rem}}
+@media (max-width:35.99rem){.akademia-hero .hero-szukaj button{padding:0 18px}}
+/* Zbiory jako kafle (propozycja 4): siatka 3 kolumn, kolor i ikona po uuid zbioru. */
+.akademia-kafle{margin-top:3.5rem}
+.akademia-kafle h2{color:var(--granat);font-weight:700;margin-bottom:.25rem}
+.akademia-kafle>.cichy{color:#3C4A59;font-size:1.15rem;font-weight:300}
+.akademia-kafle .kafle{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 2rem;padding:0;list-style:none}
+.akademia-kafle .kafel{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:180px;padding:24px;box-sizing:border-box;overflow:hidden;border-radius:6px;color:#fff;text-decoration:none;background:var(--granat);transition:transform .15s ease,box-shadow .15s ease}
+.akademia-kafle .kafel:hover,.akademia-kafle .kafel:focus-visible{color:#fff;text-decoration:none;transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,51,92,.25)}
+.akademia-kafle .kafel:focus-visible{outline:3px solid var(--zloto);outline-offset:3px}
+.akademia-kafle .ikona{position:absolute;top:16px;right:18px;width:3.4rem;height:3.4rem;background:currentColor;opacity:.22;--ikona:url({% static 'motyw/ikony/folder-open.svg' %});-webkit-mask:var(--ikona) right top/contain no-repeat;mask:var(--ikona) right top/contain no-repeat}
+.akademia-kafle .liczba{font-size:2.2rem;font-weight:800;line-height:1}
+.akademia-kafle .liczba:empty{display:none}
+.akademia-kafle .nazwa{margin-top:8px;font-size:1.08rem;font-weight:600;line-height:1.3}
+.akademia-kafle li:nth-child(4n+2) .kafel{background:var(--zloto);color:var(--ciemny)}
+.akademia-kafle li:nth-child(4n+3) .kafel{background:var(--niebieski)}
+.akademia-kafle li:nth-child(4n) .kafel{background:var(--ciemny)}
+.kafel[data-zbior="d7d434e3-794c-4e84-b2b9-6b2767665644"]{background:var(--granat)!important;color:#fff!important}
+.kafel[data-zbior="d7d434e3-794c-4e84-b2b9-6b2767665644"] .ikona{--ikona:url({% static 'motyw/ikony/book-open.svg' %})}
+.kafel[data-zbior="ef9dedaa-80eb-4b98-b7b1-793de390ad5d"]{background:var(--zloto)!important;color:var(--ciemny)!important}
+.kafel[data-zbior="ef9dedaa-80eb-4b98-b7b1-793de390ad5d"] .ikona{--ikona:url({% static 'motyw/ikony/lightbulb.svg' %})}
+.kafel[data-zbior="c03ed09e-e949-489d-b906-866194e89761"]{background:var(--niebieski)!important;color:#fff!important}
+.kafel[data-zbior="c03ed09e-e949-489d-b906-866194e89761"] .ikona{--ikona:url({% static 'motyw/ikony/newspaper.svg' %})}
+.kafel[data-zbior="2c55b096-2e56-4964-8e23-ddd6dca89fc0"]{background:var(--ciemny)!important;color:#fff!important}
+.kafel[data-zbior="2c55b096-2e56-4964-8e23-ddd6dca89fc0"] .ikona{--ikona:url({% static 'motyw/ikony/graduation-cap.svg' %})}
+.kafel[data-zbior="3a8b923b-ad6d-4b3d-98f7-0f1406e67aaa"]{background:var(--granat)!important;color:#fff!important}
+.kafel[data-zbior="3a8b923b-ad6d-4b3d-98f7-0f1406e67aaa"] .ikona{--ikona:url({% static 'motyw/ikony/flask.svg' %})}
+.kafel[data-zbior="723ccb82-b13a-4766-a8f9-ed66045899af"]{background:var(--zloto)!important;color:var(--ciemny)!important}
+.kafel[data-zbior="723ccb82-b13a-4766-a8f9-ed66045899af"] .ikona{--ikona:url({% static 'motyw/ikony/layer-group.svg' %})}
+.kafel[data-zbior="44d46e9a-3eb0-4346-b08f-a048bf94b852"]{background:var(--niebieski)!important;color:#fff!important}
+.kafel[data-zbior="44d46e9a-3eb0-4346-b08f-a048bf94b852"] .ikona{--ikona:url({% static 'motyw/ikony/building-columns.svg' %})}
+.kafel[data-zbior="421dcc5d-1c0d-43ad-b813-bc74af01240b"]{background:var(--ciemny)!important;color:#fff!important}
+.kafel[data-zbior="421dcc5d-1c0d-43ad-b813-bc74af01240b"] .ikona{--ikona:url({% static 'motyw/ikony/location-dot.svg' %})}
+.kafel[data-zbior="a91e796a-03d6-44e9-9fef-cbac872261dc"]{background:var(--granat)!important;color:#fff!important}
+.kafel[data-zbior="a91e796a-03d6-44e9-9fef-cbac872261dc"] .ikona{--ikona:url({% static 'motyw/ikony/camera.svg' %})}
+@media (max-width:61.99rem){.akademia-kafle .kafle{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:35.99rem){.akademia-kafle .kafle{grid-template-columns:1fr}.akademia-kafle .kafel{min-height:120px}}
+/* Szerokość jak container Bootstrapa w Angularze (1320 px z odstępami). */
+@media (min-width:75rem){:root{--szerokosc:1336px}}
+/* Nagłówek: menu zaraz za logo, jak w Angularze. */
+.naglowek>div{min-height:75px}
+.naglowek .logo img{height:40px}
+.naglowek .menu-glowne{margin-right:auto}
+
+/* Najnowsze publikacje: linia oddzielająca i tytuły bez podkreślenia, jak w Angularze. */
+.glowna .ostatnie{border-top:1px solid var(--linia);margin-top:3rem;padding-top:1.5rem}
+.glowna .ostatnie h2{color:#343a40;font-weight:500}
+.ostatnie .tytul,.wyniki a{text-decoration:none}
+/* Stopka jak w Angularze: granat #0B335C, logo białe, cztery kolumny. */
+.stopka.akademia-stopka{background:var(--granat);color:#fff;padding:1.5rem 0;font-size:.875rem}
+.akademia-stopka a{color:#fff;text-decoration:none}
+.akademia-stopka a:hover,.akademia-stopka a:focus-visible{color:#fff;text-decoration:underline}
+.akademia-stopka .stopka-kolumny{display:grid;grid-template-columns:2fr 3fr 3fr 4fr;gap:1.5rem}
+.akademia-stopka .stopka-logo{border-right:1px solid rgba(255,255,255,.3)}
+.akademia-stopka .stopka-logo img{max-width:150px;height:auto}
+.akademia-stopka ul{list-style:none;margin:0;padding:0}
+.akademia-stopka li{margin-bottom:.5rem}
+.akademia-stopka p{margin:0 0 .25rem}
+.akademia-stopka .stopka-prawa{text-align:center;margin-top:1.5rem}
+@media (max-width:61.99rem){.akademia-stopka .stopka-kolumny{grid-template-columns:1fr 1fr}.akademia-stopka .stopka-logo{border-right:0}}
+@media (max-width:47.99rem){.akademia-stopka .stopka-kolumny{grid-template-columns:1fr}}
+/* Linki jak w Angularze: granat bez podkreślenia, złoty hover. */
+main a{text-decoration:none}
+main a:hover,main a:focus-visible{color:#8C6A3B;text-decoration:underline}
+.glowna .ostatnie{border-top:0;position:relative}
+.glowna .ostatnie::before{content:"";display:block;border-top:1px solid var(--linia);margin-bottom:1.5rem}
+/* Brak miniatury: drzewko na jasnym tle, jak placeholder w Angularze. */
+.ostatnie .okladka span{font-size:0;display:block;width:100%;height:100%;min-height:6rem;background:#F4F6F9 url({% static 'motyw/drzewo.svg' %}) center/55% no-repeat}
+/* Okruszki na szarym pasie przez całą szerokość, jak breadcrumb w Angularze. */
+.okruszki{background:#e9ecef;box-shadow:0 0 0 100vmax #e9ecef;clip-path:inset(0 -100vmax);padding:.55rem 0;margin:-1.5rem 0 1rem;font-size:1rem}
+.okruszki a{color:var(--granat)}
+/* Pozycja: nagłówki pól jak w Angularze (zwykłe, 1.25rem), bez wersalików. */
+.uklad-rekordu h2{font-size:1.25rem;font-weight:500;text-transform:none;letter-spacing:0;color:#343a40}
+main h1{font-weight:500;color:#343a40}
+.glowna main h1{font-weight:700;color:var(--granat)}

@@ -1,0 +1,16 @@
+{% load i18n turbo %}{% get_current_language as J %}{# Akademia WSB-NLU: baner jak na stronie uczelni (propozycja 2) — jasna karta z tytułem i wyszukiwarką, obok zdjęcie z branding/banner.jpg. Teksty w motywie (pl i en), bez plików tłumaczeń. #}
+<section class="akademia-hero">
+<div class="hero-karta">
+<h1>{% if J == "pl" %}Repozytorium Instytucjonalne{% else %}Institutional Repository{% endif %}</h1>
+<p class="hero-nadtytul">{% if J == "pl" %}Akademia WSB-NLU{% else %}WSB-NLU Academy{% endif %}</p>
+<p class="hero-opis">{% if J == "pl" %}Publikacje naukowe, czasopisma i prace dyplomowe Akademii.{% else %}Research publications, journals and theses of the Academy.{% endif %}</p>
+<form class="szukajka hero-szukaj" action="/search" method="get" role="search">
+<span class="hero-lupa" aria-hidden="true"></span>
+<input type="search" name="query" placeholder="{% if J == "pl" %}Szukaj publikacji, autorów, tytułów…{% else %}Search publications, authors, titles…{% endif %}" aria-label="{% translate "Search" %}" autocomplete="off"
+ hx-get="/__turbo__/podpowiedzi" hx-trigger="input changed delay:150ms, focus" hx-target="next .podpowiedzi" hx-sync="this:replace" hx-boost="false">
+<button>{% translate "Search" %}</button><div class="podpowiedzi"></div>
+</form>
+</div>
+{% if baner %}<div class="hero-zdjecie">{% if baner_warianty %}<picture>{% for format, lista in baner_warianty.items %}<source type="{{ lista.0.typ }}" srcset="{{ lista|srcset:baner }}" sizes="(min-width: 62rem) 64vw, 100vw">{% endfor %}<img src="{{ baner_warianty|domyslny_wariant:baner }}" alt="" width="{{ baner.szerokosc }}" height="{{ baner.wysokosc }}" fetchpriority="high" decoding="async"></picture>{% else %}<img src="{{ baner.url }}" alt="" fetchpriority="high" decoding="async">{% endif %}</div>{% endif %}
+</section>
+{% if tekst_banera %}<section class="sekcja tresc-html">{{ tekst_banera|safe }}</section>{% endif %}

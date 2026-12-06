@@ -1,0 +1,3 @@
+Icons: Font Awesome Free 6.7.2 (solid), https://fontawesome.com
+License: CC BY 4.0 (https://fontawesome.com/license/free). Copyright 2024 Fonticons, Inc.
+The attribution comment is kept inside every SVG file.

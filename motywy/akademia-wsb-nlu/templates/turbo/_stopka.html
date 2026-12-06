@@ -1,0 +1,10 @@
+{% load i18n static %}{% get_current_language as J %}{# Akademia WSB-NLU: stopka jak w Angularze (granat, logo białe, linki uczelni, adres). #}
+<footer class="stopka akademia-stopka"><div>
+<div class="stopka-kolumny">
+<div class="stopka-logo"><img src="{% static 'motyw/logo-biale.svg' %}" alt="WSB-NLU" width="150" height="42"></div>
+<ul>{% if J == "pl" %}<li><a href="https://www.wsb-nlu.edu.pl/">Strona Uczelni</a></li><li><a href="https://www.wsb-nlu.edu.pl/pl/aktualnosci">Aktualności</a></li><li><a href="https://www.wsb-nlu.edu.pl/pl/biblioteka">Biblioteka</a></li><li><a href="https://www.wsb-nlu.edu.pl/pl/dolacz-do-nas">Dołącz do WSB-NLU</a></li>{% else %}<li><a href="https://www.wsb-nlu.edu.pl/">University Website</a></li><li><a href="https://www.wsb-nlu.edu.pl/pl/aktualnosci">News</a></li><li><a href="https://www.wsb-nlu.edu.pl/pl/biblioteka">Library</a></li><li><a href="https://www.wsb-nlu.edu.pl/pl/dolacz-do-nas">Join WSB-NLU</a></li>{% endif %}</ul>
+<ul>{% if J == "pl" %}<li><a href="/info/privacy">Polityka prywatności</a></li><li><a href="/info/end-user-agreement">Regulamin Repozytorium WSB-NLU</a></li><li><a href="/info/feedback">Prześlij uwagi</a></li>{% else %}<li><a href="/info/privacy">Privacy policy</a></li><li><a href="/info/end-user-agreement">End User Agreement</a></li><li><a href="/info/feedback">Send Feedback</a></li>{% endif %}</ul>
+<div class="stopka-adres"><p>{% if J == "pl" %}Wyższa Szkoła Biznesu (WSB NLU) w Nowym Sączu{% else %}WSB University (WSB NLU) in Nowy Sącz{% endif %}</p><p>ul. Grunwaldzka 17, 33-300 Nowy Sącz</p><p>tel. +48 18 44 99 100, NIP: 734-10-03-635</p><p>ePUAP WSB-NLU: skrytka o nazwie /WSB-NLU/SkrytkaESP</p></div>
+</div>
+<p class="stopka-prawa"><a href="http://www.dspace.org/">{% if J == "pl" %}oprogramowanie DSpace{% else %}DSpace software{% endif %}</a> copyright © 2002-2025 <a href="https://www.lyrasis.org/">LYRASIS</a> | <a href="https://dspace.iplweb.pl">{% if J == "pl" %}aktualizacja iplweb.pl{% else %}updated by iplweb.pl{% endif %}</a> · DSpace Turbo</p>
+{% include "turbo/_zestawy.html" %}</div></footer>
