@@ -6,12 +6,13 @@ The look of the WSB-NLU repository (the dspace-angular branch
 
 ## Turning it on
 
-In Turbo's `.env`:
+In Turbo's settings (`/etc/turbo/turbo.env` with the systemd unit from
+`deploy/systemd/`):
 
     TURBO_MOTYW=motywy/akademia-wsb-nlu
-    TURBO_APPEARANCE=file
-    TURBO_APPEARANCE_FILE=motywy/akademia-wsb-nlu/appearance.json
     TURBO_HOME_COMMUNITIES=50
+
+The theme's `appearance.json` is used without `TURBO_APPEARANCE*`.
 
 then `manage.py collectstatic` (if you serve `staticroot/`) and restart
 Turbo. `TURBO_HOME_COMMUNITIES=50` puts all top-level communities on one page
@@ -27,8 +28,12 @@ of tiles, without a pager.
 | `templates/turbo/motyw.css` | Everything else: font, link hover #8C6A3B, header, the banner card, tiles, footer, item page headings. |
 | `templates/turbo/glowna/_banner.html` | Banner from proposal 2: a light card (#EAEAEA) with "Repozytorium Instytucjonalne", "AKADEMIA WSB-NLU", a description and a search box, a photo with rounded corners next to it. |
 | `templates/turbo/glowna/_communities.html` | Communities as large coloured tiles (proposal 4). |
-| `templates/turbo/_stopka.html` | Footer as in Angular: white logo, university links, address. |
-| `przyklad-wdrozenia/` | The systemd unit and `.env` used on the WSB-NLU test host (Turbo without Docker). |
+| `templates/turbo/_stopka.html` | Footer identical to Angular's (`src/app/footer/footer.component.html`): white logo, university links, the same info links in the same order (privacy, cookie policy, accessibility, rules, feedback, cookie settings), address, and the bottom line with "aktualizacja iplweb.pl" and "dspace turbo frontend" (the same line is in the Angular footer). "Ustawienia plików cookies" opens the `zgoda_cookies` banner, so it is shown only with that plugin. |
+| `templates/turbo/info/strony/` | Info pages with the fork's text (`src/app/info/*/…-content.component.html`): `privacy`, `cookies`, `end-user-agreement`; titles from the fork's i18n. The text is Polish only, as in Angular. `/info/accessibility` and `/info/feedback` go to the panel (Turbo's `docs/differences.md`). |
+| `przyklad-wdrozenia/turbo.env.przyklad` | The settings used on the WSB-NLU test host (Turbo without Docker). The systemd unit is Turbo's own `deploy/systemd/turbo.service`, unchanged. |
+
+Item count badges are `#495057` (`--plakietka` in `motyw.css`), as the WSB
+panel paints Bootstrap's `bg-secondary`.
 
 Texts in the theme's templates are in Polish and English inline
 (`{% if J == "pl" %}`), so the theme needs no translation files.

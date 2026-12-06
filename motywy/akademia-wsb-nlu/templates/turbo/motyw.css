@@ -100,3 +100,6 @@ main a:hover,main a:focus-visible{color:#8C6A3B;text-decoration:underline}
 .uklad-rekordu h2{font-size:1.25rem;font-weight:500;text-transform:none;letter-spacing:0;color:#343a40}
 main h1{font-weight:500;color:#343a40}
 .glowna main h1{font-weight:700;color:var(--granat)}
+/* Plakietki z liczbą pozycji: panel WSB-NLU maluje bg-secondary jako #495057 (Bootstrap $gray-700), nie z ustawień wyglądu. */
+:root:where([data-bs-theme="light"]){--plakietka:#495057;--plakietka-tekst:#fff}
+.akademia-stopka ul{min-height:120px}
