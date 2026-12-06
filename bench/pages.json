@@ -1,0 +1,10 @@
+[
+ {"label": "Home page", "path": "/home", "text": "Macintosh 128K"},
+ {"label": "Item page", "path": "/items/c319e900-e1b2-6f0a-cab8-efae74727fb1", "text": "low carbohydrate breakfast"},
+ {"label": "Person (190 publications)", "path": "/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794", "text": "Simmons, Cameron"},
+ {"label": "Search \"dengue\" (11,300 hits)", "path": "/search?query=dengue", "text": "The global distribution and burden of dengue"},
+ {"label": "Search, all items, page 40", "path": "/search?spc.page=40", "text": "AEDES AEGYPTI"},
+ {"label": "Search, subject facet (800 hits)", "path": "/search?f.subject=financial%20therapy,equals", "text": "An Interview with Jorge Ruiz-Menjivar"},
+ {"label": "Browse by title, page 50", "path": "/browse/title?bbm.page=50", "text": "223004 · #81"},
+ {"label": "Browse by author, page 20", "path": "/browse/author?bbm.page=20", "text": "Parker, Victoria ER"}
+]

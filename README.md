@@ -156,8 +156,37 @@ tests can change data inside a transaction that is rolled back at the end.
 
 ## Benchmark
 
-The benchmark runs on a copy of the demo data scaled up 100 times. Its
-results will appear here when the run finishes.
+DSpace 10.1 demo data multiplied ×100: **48,700 items**, 712,000 metadata
+values, 74,100 relationships, both frontends on the same backend, Solr and
+PostgreSQL. Full method, caveats and raw data: [`bench/`](bench/README.md);
+the stack, the scaling SQL and the scripts are there to reproduce it.
+
+**Time until the content is visible in a browser** (Chromium, empty browser
+cache, median of 5):
+
+| Page | Turbo | dspace-angular |
+|---|---:|---:|
+| Home | **27 ms** · 42 req · 94 KB | 443 ms · 56 req · 1,426 KB |
+| Item | **23 ms** · 4 req · 62 KB | 436 ms · 57 req · 1,278 KB |
+| Person with 190 publications | **24 ms** · 2 req · 57 KB | 392 ms · 86 req · 1,204 KB |
+| Search "dengue" (11,300 hits) | **26 ms** · 2 req · 56 KB | 1,144 ms · 85 req · 1,227 KB |
+| Search, page 40 | **24 ms** · 8 req · 59 KB | 992 ms · 86 req · 1,420 KB |
+| Search with a subject filter | **27 ms** · 22 req · 64 KB | 1,001 ms · 84 req · 1,359 KB |
+| Browse by title, page 50 | **22 ms** · 2 req · 56 KB | 938 ms · 55 req · 1,167 KB |
+| Browse by author, page 20 | **23 ms** · 2 req · 55 KB | 919 ms · 54 req · 1,267 KB |
+
+**Server throughput**, item page (ApacheBench, 8 concurrent clients, one
+machine, no network):
+
+| | requests/s | median |
+|---|---:|---:|
+| Turbo, page cache | 2,444 | 3 ms |
+| Turbo, no cache | 294 | 27 ms |
+| dspace-angular SSR, regular visitor (its default: no SSR cache) | 7 | 1,217 ms |
+| dspace-angular SSR, Googlebot (bot cache) | 739 | 10 ms |
+
+dspace-angular renders search and browse pages in the browser only (the
+server sends an empty 1 KB shell), so they are not in the throughput table.
 
 ## Documentation
 

@@ -1,0 +1,109 @@
+# Throwaway DSpace 10.1 stack for benchmarking dspace-turbo-frontend against
+# dspace-angular on a larger data set (bench/README.md). Same images as the
+# dspace-iplweb stack; own project name, volumes and ports.
+#
+#   docker compose -p turbo-bench -f bench/compose.yml --env-file <env> up -d
+#
+# <env> sets BENCH_PASSWORD, BENCH_PUBLIC_URL (the address the browser uses,
+# e.g. http://myhost:8098), BENCH_BIND (host IP for the public port).
+x-dspace-env: &dspace-env
+  dspace__P__dir: /dspace
+  dspace__P__server__P__url: ${BENCH_PUBLIC_URL}/server
+  dspace__P__ui__P__url: ${BENCH_PUBLIC_URL}
+  dspace__P__server__P__ssr__P__url: http://backend:8080/server
+  dspace__P__name: DSpace benchmark (x100)
+  db__P__url: jdbc:postgresql://db:5432/dspace
+  db__P__username: dspace
+  db__P__password: ${BENCH_PASSWORD}
+  solr__P__server: http://solr:8983/solr
+  proxies__P__trusted__P__ipranges: 172.31.251.0/24
+  LOGGING_CONFIG: /dspace/config/log4j2-container.xml
+  TZ: Europe/Warsaw
+
+services:
+  db:
+    image: docker.io/postgres:17
+    environment:
+      POSTGRES_DB: dspace
+      POSTGRES_USER: dspace
+      POSTGRES_PASSWORD: ${BENCH_PASSWORD}
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=200"]
+    mem_limit: 2g
+    ports: ["127.0.0.1:${BENCH_DB_PORT:-54398}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dspace -d dspace"]
+      interval: 5s
+      retries: 30
+    networks: [net]
+
+  solr:
+    image: ghcr.io/iplweb/dspace-solr:0.1.0-dspace10.1
+    user: root
+    mem_limit: 2g
+    environment: {SOLR_HEAP: 1g}
+    ports: ["127.0.0.1:${BENCH_SOLR_PORT:-8984}:8983"]
+    volumes: [solr_data:/var/solr/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8983/solr/search/admin/ping >/dev/null"]
+      interval: 10s
+      retries: 30
+    networks: [net]
+
+  backend:
+    image: ghcr.io/iplweb/dspace-backend:0.1.0-dspace10.1
+    environment:
+      <<: *dspace-env
+      JAVA_OPTS: -Xmx2g
+    mem_limit: 3g
+    ports: ["127.0.0.1:${BENCH_REST_PORT:-8085}:8080"]
+    volumes: [assetstore:/dspace/assetstore]
+    depends_on:
+      db: {condition: service_healthy}
+      solr: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/server/api >/dev/null"]
+      interval: 15s
+      start_period: 300s
+      retries: 20
+    networks: [net]
+
+  frontend:
+    image: ghcr.io/iplweb/dspace-frontend:0.1.0-dspace10.1
+    environment:
+      DSPACE_PUBLIC_URL: ${BENCH_PUBLIC_URL}
+      DSPACE_UI_SSL: "false"
+      DSPACE_UI_HOST: 0.0.0.0
+      DSPACE_UI_PORT: "4000"
+      DSPACE_UI_NAMESPACE: /
+      DSPACE_UI_USEPROXIES: "true"
+      DSPACE_REST_SSRBASEURL: http://backend:8080/server
+      UI_INSTANCES: "2"
+      UI_LANGUAGES: pl,en
+      # The default rate limiter (500 requests / minute per IP) answers 429
+      # during a benchmark from one address.
+      DSPACE_UI_RATELIMITER_LIMIT: "100000000"
+      TZ: Europe/Warsaw
+    mem_limit: 2g
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [net]
+
+  proxy:
+    image: docker.io/caddy:2
+    environment:
+      CADDY_SITE_ADDRESS: ":80"
+    ports: ["${BENCH_BIND:-127.0.0.1}:${BENCH_HTTP_PORT:-8098}:80"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro]
+    depends_on: [frontend, backend]
+    networks: [net]
+
+networks:
+  net:
+    ipam:
+      config: [{subnet: 172.31.251.0/24}]
+
+volumes:
+  pgdata:
+  solr_data:
+  assetstore:

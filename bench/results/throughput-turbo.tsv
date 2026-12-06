@@ -1,0 +1,9 @@
+frontend	path	concurrency	req_per_s	p50_ms	p95_ms	errors
+turbo	/home	1	2449.13	0	1	0
+turbo	/home	8	9574.88	1	1	0
+turbo	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	688.43	1	2	0
+turbo	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	2443.73	3	4	0
+turbo	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	662.34	1	2	0
+turbo	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	2051.48	4	5	0
+turbo	/search?query=dengue	1	2536.59	0	1	0
+turbo	/search?query=dengue	8	11196.95	1	1	0
