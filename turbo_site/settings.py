@@ -6,7 +6,10 @@ migracji.
 """
 
 import os
+import re
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -36,6 +39,7 @@ TURBO_WTYCZKI = _wtyczki.wczytaj(_lista("TURBO_WTYCZKI", ""), BASE_DIR)
 INSTALLED_APPS += [w.modul for w in TURBO_WTYCZKI]
 
 MIDDLEWARE = [
+    "turbo.adres.AdresPublicznyMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -191,6 +195,16 @@ LOGGING = {
 TURBO_NAZWA = _env("TURBO_NAZWA", "Repozytorium")
 # Angular (logowanie, deponowanie, administracja). Bez końcowego "/".
 TURBO_PANEL_URL = _env("TURBO_PANEL_URL", "http://panel.localhost").rstrip("/")
+# Publiczny adres Turbo (https://repozytorium.example.edu): adresy bezwzględne
+# (canonical, mapa witryny, JSON-LD) z niego, nie z nagłówka Host (turbo/adres.py).
+TURBO_PUBLIC_URL = _env("TURBO_PUBLIC_URL", "").rstrip("/")
+if TURBO_PUBLIC_URL:
+    if not re.fullmatch(r"https?://[^/\s]+", TURBO_PUBLIC_URL):
+        raise ImproperlyConfigured(
+            f"TURBO_PUBLIC_URL={TURBO_PUBLIC_URL!r}: tylko schemat i domena, "
+            "np. https://repozytorium.example.edu"
+        )
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, TURBO_PUBLIC_URL.split("://", 1)[1].split(":")[0]]
 # REST widziany z przeglądarki (pobieranie plików). DSPACE_REST_URL to adres
 # wewnętrzny, z sieci dockerowej.
 DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip("/")

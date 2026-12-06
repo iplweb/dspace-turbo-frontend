@@ -54,7 +54,9 @@ settings in `/etc/turbo/turbo.env`, the only writable directory
 3. **Settings**: copy `systemd/turbo.env.example` to `/etc/turbo/turbo.env`
    (`chown root:turbo`, `chmod 640`) and fill it in. Solr and REST are on
    localhost; `DSPACE_*` values must match DSpace's `local.cfg` (hidden
-   fields, locales, handle prefix). Switch plugins on here, e.g.
+   fields, locales, handle prefix). Set `TURBO_PUBLIC_URL` to the public
+   address: canonical links, the sitemap and plugins' JSON-LD then use it
+   whatever `Host` the request came with. Switch plugins on here, e.g.
    `TURBO_WTYCZKI=cytowania`.
 
 4. **Code**: from a checkout on your machine, `deploy/wdroz.sh <host>` copies the

@@ -168,3 +168,20 @@ def test_gitignore_nie_pomija_appearance_json_motywow():
         check=False,
     )
     assert wynik.returncode == 1  # 1 = nie jest ignorowany
+
+
+def test_adres_publiczny_zamiast_hosta():
+    """TURBO_PUBLIC_URL: adresy bezwzględne nie zależą od nagłówka Host."""
+    from django.test import Client
+
+    with override_settings(
+        TURBO_PUBLIC_URL="https://repo.example.edu",
+        ALLOWED_HOSTS=["repo.example.edu"],
+    ):
+        tekst = Client(HTTP_HOST="127.0.0.1:8100").get("/robots.txt").content
+    assert b"Sitemap: https://repo.example.edu/sitemap_index.xml" in tekst
+
+
+def test_zly_adres_publiczny_to_blad_startu():
+    kod, wyjscie = _wyglad_w_procesie({"TURBO_PUBLIC_URL": "repo.example.edu/x"})
+    assert kod != 0 and "TURBO_PUBLIC_URL" in wyjscie
