@@ -49,6 +49,7 @@ Built-in plugins:
 | `metryki` | Dimensions, Altmetric and PlumX badges by DOI, after consent |
 | `kanaly` | Atom/RSS feeds of recent items, export of search results to BibTeX, RIS, CSV |
 | `dla_ai` | `/llms.txt` and every item in Markdown, public data only |
+| `orcid` | ORCID iD icon with a link next to authors who have an ORCID |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -133,6 +134,23 @@ PLIKI_GLOWNE = {"llms.txt": "views.llms_txt"}
 # item page itself when the request's Accept header prefers text/markdown
 FORMATY_REKORDU = {"md": ("text/markdown", "views.rekord_md")}
 ```
+
+### Additions next to values
+
+A plugin can add HTML right after a metadata value or a related item on the
+item page, without replacing templates:
+
+```python
+# after each value of these fields (simple and full item page)
+DOPISKI_POL = {"dc.contributor.author": "dopiski.autor"}
+# after each related item (authors as Person entities, ...)
+DOPISEK_POWIAZANEGO = "dopiski.powiazany"
+```
+
+`autor(rekord, pole, wartosc, request)` gets the `Wartosc` (text, language,
+authority, confidence); `powiazany(rekord, powiazany, request)` gets a
+`turbo.rekord.Powiazany`. They return HTML, so escape with `format_html`.
+Without plugins the tags print nothing.
 
 A format view gets `(request, identyfikator)` and loads the item with
 `rekord_publiczny`. With any format declared, item pages send
@@ -407,6 +425,29 @@ fields and returns 404 for withdrawn, restricted or private items; embargoed
 and restricted files are left out. Metadata is escaped, so text in it cannot
 add links or HTML to the Markdown. Responses have `X-Robots-Tag: noindex`
 (the HTML page is the one for search engines) and are cached like the pages.
+
+## `orcid`: ORCID iD next to authors
+
+```
+TURBO_WTYCZKI=orcid
+# optional: only ORCID iDs confirmed by the person (dspace.orcid.authenticated),
+# as dspace-angular does; default: every valid ORCID
+TURBO_ORCID_TYLKO_UWIERZYTELNIONE=1
+```
+
+A green iD icon linking to `https://orcid.org/<iD>` after an author (also
+creator, editor, advisor) whose ORCID is known. DSpace 10 keeps it in the
+person's record, `person.identifier.orcid`; the plugin finds that record:
+
+- the author value's authority is the UUID of a Person item (authority
+  control linked to entities, as in dspace-angular's metadata link view);
+- the authority itself contains an ORCID (some ORCID authority setups);
+- authors linked as Person entities (relation `isAuthorOfPublication`).
+
+ORCID iDs are checked with their checksum. A person whose record is not
+public shows no iD. People's records are read once per item page. On a Person
+page, the ORCID field gets the icon too. Authority keys of DSpace's Solr
+authority index (a random key, ORCID stored only in Solr) are not supported.
 
 ## `cytowania`: citation export
 
