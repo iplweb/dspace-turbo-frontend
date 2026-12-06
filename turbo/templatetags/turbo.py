@@ -3,6 +3,7 @@
 from django import template
 from django.utils.safestring import mark_safe
 
+from turbo import wtyczki
 from turbo.angular_labels import LABELS
 from turbo.uklad import typ_encji
 
@@ -33,6 +34,36 @@ def angular(klucz, domyslna):
     """Tekst klucza i18n Angulara albo ``domyslna``, gdy go nie znamy."""
     tekst = LABELS.get(klucz)
     return str(tekst) if tekst is not None else domyslna
+
+
+def _dopiski(funkcje, *argumenty):
+    # Wtyczka sama ucieka tekst z metadanych (format_html), jak w slotach.
+    return mark_safe("".join(str(f(*argumenty)) for f in funkcje))
+
+
+@register.simple_tag(takes_context=True)
+def dopisek(context, sekcja, indeks):
+    """HTML wtyczek po wartości ``indeks`` sekcji (DOPISKI_POL); "" bez wtyczek."""
+    if indeks >= len(sekcja.zrodla):
+        return ""
+    pole, wartosc = sekcja.zrodla[indeks]
+    return dopisek_pola(context, pole, wartosc)
+
+
+@register.simple_tag(takes_context=True)
+def dopisek_pola(context, pole, wartosc):
+    if not (funkcje := wtyczki.dopiski_pola(pole)):
+        return ""
+    return _dopiski(
+        funkcje, context.get("rekord"), pole, wartosc, context.get("request")
+    )
+
+
+@register.simple_tag(takes_context=True)
+def dopisek_powiazanego(context, powiazany):
+    if not (funkcje := wtyczki.dopiski_powiazanych()):
+        return ""
+    return _dopiski(funkcje, context.get("rekord"), powiazany, context.get("request"))
 
 
 @register.simple_tag

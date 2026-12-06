@@ -46,6 +46,7 @@ ZAJETE = {"turbo", "turbo_site", "wtyczki", "staticfiles"}
 WZOR_PLIKU_GLOWNEGO = re.compile(r"^[a-z0-9][a-z0-9_.-]*\.[a-z0-9]+$")
 PLIKI_TURBO = {"robots.txt", "favicon.ico", "sitemap_index.xml"}
 WZOR_ROZSZERZENIA = re.compile(r"^[a-z0-9]{1,8}$")
+WZOR_POLA = re.compile(r"^[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9]+(\.[a-zA-Z0-9-]+)?$")
 
 
 @dataclass
@@ -60,6 +61,10 @@ class Wtyczka:
     pliki_glowne: dict[str, str] = field(default_factory=dict)
     # "md" → ("text/markdown", "views.markdown"): /items/<id>.md i Accept.
     formaty_rekordu: dict[str, tuple[str, str]] = field(default_factory=dict)
+    # "dc.contributor.author" → "dopiski.autor": HTML po wartości pola.
+    dopiski_pol: dict[str, str] = field(default_factory=dict)
+    # "dopiski.powiazany": HTML po powiązanym rekordzie (autor-encja).
+    dopisek_powiazanego: str | None = None
 
     @property
     def ma_adresy(self):
@@ -155,7 +160,15 @@ def wczytaj(wpisy, baza: Path) -> list[Wtyczka]:
             (pakiet.__doc__ or "").strip().split("\n")[0],
             dict(getattr(pakiet, "PLIKI_GLOWNE", {})),
             dict(getattr(pakiet, "FORMATY_REKORDU", {})),
+            dict(getattr(pakiet, "DOPISKI_POL", {})),
+            getattr(pakiet, "DOPISEK_POWIAZANEGO", None),
         )
+        for pole in w.dopiski_pol:
+            if not WZOR_POLA.match(pole):
+                raise _blad(
+                    nazwa,
+                    f"DOPISKI_POL: „{pole}” to nie pole (schemat.element[.kwalifikator])",
+                )
         for slot, szablon in w.sloty.items():
             if slot not in SLOTY:
                 raise _blad(nazwa, f"nieznany slot „{slot}” (są: {', '.join(SLOTY)})")
@@ -268,6 +281,30 @@ def adresy():
         for plik, widok in w.pliki_glowne.items():
             wynik.append(path(plik, import_string(f"{w.modul}.{widok}")))
     return wynik
+
+
+def dopiski_pola(pole) -> list:
+    """Funkcje (rekord, pole, Wartosc, request) → HTML wtyczek dla pola."""
+    from django.conf import settings
+    from django.utils.module_loading import import_string
+
+    return [
+        import_string(f"{w.modul}.{w.dopiski_pol[pole]}")
+        for w in settings.TURBO_WTYCZKI
+        if pole in w.dopiski_pol
+    ]
+
+
+def dopiski_powiazanych() -> list:
+    """Funkcje (rekord, Powiazany, request) → HTML wtyczek."""
+    from django.conf import settings
+    from django.utils.module_loading import import_string
+
+    return [
+        import_string(f"{w.modul}.{w.dopisek_powiazanego}")
+        for w in settings.TURBO_WTYCZKI
+        if w.dopisek_powiazanego
+    ]
 
 
 def formaty_rekordu() -> dict[str, tuple[str, object]]:

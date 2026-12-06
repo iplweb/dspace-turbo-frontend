@@ -4,7 +4,7 @@ Odpowiednik szablonów typów w dspace-angular (untyped-item, publication,
 person, org-unit, project, journal*). Pełny rekord (/full) pokazuje wszystko.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -94,6 +94,8 @@ class Sekcja:
     etykieta: str
     wartosci: list[str]
     rodzaj: str
+    # (pole, Wartosc) dla każdej wartości: dopiski wtyczek ({% dopisek %}).
+    zrodla: list = field(default_factory=list)
 
 
 def _adres(tekst):
@@ -123,7 +125,8 @@ def sekcje(rekord) -> list[Sekcja]:
             if wartosci := licencje(rekord):
                 wynik.append(Sekcja(etykieta, wartosci, rodzaj))
         elif wartosci := rekord.wartosci(*pola):
-            wynik.append(Sekcja(etykieta, wartosci, rodzaj))
+            zrodla = [(p, w) for p in pola for w in rekord.metadane.get(p, [])]
+            wynik.append(Sekcja(etykieta, wartosci, rodzaj, zrodla))
     return wynik
 
 
