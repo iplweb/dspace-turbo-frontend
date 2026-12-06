@@ -14,13 +14,14 @@ MATOMO = {
 
 
 def _zasoby_zewnetrzne(html):
-    """Adresy, które przeglądarka pobrałaby od razu (src/href zasobów)."""
+    """Adresy innych domen, które przeglądarka pobrałaby od razu (src/href)."""
     return [
         m.group(2)
         for m in re.finditer(
             r'<(script|link|img|iframe)[^>]+(?:src|href)="([^"]+)"', html
         )
         if m.group(2).startswith(("http:", "https:", "//"))
+        and not m.group(2).startswith("http://testserver/")
     ]
 
 

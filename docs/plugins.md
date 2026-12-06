@@ -46,6 +46,7 @@ Built-in plugins:
 | `analityka` | Matomo, Google Analytics 4 or Plausible, loaded after consent |
 | `dane_strukturalne` | schema.org JSON-LD on item pages (Google, Google Scholar, Bing) |
 | `podglad_pdf` | PDF preview in the item page, pdf.js loaded on click |
+| `metryki` | Dimensions, Altmetric and PlumX badges by DOI, after consent |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -295,6 +296,38 @@ counts it as a download. The address redirects to DSpace's REST API: this
 works when the REST API is on the same domain (`/server`, as in
 `deploy/nginx/turbo.conf`); on another domain it has to allow the Turbo domain
 in `rest.cors.allowed-origins`.
+
+## `metryki`: Dimensions, Altmetric, PlumX
+
+![Dimensions and PlumX badges in the item page sidebar](images/plugin-metryki.webp)
+
+```
+TURBO_WTYCZKI=zgoda_cookies,metryki
+# each provider separately, all off by default:
+TURBO_METRYKI_DIMENSIONS=1
+TURBO_METRYKI_ALTMETRIC=1
+TURBO_METRYKI_PLUMX=1
+```
+
+A "Metrics" block in the item page sidebar, for items with a DOI in
+`dc.identifier.doi`. The badge scripts come from the providers' servers, so
+they are loaded only after the visitor accepts cookies (`zgoda_cookies`) and
+only when the block comes near the view; until then the block is hidden and
+the page makes no request to any provider. Badges without data hide
+themselves. Turbo refuses to start without a provider, or without
+`zgoda_cookies` unless `TURBO_METRYKI_BEZ_ZGODY=1` (load without asking: only
+if your data protection officer agrees).
+
+Terms of the providers (check them before switching a provider on):
+
+| Provider | Terms | Data |
+|---|---|---|
+| **Dimensions** (recommended) | Free for non-commercial use, no registration ([badges](https://badge.dimensions.ai/)). | Citations by DOI. |
+| Altmetric | Free for institutional repositories after you register the repository domain with Altmetric ([badges](https://www.altmetric.com/solutions/free-tools/)); without it the details page behind the badge is limited. Its script also loads jQuery from `ajax.googleapis.com`. | Attention (news, policy, social media), mostly by DOI. |
+| PlumX (Elsevier) | Free for repositories and open access journals only after Plum Analytics accepts an application (support@plumanalytics.com). | Usage, captures, mentions, citations by DOI. |
+
+Checked in a browser: before consent no request to any provider; after it
+the badges load (Altmetric hides its badge when there are no mentions).
 
 ## `cytowania`: citation export
 
