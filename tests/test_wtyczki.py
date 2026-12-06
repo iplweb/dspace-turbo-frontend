@@ -38,7 +38,10 @@ def wlaczone(*wpisy, **inne):
     import turbo_site.urls
 
     try:
-        with override_settings(**USTAWIENIA, **wtyczki.nadpisanie(*wpisy), **inne):
+        # Najpierw ustawienia, potem aplikacje: ready() wtyczki je czyta.
+        nowe = {**USTAWIENIA, **wtyczki.nadpisanie(*wpisy), **inne}
+        aplikacje = nowe.pop("INSTALLED_APPS")
+        with override_settings(**nowe), override_settings(INSTALLED_APPS=aplikacje):
             importlib.reload(turbo_site.urls)
             clear_url_caches()
             yield Client()
@@ -185,7 +188,7 @@ def test_sloty_w_szablonach_rdzenia_sa_wszystkie_i_nie_zmieniaja_html():
     uzyte = set()
     for plik in (BAZA / "turbo" / "templates").rglob("*.html"):
         for linia in plik.read_text().splitlines():
-            for m in re.finditer(r'{% slot "([a-z_]+)" %}', linia):
+            for m in re.finditer(r'{% slot "([a-z_]+)"(?: "[a-z-]+")? %}', linia):
                 uzyte.add(m.group(1))
                 assert linia.strip() != m.group(0), f"{plik}: slot w osobnej linii"
     assert uzyte == set(wtyczki.SLOTY)
@@ -203,7 +206,11 @@ def test_przyklad_dodaje_tylko_swoj_fragment():
     with wlaczone("przyklad") as klient:
         z = klient.get(f"/items/{uuid}", follow=True).content.decode()
         assert klient.get("/__turbo__/przyklad/").status_code == 200
-    fragment = re.search(r'<p class="przyklad-wtyczki">.*?</p>\n', z, re.DOTALL).group()
+    fragment = re.search(
+        r'<div class="wtyczki-stopka"><p class="przyklad-wtyczki">.*?</p>\n</div>',
+        z,
+        re.DOTALL,
+    ).group()
     assert z.replace(fragment, "") == bez
 
 

@@ -183,6 +183,7 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 [data-ap-header=side] .narzedzia{margin-top:auto;flex-wrap:wrap}
 [data-ap-header=side] :is(main,.stopka,.komunikat){grid-column:2}
 [data-ap-header=side] .komunikat{grid-row:1}[data-ap-header=side] main{grid-row:2}[data-ap-header=side] .stopka{grid-row:3}
+[data-ap-header=side] .wtyczki-stopka{grid-column:2}
 }
 [data-ap-header=bottom] .naglowek{position:fixed;left:0;right:0;bottom:0;z-index:19;border-bottom:0;border-top:var(--pasek-akcentu) solid var(--akcent);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
 [data-ap-header=bottom] body{padding-bottom:calc(var(--logo) + 2.5rem)}

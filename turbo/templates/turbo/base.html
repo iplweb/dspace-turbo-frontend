@@ -39,7 +39,7 @@ document.addEventListener("click",function(e){document.querySelectorAll(".szukaj
 {% include "turbo/_komunikat.html" %}
 {% include "turbo/_naglowek.html" %}
 <main>{% block tresc %}{% endblock %}</main>
-{% include "turbo/_stopka.html" %}{% slot "stopka" %}
+{% include "turbo/_stopka.html" %}{% slot "stopka" "wtyczki-stopka" %}
 <script>
 /* Menu (details): jedno otwarte naraz, zamknij kliknięciem obok, Esc i po wyjściu fokusem. */
 document.addEventListener("click",function(e){document.querySelectorAll("details.rozwijane[open],details.menu-mobilne[open]").forEach(function(d){if(!d.contains(e.target))d.open=false;});});

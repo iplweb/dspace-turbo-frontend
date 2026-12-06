@@ -10,22 +10,41 @@ register = template.Library()
 
 
 @register.simple_tag(takes_context=True)
-def slot(context, nazwa):
-    """Fragmenty HTML włączonych wtyczek w miejscu ``nazwa`` (turbo/wtyczki.py)."""
+def slot(context, nazwa, klasa=""):
+    """Fragmenty HTML włączonych wtyczek w miejscu ``nazwa`` (turbo/wtyczki.py).
+
+    ``klasa``: gdy slot nie jest pusty, opakuj go w ``<div class="klasa">``
+    (np. żeby układ strony w siatce umieścił go w kolumnie treści).
+    """
     from turbo.wtyczki import SLOTY, szablony_slotu
 
     if nazwa not in SLOTY:
         raise template.TemplateSyntaxError(f"nieznany slot wtyczek: {nazwa}")
     silnik = context.template.engine
-    return mark_safe(
-        "".join(silnik.get_template(s).render(context) for s in szablony_slotu(nazwa))
+    html = "".join(
+        silnik.get_template(s).render(context) for s in szablony_slotu(nazwa)
     )
+    if html and klasa:
+        html = f'<div class="{klasa}">{html}</div>'
+    return mark_safe(html)
 
 
 def angular(klucz, domyslna):
     """Tekst klucza i18n Angulara albo ``domyslna``, gdy go nie znamy."""
     tekst = LABELS.get(klucz)
     return str(tekst) if tekst is not None else domyslna
+
+
+@register.simple_tag
+def ustawienie(nazwa):
+    """Ustawienie włączonej wtyczki (z jej USTAWIENIA) w szablonie:
+    ``{% ustawienie "TURBO_ZGODA_DNI" %}``. Tylko ustawienia wtyczek, żeby
+    szablon nie sięgnął po SECRET_KEY czy hasło bazy."""
+    from django.conf import settings
+
+    if not any(nazwa in w.ustawienia for w in settings.TURBO_WTYCZKI):
+        raise template.TemplateSyntaxError(f"{nazwa} to nie ustawienie wtyczki")
+    return getattr(settings, nazwa)
 
 
 @register.filter
