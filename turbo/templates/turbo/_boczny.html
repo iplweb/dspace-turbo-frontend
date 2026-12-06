@@ -1,4 +1,4 @@
-{% load i18n %}{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki, odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
+{% load i18n turbo %}{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki, odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
 <aside class="boczny">
 {% if rekord.miniatura %}<div class="miniatura"><img src="/__turbo__/miniatura/{{ rekord.miniatura }}" alt="" width="256" loading="lazy"></div>{% endif %}
 {% if rekord.pliki_glowne %}<section class="boczny-pliki">
@@ -17,5 +17,5 @@
 {% if pelny %}<a href="{{ rekord.sciezka }}">{% translate "Simple item page" %}</a>{% else %}<a href="{{ rekord.sciezka }}/full">{% translate "Full item page" %}</a>{% endif %}
 <a href="{{ panel_url }}" rel="nofollow">{% translate "Open in the panel" %}</a>
 </div>
-</section>
+</section>{% slot "rekord_boczny" %}
 </aside>

@@ -10,7 +10,7 @@ from django.core.management import call_command
 from django.test import override_settings
 
 LOCALE = Path(settings.BASE_DIR) / "locale"
-IGNOROWANE = ["*.venv*", "staticroot*", "tests*", "bin*", "deploy*"]
+IGNOROWANE = ["*.venv*", "staticroot*", "tests*", "bin*", "deploy*", "wtyczki*"]
 
 
 @pytest.fixture(scope="module")

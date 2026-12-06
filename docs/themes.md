@@ -14,6 +14,9 @@ A template from the theme takes precedence over the Turbo template with the same
 name. Anything not in the theme stays the default. A ready example:
 `motywy/przyklad/` (run with `TURBO_MOTYW=motywy/przyklad`).
 
+A theme changes the look. To add a function (a button, a page, a block),
+write a plugin instead (`docs/plugins.md`); both can be used together.
+
 ## From the simplest
 
 1. **Only colours and fonts: `turbo/motyw.css`.** Usually you don't need a

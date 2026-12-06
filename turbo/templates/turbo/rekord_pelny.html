@@ -16,7 +16,7 @@
 <tbody>
 {% for pole, wartosci in rekord.metadane.items %}{% for w in wartosci %}<tr><th>{{ pole }}</th><td>{{ w.wartosc }}</td><td>{{ w.jezyk|default:"" }}</td></tr>{% endfor %}{% endfor %}
 </tbody>
-</table>
+</table>{% slot "rekord_akcje" %}
 {% if rekord.kolekcje %}
 <h2>{% translate "Collections" %}</h2>
 {% for k in rekord.kolekcje %}<p><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></p>{% endfor %}

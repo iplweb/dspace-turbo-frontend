@@ -1,11 +1,25 @@
 """Etykiety z tymi samymi kluczami i18n co dspace-angular (turbo/angular_labels.py)."""
 
 from django import template
+from django.utils.safestring import mark_safe
 
 from turbo.angular_labels import LABELS
 from turbo.uklad import typ_encji
 
 register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def slot(context, nazwa):
+    """Fragmenty HTML włączonych wtyczek w miejscu ``nazwa`` (turbo/wtyczki.py)."""
+    from turbo.wtyczki import SLOTY, szablony_slotu
+
+    if nazwa not in SLOTY:
+        raise template.TemplateSyntaxError(f"nieznany slot wtyczek: {nazwa}")
+    silnik = context.template.engine
+    return mark_safe(
+        "".join(silnik.get_template(s).render(context) for s in szablony_slotu(nazwa))
+    )
 
 
 def angular(klucz, domyslna):

@@ -1,4 +1,4 @@
-{% load static i18n %}<!DOCTYPE html>
+{% load static i18n turbo %}<!DOCTYPE html>
 {% get_current_language as JEZYK %}<html lang="{{ JEZYK }}"{% for k, v in wyglad_atrybuty.items %} {{ k }}{% if v %}="{{ v }}"{% endif %}{% endfor %}>
 <head>
 <meta charset="utf-8">
@@ -32,14 +32,14 @@ document.addEventListener("submit",function(e){var f=e.target;if(!f.classList.co
 document.addEventListener("click",function(e){document.querySelectorAll(".szukajka").forEach(function(f){if(!f.contains(e.target))f.querySelector(".podpowiedzi").innerHTML="";});});
 </script>
 <script>document.addEventListener("htmx:beforeSwap",function(e){var x=e.detail.xhr,t=e.detail.target;if(x&&t&&t.id&&x.responseText.indexOf('id="'+t.id+'"')<0){e.detail.shouldSwap=false;location.href=x.responseURL||e.detail.pathInfo.finalRequestPath;}});</script>
-{% include "turbo/_glowa.html" %}
+{% include "turbo/_glowa.html" %}{% slot "glowa" %}
 </head>
 <body{% block glowna %}{% endblock %}>
 {# Komunikat systemowy nad nagłówkiem, jak w Angularze (ds-system-wide-alert-banner). #}
 {% include "turbo/_komunikat.html" %}
 {% include "turbo/_naglowek.html" %}
 <main>{% block tresc %}{% endblock %}</main>
-{% include "turbo/_stopka.html" %}
+{% include "turbo/_stopka.html" %}{% slot "stopka" %}
 <script>
 /* Menu (details): jedno otwarte naraz, zamknij kliknięciem obok, Esc i po wyjściu fokusem. */
 document.addEventListener("click",function(e){document.querySelectorAll("details.rozwijane[open],details.menu-mobilne[open]").forEach(function(d){if(!d.contains(e.target))d.open=false;});});

@@ -7,6 +7,8 @@ COPY manage.py ./
 COPY turbo_site ./turbo_site
 COPY turbo ./turbo
 COPY templates ./templates
+# Wtyczki wbudowane; włącza je TURBO_WTYCZKI (docs/plugins.md).
+COPY wtyczki ./wtyczki
 # Skompilowane tłumaczenia (.mo) są w repo: obraz nie potrzebuje gettext.
 COPY locale ./locale
 # Czcionki z ustawień wyglądu (npm, jak frontend dspace-iplweb): serwowane

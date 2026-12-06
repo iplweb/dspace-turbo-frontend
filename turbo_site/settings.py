@@ -28,6 +28,13 @@ INSTALLED_APPS = [
     "turbo",
 ]
 
+# Wtyczki (turbo/wtyczki.py, docs/plugins.md): nazwy z wtyczki/ albo ścieżki
+# do katalogu wtyczki lub katalogu z wtyczkami. Pusto = Turbo bez dodatków.
+from turbo import wtyczki as _wtyczki
+
+TURBO_WTYCZKI = _wtyczki.wczytaj(_lista("TURBO_WTYCZKI", ""), BASE_DIR)
+INSTALLED_APPS += [w.modul for w in TURBO_WTYCZKI]
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -58,9 +65,12 @@ def _wersja_wygladu():
     katalogi = [BASE_DIR / "turbo" / "templates", BASE_DIR / "templates"]
     if TURBO_MOTYW:
         katalogi.append(TURBO_MOTYW)
+    # Zestaw wtyczek i ich pliki (szablony, kod): inne wtyczki = inne klucze.
+    katalogi += [w.katalog for w in TURBO_WTYCZKI]
     for katalog in katalogi:
         for plik in sorted(Path(katalog).rglob("*")):
-            if plik.is_file():
+            # __pycache__ powstaje przy imporcie wtyczki: workery liczyłyby różnie.
+            if plik.is_file() and "__pycache__" not in plik.parts:
                 s = plik.stat()
                 skrot.update(f"{plik}:{s.st_mtime_ns}:{s.st_size}".encode())
     return skrot.hexdigest()
@@ -287,3 +297,7 @@ DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
 # versioning.item.history.view.admin: True = historia wersji tylko dla
 # administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
 DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
+
+# --- wtyczki -------------------------------------------------------------------
+# Ustawienia z USTAWIENIA każdej włączonej wtyczki: wartość z .env albo domyślna.
+globals().update(_wtyczki.ustawienia(TURBO_WTYCZKI, os.environ, set(globals())))

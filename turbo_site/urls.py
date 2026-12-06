@@ -11,6 +11,7 @@ from turbo import (
     views_statystyki,
     views_szukaj,
     views_wyglad,
+    wtyczki,
 )
 
 # Ścieżki Angulara, które Turbo odsyła do panelu (ta sama ścieżka i query).
@@ -47,6 +48,8 @@ def _kontenery(rodzaj):
 
 
 urlpatterns = [
+    # Wtyczki: każda pod __turbo__/<nazwa>/ (turbo/wtyczki.py).
+    *wtyczki.adresy(),
     path("", views.strona_glowna),
     path("home", views.glowna, name="home"),
     path("robots.txt", views.robots),

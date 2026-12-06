@@ -1,0 +1,262 @@
+"""Wtyczki: dodatkowe funkcje Turbo włączane konfiguracją (docs/plugins.md).
+
+Wtyczka to katalog-pakiet Pythona (aplikacja Django). ``__init__.py`` zawiera
+same deklaracje (czyta go settings.py, zanim Django wystartuje):
+
+- ``SLOTY``: {nazwa slotu: szablon} — fragmenty HTML w miejscach z ``SLOTY``;
+- ``USTAWIENIA``: {zmienna środowiskowa: wartość domyślna} — trafiają do
+  ``django.conf.settings`` (typ jak wartość domyślna: str, int, bool).
+
+Do tego opcjonalnie ``urls.py`` (adresy pod ``/__turbo__/<nazwa>/``),
+``templates/``, ``static/`` i ``locale/`` — jak w każdej aplikacji Django.
+
+Włączanie: ``TURBO_WTYCZKI`` w .env, lista po przecinku. Wpis bez "/" to
+wtyczka z katalogu ``wtyczki/`` w repo; wpis ze "/" to ścieżka do katalogu
+wtyczki albo do katalogu z wtyczkami (wtedy wszystkie z niego).
+
+Ten moduł importuje settings.py, więc na poziomie modułu nie sięga do
+``django.conf.settings``.
+"""
+
+import importlib.util
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+# Miejsca na stronach, w które wtyczka może wstawić HTML. Nowy slot: jedna
+# linijka tutaj i ``{% slot "nazwa" %}`` w szablonie rdzenia (doklejone do
+# istniejącej linii, żeby bez wtyczek HTML się nie zmienił).
+SLOTY = {
+    "glowa": "koniec <head> na każdej stronie (CSS, meta, skrypty)",
+    "rekord_akcje": "strona rekordu (prosta i pełna): pod metadanymi, w kolumnie treści",
+    "rekord_boczny": "strona rekordu: koniec lewej kolumny (pod „See also”)",
+    "glowna": "strona główna: po sekcjach z ustawień wyglądu",
+    "stopka": "każda strona: zaraz po stopce",
+}
+
+KATALOG_WBUDOWANYCH = Path(__file__).resolve().parent.parent / "wtyczki"
+WZOR_NAZWY = re.compile(r"^[a-z][a-z0-9_]*$")
+# Nazwy, których wtyczka nie może mieć (aplikacje i moduły już w Turbo).
+ZAJETE = {"turbo", "turbo_site", "wtyczki", "staticfiles"}
+
+
+@dataclass
+class Wtyczka:
+    nazwa: str
+    katalog: Path
+    modul: str  # ścieżka importu, np. "wtyczki.cytowania"
+    sloty: dict[str, str] = field(default_factory=dict)
+    ustawienia: dict[str, object] = field(default_factory=dict)
+    opis: str = ""
+
+    @property
+    def ma_adresy(self):
+        return (self.katalog / "urls.py").is_file()
+
+
+def _blad(wtyczka, tekst):
+    return ImproperlyConfigured(f"TURBO_WTYCZKI: wtyczka „{wtyczka}”: {tekst}")
+
+
+def _katalogi(wpisy, baza: Path) -> list[Path]:
+    """Katalogi wtyczek z wpisów TURBO_WTYCZKI, w kolejności wpisów."""
+    wynik = []
+    for wpis in wpisy:
+        if "/" not in wpis:
+            katalog = KATALOG_WBUDOWANYCH / wpis
+            if not (katalog / "__init__.py").is_file():
+                dostepne = sorted(
+                    p.name
+                    for p in KATALOG_WBUDOWANYCH.iterdir()
+                    if (p / "__init__.py").is_file()
+                )
+                raise _blad(wpis, f"nie ma jej w wtyczki/ (są: {', '.join(dostepne)})")
+            wynik.append(katalog)
+            continue
+        katalog = (baza / wpis).resolve()
+        if (katalog / "__init__.py").is_file():
+            wynik.append(katalog)
+        elif katalog.is_dir():
+            # Katalog z wtyczkami: każda podkatalog-pakiet, alfabetycznie.
+            wynik += sorted(
+                p for p in katalog.iterdir() if (p / "__init__.py").is_file()
+            )
+        else:
+            raise _blad(wpis, f"katalog {katalog} nie istnieje")
+    return wynik
+
+
+def _importuj(nazwa, katalog: Path):
+    """Pakiet wtyczki jako ``wtyczki.<nazwa>``, skądkolwiek pochodzi."""
+    import wtyczki
+
+    modul = f"wtyczki.{nazwa}"
+    if modul in sys.modules:
+        return sys.modules[modul]
+    if katalog.parent == KATALOG_WBUDOWANYCH:
+        return importlib.import_module(modul)
+    spec = importlib.util.spec_from_file_location(
+        modul, katalog / "__init__.py", submodule_search_locations=[str(katalog)]
+    )
+    pakiet = importlib.util.module_from_spec(spec)
+    sys.modules[modul] = pakiet
+    try:
+        spec.loader.exec_module(pakiet)
+    except BaseException:
+        del sys.modules[modul]
+        raise
+    setattr(wtyczki, nazwa, pakiet)
+    return pakiet
+
+
+def wczytaj(wpisy, baza: Path) -> list[Wtyczka]:
+    """Wtyczki z TURBO_WTYCZKI; każdy błąd to czytelny wyjątek przy starcie."""
+    wynik: dict[str, Wtyczka] = {}
+    for katalog in _katalogi(wpisy, baza):
+        nazwa = katalog.name
+        if not WZOR_NAZWY.match(nazwa) or nazwa in ZAJETE:
+            raise _blad(
+                nazwa,
+                "nazwa katalogu musi pasować do [a-z][a-z0-9_]* "
+                f"i nie może być żadną z: {', '.join(sorted(ZAJETE))}",
+            )
+        if nazwa in wynik:
+            if wynik[nazwa].katalog == katalog:
+                continue
+            raise _blad(
+                nazwa, f"dwie wtyczki o tej nazwie: {wynik[nazwa].katalog} i {katalog}"
+            )
+        try:
+            pakiet = _importuj(nazwa, katalog)
+        except Exception as blad:
+            raise _blad(
+                nazwa,
+                f"nie daje się zaimportować ({katalog}/__init__.py): "
+                f"{type(blad).__name__}: {blad}",
+            ) from blad
+        w = Wtyczka(
+            nazwa,
+            katalog,
+            f"wtyczki.{nazwa}",
+            dict(getattr(pakiet, "SLOTY", {})),
+            dict(getattr(pakiet, "USTAWIENIA", {})),
+            (pakiet.__doc__ or "").strip().split("\n")[0],
+        )
+        for slot, szablon in w.sloty.items():
+            if slot not in SLOTY:
+                raise _blad(nazwa, f"nieznany slot „{slot}” (są: {', '.join(SLOTY)})")
+            if not (katalog / "templates" / szablon).is_file():
+                raise _blad(nazwa, f"slot „{slot}”: brak szablonu templates/{szablon}")
+        for zmienna in w.ustawienia:
+            if not re.match(r"^TURBO_[A-Z0-9_]+$", zmienna):
+                raise _blad(
+                    nazwa,
+                    f"ustawienie „{zmienna}” musi zaczynać się "
+                    "od TURBO_ i mieć wielkie litery",
+                )
+        wynik[nazwa] = w
+    return list(wynik.values())
+
+
+def _wartosc(zmienna, tekst, domyslna):
+    if isinstance(domyslna, bool):
+        if tekst.strip().lower() in ("1", "true", "yes", "on"):
+            return True
+        if tekst.strip().lower() in ("0", "false", "no", "off", ""):
+            return False
+    elif isinstance(domyslna, int):
+        try:
+            return int(tekst)
+        except ValueError:
+            pass
+    else:
+        return tekst
+    raise ImproperlyConfigured(
+        f"{zmienna}={tekst!r}: oczekiwano {type(domyslna).__name__}"
+    )
+
+
+def ustawienia(wtyczki, srodowisko, istniejace) -> dict[str, object]:
+    """Ustawienia wtyczek: wartość z .env albo domyślna z ``USTAWIENIA``."""
+    wynik = {}
+    for w in wtyczki:
+        for zmienna, domyslna in w.ustawienia.items():
+            if zmienna in istniejace or zmienna in wynik:
+                raise _blad(w.nazwa, f"ustawienie {zmienna} już istnieje")
+            tekst = srodowisko.get(zmienna)
+            wynik[zmienna] = (
+                domyslna if tekst is None else _wartosc(zmienna, tekst, domyslna)
+            )
+    return wynik
+
+
+def nadpisanie(*wpisy) -> dict[str, object]:
+    """Ustawienia do ``override_settings`` z włączonymi wtyczkami (testy)."""
+    import os
+
+    from django.conf import settings
+
+    lista = wczytaj(wpisy, Path(settings.BASE_DIR))
+    nowe = [w.modul for w in lista if w.modul not in settings.INSTALLED_APPS]
+    return {
+        "TURBO_WTYCZKI": lista,
+        "INSTALLED_APPS": [*settings.INSTALLED_APPS, *nowe],
+        **ustawienia(lista, os.environ, set()),
+    }
+
+
+def szablony_slotu(nazwa) -> list[str]:
+    from django.conf import settings
+
+    return [w.sloty[nazwa] for w in settings.TURBO_WTYCZKI if nazwa in w.sloty]
+
+
+def adresy():
+    """Wzorce URL wtyczek, każda pod ``__turbo__/<nazwa>/``."""
+    from django.conf import settings
+    from django.urls import include, path
+
+    wynik = []
+    for w in settings.TURBO_WTYCZKI:
+        if w.ma_adresy:
+            wynik.append(path(f"__turbo__/{w.nazwa}/", include(f"{w.modul}.urls")))
+    return wynik
+
+
+# --- API dla wtyczek ------------------------------------------------------------
+
+
+def rekord_publiczny(identyfikator, request):
+    """Rekord widoczny dla anonima albo Http404.
+
+    Jedyna droga wtyczki do danych rekordu: widoczność (embargo, zastrzeżenie,
+    wycofanie, pola ukryte) liczy ``turbo/widocznosc.py`` i ``turbo/metadane.py``,
+    jak dla strony rekordu. Wtyczka nie pyta bazy sama.
+    """
+    from django.http import Http404
+
+    from turbo.metadane import jezyk_dspace
+    from turbo.rekord import uuid_rekordu, wczytaj_rekord
+    from turbo.widocznosc import StanRekordu
+
+    uuid = uuid_rekordu(identyfikator)
+    rekord = (
+        wczytaj_rekord(uuid, jezyk=jezyk_dspace(request.LANGUAGE_CODE))
+        if uuid
+        else None
+    )
+    if rekord is None or rekord.stan != StanRekordu.PUBLICZNY:
+        raise Http404
+    return rekord
+
+
+def odcisk_rekordu(request, identyfikator, *args, **kwargs):
+    """Odcisk do ``turbo.cache.cache_strony`` dla widoków wtyczki o rekordzie."""
+    from turbo.rekord import odcisk_rekordu as odcisk
+    from turbo.rekord import uuid_rekordu
+
+    uuid = uuid_rekordu(identyfikator)
+    return odcisk(uuid) if uuid else None

@@ -14,7 +14,7 @@
 {% for s in sekcje %}
 <h2>{{ s.etykieta }}</h2>
 {% for w in s.wartosci %}{% if s.rodzaj == "akapit" %}<p class="akapit">{{ w }}</p>{% elif s.rodzaj == "link" %}<p><a href="{{ w }}">{{ w }}</a></p>{% elif s.rodzaj == "doi" %}<p><a href="https://doi.org/{{ w }}">{{ w }}</a></p>{% else %}<p>{{ w }}</p>{% endif %}{% endfor %}
-{% endfor %}
+{% endfor %}{% slot "rekord_akcje" %}
 {% for g in rekord.powiazania %}
 <h2>{{ g.etykieta }}{% if g.wszystkich > g.rekordy|length %} ({% blocktranslate with n=g.rekordy|length razem=g.wszystkich %}{{ n }} of {{ razem }}{% endblocktranslate %}){% endif %}</h2>
 <ul class="powiazane">{% for r in g.rekordy %}<li><a href="{{ r.sciezka }}">{{ r.nazwa }}</a>{% if r.data %} <span class="cichy">({{ r.data }})</span>{% endif %}</li>{% endfor %}</ul>
