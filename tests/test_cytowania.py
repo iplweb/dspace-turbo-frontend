@@ -135,7 +135,57 @@ def test_praca_dyplomowa_imie_nazwisko():
 
 def test_typ_z_encji_i_domyslny():
     assert C.typ_csl(rekord("Publication", dc_title="x")) == "article-journal"
-    assert C.typ_csl(rekord(dc_title="x", dc_type="Coś innego")) == "article"
+    # Nie "article": Chicago dopisuje przy nim „Preprint”.
+    assert C.typ_csl(rekord(dc_title="x", dc_type="Coś innego")) == "document"
+
+
+@pytest.mark.parametrize(
+    "dc_type, typ",
+    [
+        ("praca licencjacka", "thesis"),
+        ("Praca dyplomowa - inżynierska", "thesis"),
+        ("Bachelor's thesis", "thesis"),
+        ("Rozprawa doktorska", "thesis"),
+        ("Artykuł", "article-journal"),
+        ("Rozdział w monografii", "chapter"),
+        ("Monografia", "book"),
+        ("Materiały konferencyjne", "book"),
+        ("Referat", "paper-conference"),
+    ],
+)
+def test_polskie_typy_i_prace_dyplomowe(dc_type, typ):
+    assert C.typ_csl(rekord(dc_title="x", dc_type=dc_type)) == typ
+
+
+def test_praca_licencjacka_z_uczelnia_i_rodzajem():
+    r = rekord(
+        dc_title="Zarządzanie projektem",
+        dc_contributor_author="Kowalska, Anna",
+        dc_date_issued="2009-12-04 17:46:14",
+        dc_type="praca licencjacka",
+        dc_language_iso="pl",
+        dc_identifier_uri="https://repo.test/handle/11199/1",
+    )
+    d = C.rekord_csl(r, uczelnia="Akademia WSB")
+    assert d["type"] == "thesis" and d["genre"] == "Praca licencjacka"
+    assert d["publisher"] == "Akademia WSB"
+    assert d["issued"] == {"date-parts": [[2009]]}  # data z godziną: sam rok
+    assert tekst(F.cytowanie(d, styl("apa"), "pl")) == (
+        "Kowalska, A. (2009). Zarządzanie projektem [Praca licencjacka, "
+        "Akademia WSB]. https://repo.test/handle/11199/1"
+    )
+    assert "Preprint" not in tekst(F.cytowanie(d, styl("chicago"), "pl"))
+    assert "publisher" not in C.rekord_csl(r)  # bez ustawienia: brak wydawcy
+
+
+def test_pusta_bibliografia_citeproc_nie_psuje_okna():
+    d = {"id": "x", "type": "document", "title": "T", "author": [{"family": "A"}]}
+    assert F.cytowanie(d, styl("chicago"), "en")  # bez daty citeproc dawał []
+
+
+def test_vancouver_z_adresem_i_internet():
+    wynik = tekst(F.cytowanie(C.rekord_csl(PRACA_DYPLOMOWA), styl("vancouver"), "en"))
+    assert "[Internet]" in wynik and "https://repo.test/handle/1/2" in wynik
 
 
 def test_autorzy_z_encji_person_gdy_brak_dc():
@@ -206,7 +256,7 @@ def test_braki_jak_w_forku():
             "ieee",
             "en",
             (
-                "Z. Wiśniewska, “Praca o czymś”, Akademia WSB, 2022. [Online]. "
+                "Z. Wiśniewska, “Praca o czymś”, Doctoral thesis, Akademia WSB, 2022. [Online]. "
                 "Available: https://repo.test/handle/1/2"
             ),
         ),

@@ -1,6 +1,8 @@
 """Rekord Turbo → CSL-JSON, jak CitationService w forku dspace-angular WSB-NLU.
 
-Względem forka: typy COAR (adres albo etykieta z dc.type), pola oaire.citation.*,
+Względem forka: typy COAR (adres albo etykieta z dc.type), polskie etykiety
+i rozpoznanie prac dyplomowych z nazwy typu (rodzaj pracy → ``genre``), sam rok
+z daty z godziną, pola oaire.citation.*,
 dc.relation.ispartof jako tytuł całości (rozdział, artykuł), ISBN, autorzy
 z encji Person, gdy nie ma ich w dc.contributor.author.
 """
@@ -35,7 +37,37 @@ TYPY = {
     "conference proceedings": "book",
     "working paper": "article",
     "preprint": "article",
+    # Polskie etykiety (repozytoria uczelni, np. WSB-NLU).
+    "artykuł": "article-journal",
+    "artykuł naukowy": "article-journal",
+    "książka": "book",
+    "monografia": "book",
+    "rozdział": "chapter",
+    "rozdział w książce": "chapter",
+    "raport": "report",
+    "referat": "paper-conference",
+    "materiały konferencyjne": "book",
+    "zbiór danych": "dataset",
 }
+
+# Gdy etykiety nie ma w TYPY: fragment nazwy → typ (prace dyplomowe mają
+# dziesiątki wariantów: „praca licencjacka”, „Bachelor's thesis”, „rozprawa
+# doktorska”...).
+FRAGMENTY = (
+    (
+        re.compile(
+            r"thesis|dissertation|praca dyplom|licencjack|magistersk|inżyniersk"
+            r"|doktorsk|rozprawa|habilitac",
+            re.IGNORECASE,
+        ),
+        "thesis",
+    ),
+    (re.compile(r"chapter|rozdział|book part", re.IGNORECASE), "chapter"),
+    (re.compile(r"article|artykuł", re.IGNORECASE), "article-journal"),
+    (re.compile(r"conference|konferenc", re.IGNORECASE), "paper-conference"),
+    (re.compile(r"report|raport", re.IGNORECASE), "report"),
+    (re.compile(r"book|książk|monograf", re.IGNORECASE), "book"),
+)
 
 # Słownik COAR Resource Types (http://purl.org/coar/resource_type/<kod>).
 COAR = {
@@ -61,16 +93,31 @@ WZOR_COAR = re.compile(r"purl\.org/coar/resource_type/([^/\s]+)")
 
 
 def typ_csl(rekord: Rekord) -> str:
-    for wartosc in rekord.wartosci("dc.type"):
-        tekst = wartosc.strip()
+    wartosci = [w.strip() for w in rekord.wartosci("dc.type")]
+    for tekst in wartosci:
         if m := WZOR_COAR.search(tekst):
             if m.group(1) in COAR:
                 return COAR[m.group(1)]
             continue
         if (typ := TYPY.get(tekst.lower())) is not None:
             return typ
-    # Jak w forku: encja Publication → artykuł, reszta → ogólny "article".
-    return "article-journal" if rekord.typ == "Publication" else "article"
+    for tekst in wartosci:
+        for wzor, typ in FRAGMENTY:
+            if wzor.search(tekst):
+                return typ
+    # Jak w forku encja Publication → artykuł. Reszta: "document", nie
+    # "article" z forka (Chicago pisze przy "article" „Preprint”).
+    return "article-journal" if rekord.typ == "Publication" else "document"
+
+
+def rodzaj_pracy(rekord: Rekord) -> str | None:
+    """Rodzaj pracy dyplomowej do CSL ``genre`` („Praca licencjacka”): etykieta
+    z dc.type, gdy mówi więcej niż samo „thesis”."""
+    for tekst in rekord.wartosci("dc.type"):
+        tekst = tekst.strip()
+        if not WZOR_COAR.search(tekst) and tekst.lower() not in ("thesis", "praca"):
+            return tekst[:1].upper() + tekst[1:]
+    return None
 
 
 def osoba(tekst: str) -> dict:
@@ -86,11 +133,18 @@ def osoba(tekst: str) -> dict:
 
 
 def data(tekst: str | None) -> dict | None:
-    """„2021”, „2021-03”, „2021-03-05T…” → date-parts; inaczej pierwszy rok."""
+    """„2021”, „2021-03”, „2021-03-05” → date-parts; inaczej pierwszy rok.
+
+    Data z godziną („2009-12-04 17:46:14”, „…T17:46:14Z”) to zwykle chwila
+    wprowadzenia do repozytorium, nie wydania: tylko rok.
+    """
     if not tekst:
         return None
-    if m := re.match(r"^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?", tekst.strip()):
-        return {"date-parts": [[int(x) for x in m.groups() if x]]}
+    tekst = tekst.strip()
+    if m := re.match(r"^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?([ T]\d)?", tekst):
+        if m.group(4):
+            return {"date-parts": [[int(m.group(1))]]}
+        return {"date-parts": [[int(x) for x in m.groups()[:3] if x]]}
     if m := re.search(r"\d{4}", tekst):
         return {"date-parts": [[int(m.group())]]}
     return {"raw": tekst}
@@ -123,8 +177,12 @@ def _doi(tekst: str | None) -> str | None:
     )
 
 
-def rekord_csl(rekord: Rekord) -> dict:
-    """CSL-JSON jednego rekordu; puste pola pominięte."""
+def rekord_csl(rekord: Rekord, uczelnia: str = "") -> dict:
+    """CSL-JSON jednego rekordu; puste pola pominięte.
+
+    ``uczelnia``: wydawca prac dyplomowych bez dc.publisher (jak
+    citation_dissertation_institution w forku: tam z dc.publisher).
+    """
     typ = typ_csl(rekord)
     autorzy = rekord.wartosci("dc.contributor.author", "dc.creator")
     autorzy = autorzy or _autorzy_z_encji(rekord)
@@ -139,7 +197,9 @@ def rekord_csl(rekord: Rekord) -> dict:
         # Pracom zbiorowym bez autorów style CSL dają redaktorów na miejscu autora.
         "editor": [osoba(r) for r in rekord.wartosci("dc.contributor.editor")],
         "issued": data(rekord.pierwsza("dc.date.issued")),
-        "publisher": rekord.pierwsza("dc.publisher"),
+        "publisher": rekord.pierwsza("dc.publisher")
+        or (uczelnia if typ == "thesis" else None),
+        "genre": rodzaj_pracy(rekord) if typ == "thesis" else None,
         "publisher-place": rekord.pierwsza("dc.publisher.place"),
         "container-title": rekord.pierwsza(
             "journal.title", "oaire.citation.title", "dc.relation.ispartof"

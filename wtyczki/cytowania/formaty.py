@@ -32,7 +32,7 @@ WBUDOWANE = {
     "mla": ("MLA 9", "modern-language-association.csl"),
     "chicago": ("Chicago", "chicago-notes-bibliography-17th-edition.csl"),
     "harvard": ("Harvard", "harvard-cite-them-right.csl"),
-    "vancouver": ("Vancouver", "elsevier-vancouver.csl"),
+    "vancouver": ("Vancouver", "nlm-citation-sequence.csl"),
     "ieee": ("IEEE", "ieee.csl"),
 }
 
@@ -109,8 +109,22 @@ def _zabezpiecz(wartosc):
 
 
 def cytowanie(csl: dict, styl: Styl, jezyk: str) -> str:
-    """Pozycja bibliografii w HTML (tylko <i>, <b>, <sup>, <sub>, <u>)."""
-    csl = _zabezpiecz(csl)
+    """Pozycja bibliografii w HTML (tylko <i>, <b>, <sup>, <sub>, <u>).
+
+    citeproc-py daje czasem pustą bibliografię (Chicago, "document" bez daty):
+    wtedy drugi raz jako "report" (najbliższy ogólny typ), a w końcu "".
+    """
+    tekst = _pozycja(_zabezpiecz(csl), styl, jezyk)
+    if tekst is None and csl.get("type") != "report":
+        tekst = _pozycja(_zabezpiecz({**csl, "type": "report"}), styl, jezyk)
+    if tekst is None:
+        return ""
+    # Styl numeryczny daje „[1]” albo „1.”: w pojedynczym cytowaniu zbędne.
+    tekst = NUMER.sub("", tekst).translate(Z_CITEPROC)
+    return nh3.clean(tekst, tags=DOZWOLONE_ZNACZNIKI, attributes={})
+
+
+def _pozycja(csl: dict, styl: Styl, jezyk: str) -> str | None:
     with _blokada, warnings.catch_warnings():
         warnings.simplefilter("ignore")
         bib = CitationStylesBibliography(
@@ -119,10 +133,8 @@ def cytowanie(csl: dict, styl: Styl, jezyk: str) -> str:
             formatter.html,
         )
         bib.register(Citation([CitationItem(csl["id"])]))
-        tekst = str(bib.bibliography()[0])
-    # Styl numeryczny daje „[1]” albo „1.”: w pojedynczym cytowaniu zbędne.
-    tekst = NUMER.sub("", tekst).translate(Z_CITEPROC)
-    return nh3.clean(tekst, tags=DOZWOLONE_ZNACZNIKI, attributes={})
+        pozycje = bib.bibliography()
+    return str(pozycje[0]) if pozycje else None
 
 
 # --- BibTeX ----------------------------------------------------------------------

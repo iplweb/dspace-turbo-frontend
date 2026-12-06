@@ -1,4 +1,4 @@
-"""Dwie poprawki citeproc-py 0.13, bez których style CSL z repozytorium
+"""Trzy poprawki citeproc-py 0.13, bez których style CSL z repozytorium
 citation-style-language dają błędne cytowania. Każdą pokrywa test
 (tests/test_cytowania.py); po aktualizacji citeproc-py sprawdź, czy są nadal
 potrzebne.
@@ -8,10 +8,8 @@ potrzebne.
    („Nowak, P. (red.). Tytuł (P. Nowak, red.)”), także gdy ``cs:names`` siedzi
    w ``cs:choose`` (Chicago); takie ``cs:names`` bez własnego ``cs:name`` bierze
    format nazwisk z zewnętrznego ``cs:names`` (CSL 1.0.2, „Substitute”).
-
-Znany brak: ``cs:group`` liczy zmienne z każdej gałęzi ``cs:choose``, więc
-APA przy pracy dyplomowej z ``genre`` dopisuje „(Publication)”. Dlatego
-mapowanie (csl.py) nie ustawia ``genre``.
+3. ``cs:group`` z ``cs:choose``: liczą się zmienne wybranej gałęzi, nie
+   wszystkich (APA, praca dyplomowa z ``genre``: bez „(Publication)”).
 """
 
 from citeproc import model as M
@@ -76,7 +74,49 @@ def _substitute_render(self, item, context=None, **kwargs):
     return None
 
 
+def _galaz(choose, item, context, delimiter, kwargs):
+    """(wybrana gałąź cs:choose, jej tekst); (None, None), gdy żadna."""
+    for galaz in choose.getchildren():
+        try:
+            return galaz, galaz.render(
+                item, context=context, delimiter=delimiter, **kwargs
+            )
+        except M.ConditionFailed:
+            continue
+    return None, None
+
+
+def _group_process(self, item, context=None, **kwargs):
+    """Jak Group.process w citeproc-py, ale cs:choose woła zmienne tylko przez
+    wybraną gałąź: grupa z samym tekstem stałym z choose i pustą zmienną znika
+    (APA: „(Publication)”), grupa z samym tekstem stałym zostaje (IEEE: „[Online]”)."""
+    output = []
+    variable_called = False
+    variable_rendered = False
+    delimiter = self.get("delimiter", "")
+    for child in self.iterchildren():
+        if not isinstance(child, M.Choose):
+            variable_called = variable_called or child.calls_variable()
+        try:
+            if isinstance(child, M.Choose):
+                galaz, child_text = _galaz(child, item, context, delimiter, kwargs)
+                wola = galaz is not None and galaz.calls_variable()
+                variable_called = variable_called or wola
+            else:
+                child_text = child.render(item, context=context, **kwargs)
+                wola = child.calls_variable()
+            if child_text is not None:
+                output.append(child_text)
+                variable_rendered = variable_rendered or wola
+        except M.VariableError:
+            pass
+    if output and (not variable_called or variable_rendered):
+        return self.join(output)
+    raise M.VariableError
+
+
 def zastosuj():
     M.Name.initialize = _initialize_poprawione
     M.Names.process = _names_process_poprawione
     M.Substitute.render = _substitute_render
+    M.Group.process = _group_process

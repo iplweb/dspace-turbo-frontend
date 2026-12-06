@@ -239,6 +239,8 @@ to `/__turbo__/cytowania/<uuid>`, a normal page with the same content.
 TURBO_WTYCZKI=cytowania
 # optional; the default:
 TURBO_CYTOWANIA_STYLE=apa,mla,chicago,harvard,vancouver,ieee
+# optional: the university as publisher of theses without dc.publisher
+TURBO_CYTOWANIA_UCZELNIA=Akademia WSB
 ```
 
 `TURBO_CYTOWANIA_STYLE` lists built-in styles (`apa`, `mla`, `chicago`,
@@ -257,7 +259,15 @@ BibTeX, RIS. Differences:
   and the official CSL styles (CC BY-SA 3.0, `wtyczki/cytowania/style/`),
   not in the browser; responses are cached like the item page;
 - terms in the page language (the fork always used English);
-- the item type also from COAR resource types (URI or label in `dc.type`);
+- the item type also from COAR resource types (URI or label in `dc.type`),
+  from Polish labels, and theses recognised by name ("praca licencjacka",
+  "Bachelor's thesis", "rozprawa doktorska"...), with that name as the thesis
+  kind (`genre`) and the university as publisher (like
+  `citation_dissertation_institution` in the fork);
+- an unknown type is a generic document, not an article (Chicago printed
+  "Preprint" for it);
+- a `dc.date.issued` with a time of day ("2009-12-04 17:46:14") is usually the
+  moment of deposit, so only its year is cited;
 - `oaire.citation.*` (volume, issue, pages, journal), `dc.relation.ispartof` as
   the book or journal of a chapter or article, ISBN, publisher place;
 - authors linked as Person entities when `dc.contributor.author` is empty;
@@ -268,11 +278,12 @@ Metadata mapping (`wtyczki/cytowania/csl.py`):
 
 | CSL | DSpace |
 |---|---|
-| type | `dc.type` (label or COAR URI), else Publication entity → journal article |
+| type | `dc.type` (label or COAR URI, English or Polish; thesis/chapter/article/... by name), else Publication entity → journal article, else document |
+| genre (theses) | `dc.type` label ("Praca licencjacka") |
 | author | `dc.contributor.author`, `dc.creator`, else Person entities |
 | editor | `dc.contributor.editor` (in the author position when there are no authors) |
-| issued | `dc.date.issued` |
-| title, publisher, publisher-place | `dc.title`, `dc.publisher`, `dc.publisher.place` |
+| issued | `dc.date.issued` (year only when it has a time of day) |
+| title, publisher, publisher-place | `dc.title`, `dc.publisher` (theses: else `TURBO_CYTOWANIA_UCZELNIA`), `dc.publisher.place` |
 | container-title | `journal.title`, `oaire.citation.title`, `dc.relation.ispartof` |
 | collection-title | `dc.relation.ispartofseries` |
 | volume, issue | `oaire.citation.volume` / `journalvolume.identifier.name`, `oaire.citation.issue` |
@@ -282,11 +293,14 @@ Metadata mapping (`wtyczki/cytowania/csl.py`):
 
 Known limits:
 
-- citeproc-py 0.13 needs two fixes (`wtyczki/cytowania/poprawki.py`, tested):
-  full given names in MLA and Chicago, and editors substituted for authors
-  were printed twice. Its group handling would add "(Publication)" to APA
-  theses with a `genre`, so the thesis type (master's, doctoral) is not sent
-  to the styles; BibTeX uses it (`@phdthesis`).
+- citeproc-py 0.13 needs three fixes (`wtyczki/cytowania/poprawki.py`, tested):
+  full given names in MLA and Chicago, editors substituted for authors were
+  printed twice, and a group with a choice counted variables of all branches
+  (APA printed "(Publication)" next to a thesis kind). When citeproc-py
+  returns nothing (Chicago, a generic document without a date), the item is
+  cited as a report.
+- Vancouver is the NLM style (Citing Medicine), with "[Internet]" and the
+  address, as the National Library of Medicine prescribes for online items.
 - No ISO 690 by default: the CSL repository has no Polish ISO 690 style and the
   English one mixes English words into Polish citations. Add it with a path
   in `TURBO_CYTOWANIA_STYLE` if you want it.

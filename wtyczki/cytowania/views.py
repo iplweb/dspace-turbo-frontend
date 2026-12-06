@@ -6,6 +6,7 @@ na stronie rekordu); cache jak strona rekordu (odcisk zmian rekordu).
 
 import re
 
+from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.translation import gettext as _
@@ -25,12 +26,13 @@ def _nazwy_brakow(braki):
 @cache_strony(odcisk_rekordu, ttl=3600)
 def cytowania(request, identyfikator):
     rekord = rekord_publiczny(identyfikator, request)
-    dane = C.rekord_csl(rekord)
+    dane = C.rekord_csl(rekord, settings.TURBO_CYTOWANIA_UCZELNIA)
     kontekst = {
         "rekord": rekord,
         "cytowania": [
-            (s, formaty.cytowanie(dane, s, request.LANGUAGE_CODE))
+            (s, tekst)
             for s in formaty.style()
+            if (tekst := formaty.cytowanie(dane, s, request.LANGUAGE_CODE))
         ],
         "braki": _nazwy_brakow(C.braki(dane)),
     }
@@ -51,7 +53,7 @@ TYPY_PLIKOW = {
 @cache_strony(odcisk_rekordu, ttl=3600)
 def pobierz(request, identyfikator, format):
     rekord = rekord_publiczny(identyfikator, request)
-    dane = C.rekord_csl(rekord)
+    dane = C.rekord_csl(rekord, settings.TURBO_CYTOWANIA_UCZELNIA)
     if format == "bib":
         tresc = formaty.bibtex(dane, " ".join(rekord.wartosci("dc.type")))
     else:
