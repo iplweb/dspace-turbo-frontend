@@ -31,10 +31,14 @@ Fixes 1 (fingerprint) and 2 (related items) from the report are deployed,
       (Django test client, one process, 600 requests each, load ~3.6/32):
       median **14.8 ms → 7.7 ms** (p90 16.9 → 8.5 ms).
       `TURBO_SIGNPOSTING=rest` brings back the REST path.
-- [ ] Route `{dspace.ui.url}/signposting/*` (linksets, describedby) to the
-      backend in Caddy once Turbo serves the main domain: Angular's SSR proxies
-      it, Turbo answers 404, so the `linkset`/`describedby` links in the header
-      would be dead.
+- [x] `{dspace.ui.url}/signposting/*` (linksets, describedby): Angular's SSR
+      proxies it to REST, Turbo answered 404, so the `linkset`/`describedby`
+      links in the header would be dead on the main domain. Done 2026-12-07
+      (`turbo/views_signposting.py`): `links`, `linksets` and `linksets/json`
+      of public items built from the database, byte for byte the same as REST
+      on all 487 public items of the demo (~3 ms vs ~14 ms through REST);
+      everything else (describedby, bitstreams, non-public items, errors)
+      forwarded to REST. No Caddy route needed.
 
 We do this once there is an item page and search, i.e. once there is
 something to measure.

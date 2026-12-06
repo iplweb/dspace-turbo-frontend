@@ -44,12 +44,18 @@ języki, bez ``metadata.hide.*`` i ``security_level``. Dlatego Turbo nie bierze
 ich z ``Rekord.metadane`` (tam są już przefiltrowane dla czytelnika), tylko
 jednym własnym zapytaniem.
 
-Rekord nieodkrywalny (``discoverable = false``) dostaje od DSpace'a 403,
-czyli bez nagłówka. Wycofanych i zastrzeżonych Turbo nie pyta wcale (strona
-410 albo przekierowanie do panelu).
+Rekord nieodkrywalny (``discoverable = false``) dostaje od DSpace'a 401
+(anonim; zalogowany 403), czyli bez nagłówka. Wycofanych i zastrzeżonych
+Turbo nie pyta wcale (strona 410 albo przekierowanie do panelu).
+
+Te same linki, plus zestawy linków (``/signposting/linksets/<uuid>`` i
+``.../json``: ``createLinksetNodesForMultipleLinksets`` — procesory rekordu,
+plików i metadanych), Turbo podaje pod ``/signposting/*``
+(``turbo/views_signposting.py``) z zapytania ``SQL_ZESTAWU``.
 """
 
 import functools
+import json
 import logging
 import re
 from pathlib import Path
@@ -58,6 +64,7 @@ from django.conf import settings
 
 from turbo import rest
 from turbo.baza import wiersz
+from turbo.widocznosc import StanRekordu, metadane_pliku_sql, stan_rekordu_sql
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +139,43 @@ def _pierwsza(pole, obiekt):
 # dspace.entity.type, entity_type bez względu na wielkość liter), a drugi rekord
 # jest „najnowszy” (latest_version_status: 0 BOTH, 1 LEFT_ONLY, 2 RIGHT_ONLY).
 # Pole musi być w rejestrze, inaczej DSpace wartości nie tworzy.
-SQL = f"""
+def _sql(zestaw=False):
+    """Zapytanie rekordu; ``zestaw=True`` dokłada kolumny zestawów linków.
+
+    Dodatkowe kolumny (``/signposting/linksets``): stan rekordu dla anonima,
+    typ encji (do adresu rekordu) i pliki ORIGINAL z ``dc.type`` i prawem do
+    metadanych pliku (JSON).
+    """
+    mime = """coalesce(
+                      f.mimetype,
+                      (select u.mimetype from bitstreamformatregistry u
+                        where u.short_description = 'Unknown' limit 1),
+                      '')"""
+    pliki_original = f"""
+               from item2bundle ib
+               join bundle2bitstream bb on bb.bundle_id = ib.bundle_id
+               join bitstream b on b.uuid = bb.bitstream_id
+               left join bitstreamformatregistry f
+                      on f.bitstream_format_id = b.bitstream_format_id
+              where ib.item_id = i.uuid
+                and {_pierwsza("dc.title", "ib.bundle_id")} = 'ORIGINAL'
+    """
+    dodatkowe = ""
+    if zestaw:
+        dodatkowe = f""",
+           {stan_rekordu_sql("i")},
+           {_pierwsza("dspace.entity.type", "i.uuid")},
+           coalesce((
+             select json_agg(json_build_object(
+                      'uuid', b.uuid,
+                      'mime', {mime},
+                      'typ', {_pierwsza("dc.type", "b.uuid")},
+                      'metadane', {metadane_pliku_sql("b")})
+                    order by ib.bundle_id, bb.bitstream_order)
+             {pliki_original}
+           ), '[]'::json)
+        """
+    return f"""
     with pola as materialized (
         select s.short_id || '.' || f.element || coalesce('.' || f.qualifier, '')
                    as nazwa,
@@ -174,22 +217,16 @@ SQL = f"""
            {_pierwsza(POLE_LICENCJI, "i.uuid")},
            {_pierwsza("dc.type", "i.uuid")},
            array(
-             select b.uuid::text || ' ' || coalesce(
-                      f.mimetype,
-                      (select u.mimetype from bitstreamformatregistry u
-                        where u.short_description = 'Unknown' limit 1),
-                      '')
-               from item2bundle ib
-               join bundle2bitstream bb on bb.bundle_id = ib.bundle_id
-               join bitstream b on b.uuid = bb.bitstream_id
-               left join bitstreamformatregistry f
-                      on f.bitstream_format_id = b.bitstream_format_id
-              where ib.item_id = i.uuid
-                and {_pierwsza("dc.title", "ib.bundle_id")} = 'ORIGINAL'
+             select b.uuid::text || ' ' || {mime}
+             {pliki_original}
               order by ib.bundle_id, bb.bitstream_order
-           )
+           ){dodatkowe}
       from item i where i.uuid = %(uuid)s
 """
+
+
+SQL = _sql()
+SQL_ZESTAWU = _sql(zestaw=True)
 
 
 # --- mapa dc.type → schema.org ------------------------------------------------
@@ -264,21 +301,35 @@ def typ_schema_org(typ):
 # --- składanie linków ---------------------------------------------------------
 
 
-def linki(uuid, dane):
-    """Lista (href, rel, type, profile) z wiersza ``SQL`` albo None (403/404)."""
-    if dane is None:
-        return None
-    wyszukiwalny, orcid, identyfikator, licencja, typ, pliki = dane
-    if not wyszukiwalny:
-        return None
-    ui = settings.DSPACE_UI_URL
-    sciezka = settings.DSPACE_SIGNPOSTING_PATH
-    zestaw = f"{ui}/{sciezka}/linksets/{uuid}"
-    linkset = [
+def _adresy_zestawu(uuid):
+    zestaw = (
+        f"{settings.DSPACE_UI_URL}/{settings.DSPACE_SIGNPOSTING_PATH}/linksets/{uuid}"
+    )
+    return [
         (zestaw, "linkset", "application/linkset", None),
         (zestaw + "/json", "linkset", "application/linkset+json", None),
     ]
-    if len(pliki) >= settings.DSPACE_SIGNPOSTING_LIMIT_PLIKOW:
+
+
+def _adres_describedby(uuid):
+    ui = settings.DSPACE_UI_URL
+    return f"{ui}/{settings.DSPACE_SIGNPOSTING_PATH}/describedby/{uuid}"
+
+
+def linki(uuid, dane, limit=True):
+    """Lista (href, rel, type, profile) z wiersza ``SQL`` albo None (403/404).
+
+    ``limit=False``: bez ``signposting.item.bitstreams.limit`` — tak DSpace
+    składa pierwszy zestaw w ``/linksets`` (``createLinksetNodesForMultipleLinksets``).
+    """
+    if dane is None:
+        return None
+    wyszukiwalny, orcid, identyfikator, licencja, typ, pliki = dane[:6]
+    if not wyszukiwalny:
+        return None
+    ui = settings.DSPACE_UI_URL
+    linkset = _adresy_zestawu(uuid)
+    if limit and len(pliki) >= settings.DSPACE_SIGNPOSTING_LIMIT_PLIKOW:
         return linkset
 
     wynik = []
@@ -289,7 +340,7 @@ def linki(uuid, dane):
         wynik.append((f"{ui}/bitstreams/{uuid_pliku}/download", "item", mime, None))
     wynik.append(
         (
-            f"{ui}/{sciezka}/describedby/{uuid}",
+            _adres_describedby(uuid),
             "describedby",
             settings.DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME,
             settings.DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE or None,
@@ -319,14 +370,151 @@ def formatuj(linki_):
     return ", ".join(czesci) or None
 
 
-def linki_rekordu(uuid):
-    """Linki z bazy: jedno zapytanie (``SQL``)."""
-    parametry = {
+# --- /signposting/links i /signposting/linksets -------------------------------
+
+
+def _parametry(uuid):
+    return {
         "uuid": uuid,
         "pola": POLA,
         "relacja": POLE_AUTORA.split(".", 1)[1],
     }
-    return linki(uuid, wiersz(SQL, parametry))
+
+
+def dane_zestawu(uuid):
+    """Wiersz ``SQL_ZESTAWU`` rekordu albo None (nie ma takiego rekordu)."""
+    return wiersz(SQL_ZESTAWU, _parametry(uuid))
+
+
+def publiczny(dane):
+    """Rekord, o którego linki anonim może pytać: READ i odkrywalny.
+
+    Tylko wtedy Turbo składa odpowiedź samo; resztę (401, 404, 500 DSpace'a)
+    zostawia REST-owi.
+    """
+    return (
+        dane is not None
+        and bool(dane[0])
+        and StanRekordu(dane[6]) == StanRekordu.PUBLICZNY
+    )
+
+
+def adres_rekordu(uuid, typ_encji):
+    """``FrontendUrlService.generateUrl(context, item)``.
+
+    DSpace bierze ``entityType`` z dokumentu Solr (pierwsza wartość
+    ``dspace.entity.type``); bez typu — ``/items/<uuid>``. Custom URL nie
+    wchodzi w grę.
+    """
+    ui = settings.DSPACE_UI_URL
+    if typ_encji and typ_encji.strip():
+        return f"{ui}/entities/{typ_encji.lower()}/{uuid}"
+    return f"{ui}/items/{uuid}"
+
+
+def zestawy(uuid, dane):
+    """Zestawy linków jak ``createLinksetNodesForMultipleLinksets``.
+
+    Lista (kotwica, linki): rekord (wszystkie procesory, bez limitu plików),
+    każdy plik ORIGINAL z prawem do metadanych (procesory plików w kolejności
+    klas: Linkset, ParentItem → ``collection``, Type) i procesor metadanych
+    (``describes``, kotwica = adres describedby).
+    """
+    adres = adres_rekordu(uuid, dane[7])
+    wynik = [(adres, linki(uuid, dane, limit=False))]
+    for plik in dane[8]:
+        if not plik["metadane"]:
+            continue
+        linki_pliku = [*_adresy_zestawu(uuid), (adres, "collection", "text/html", None)]
+        if plik["typ"] and plik["typ"].strip():
+            linki_pliku.append((typ_schema_org(plik["typ"]), "type", None, None))
+        kotwica = f"{settings.DSPACE_UI_URL}/bitstreams/{plik['uuid']}/download"
+        wynik.append((kotwica, linki_pliku))
+    wynik.append((_adres_describedby(uuid), [(adres, "describes", "text/html", None)]))
+    return wynik
+
+
+def _niepusty(tekst):
+    return bool(tekst and tekst.strip())
+
+
+def jako_linkset(zestawy_):
+    """``application/linkset`` jak ``LinksetRestMessageConverter.convert``."""
+    czesci = []
+    for kotwica, linki_ in zestawy_:
+        for href, rel, typ, profil in linki_:
+            link = f"<{href}> " if _niepusty(href) else ""
+            link += f'; rel="{rel}" '
+            if _niepusty(typ):
+                link += f'; type="{typ}" '
+            if _niepusty(kotwica):
+                link += f'; anchor="{kotwica}" '
+            if _niepusty(profil):
+                link += f'; profile="{profil}" '
+            czesci.append(link)
+    return ", ".join(czesci)
+
+
+# Kolejność pól klasy Linkset w JSON-ie DSpace'a (Jackson: pola w kolejności
+# deklaracji, „cite-as” z @JsonProperty na końcu, za „anchor”).
+POLA_ZESTAWU = (
+    "author",
+    "item",
+    "collection",
+    "type",
+    "license",
+    "linkset",
+    "describes",
+    "describedby",
+)
+
+
+def _json(obiekt):
+    return json.dumps(obiekt, ensure_ascii=False, separators=(",", ":"))
+
+
+def jako_linkset_json(zestawy_):
+    """``application/linkset+json`` jak ``LinksetRest`` (``LinksetMapper``)."""
+
+    def relacje(linki_, rel):
+        return [
+            {k: v for k, v in (("href", href), ("type", typ)) if v is not None}
+            for href, r, typ, _ in linki_
+            if r == rel
+        ]
+
+    wynik = []
+    for kotwica, linki_ in zestawy_:
+        zestaw = {}
+        for rel in POLA_ZESTAWU:
+            if lista := relacje(linki_, rel):
+                zestaw[rel] = lista
+        if linki_ and kotwica is not None:
+            zestaw["anchor"] = kotwica
+        if lista := relacje(linki_, "cite-as"):
+            zestaw["cite-as"] = lista
+        wynik.append(zestaw)
+    return _json({"linkset": wynik, "uniqueType": "core.linkset"})
+
+
+def jako_links_json(linki_):
+    """JSON ``/signposting/links`` jak lista ``TypedLinkRest`` (NON_EMPTY)."""
+    wynik = []
+    for href, rel, typ, profil in linki_:
+        link = {"href": href} if href else {}
+        link["rel"] = rel
+        if typ:
+            link["type"] = typ
+        if profil:
+            link["profile"] = profil
+        link["uniqueType"] = f"core.{'null' if typ is None else typ}"
+        wynik.append(link)
+    return _json(wynik)
+
+
+def linki_rekordu(uuid):
+    """Linki z bazy: jedno zapytanie (``SQL``)."""
+    return linki(uuid, wiersz(SQL, _parametry(uuid)))
 
 
 def naglowek_link(uuid):
