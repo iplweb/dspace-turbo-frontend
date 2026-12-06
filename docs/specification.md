@@ -365,7 +365,7 @@ goes stale by itself:
   uncached page: strong `ETag` uncompressed, weak when compressed, `Vary:
   Accept-Encoding` from 200 bytes, `304` with the strong `ETag`, bodies under
   200 bytes or that gzip does not shrink left uncompressed. Responses that
-  set a cookie are not cached.
+  set a cookie are not cached. Byte layout and key: `docs/page-cache-format.md`.
 - Diagnostic header `X-Turbo-Cache: hit|miss`.
 - Not cached: redirects to the panel, 404s, responses with a Solr error.
 - Viewevents (chapter 8) are sent **on a cache hit too**: the view's
