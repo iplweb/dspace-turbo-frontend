@@ -4,7 +4,7 @@
 <meta name="{{ nazwa }}" content="{{ wartosc }}">{% endfor %}
 <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ rekord.sciezka }}">{% endblock %}
 {% block tresc %}
-{% include "turbo/_okruszki.html" %}
+{% include "turbo/_okruszki.html" with okruszki=rekord.okruszki biezaca=rekord.nazwa %}
 {% include "turbo/_wersja_uwaga.html" %}
 {% if typ_rekordu %}<span class="typ">{{ typ_rekordu }}</span>{% endif %}
 <h1>{{ rekord.nazwa }}</h1>

@@ -1,6 +1,7 @@
 {% extends "turbo/base.html" %}{% load i18n turbo %}
 {% block tytul %}{% tekst_angulara "communityList.tabTitle" domyslna="Community List" %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block tresc %}
+{% tekst_angulara "communityList.breadcrumbs" domyslna="Community List" as t %}{% include "turbo/_okruszki.html" with biezaca=t %}
 <h1>{% tekst_angulara "communityList.title" domyslna="List of Communities" %}</h1>
 {% include "turbo/_drzewo_zbiorow.html" with wezly=zbiory %}
 {% endblock %}

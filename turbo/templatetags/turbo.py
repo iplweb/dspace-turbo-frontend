@@ -167,6 +167,21 @@ def typ(nazwa):
     return typ_encji(nazwa)
 
 
+@register.filter
+def klucz(slownik, nazwa):
+    """``slownik|klucz:"data-ap-recent"`` — klucze z myślnikiem."""
+    return slownik.get(nazwa) if slownik else None
+
+
+@register.filter
+def plakietka_typu(nazwa):
+    """Plakietka typu nad tytułem wiersza wyników (ds-type-badge Angulara):
+    <typ>.listelement.badge, dla pozycji bez typu encji „Item”."""
+    if not nazwa:
+        return angular("item.listelement.badge", "Item")
+    return angular(f"{nazwa.lower()}.listelement.badge", typ_encji(nazwa))
+
+
 # --- obrazy w kilku rozmiarach (turbo/obrazy.py) ---------------------------------
 
 

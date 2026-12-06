@@ -58,6 +58,15 @@ PATTERNS = [
     re.compile(r"^communityList\.(?:title|tabTitle)$"),
     re.compile(r"^nav\.(?:search|search\.button|language)$"),
     re.compile(r"^item\.page\.bitstreams\.primary$"),
+    # Wiersze wyników (ds-type-badge, ds-truncatable, ds-thumbnail), okruszki, zakres, RSS.
+    re.compile(r"^[a-z]+\.listelement\.badge$"),
+    re.compile(r"^item\.truncatable-part\.show-(?:more|less)$"),
+    re.compile(r"^thumbnail\.default\.(?:placeholder|alt)$"),
+    re.compile(r"^(?:home|search|communityList|statistics)\.breadcrumbs$"),
+    re.compile(r"^browse\.metadata\.\w+\.breadcrumbs$"),
+    re.compile(r"^info\.[\w-]+\.breadcrumbs$"),
+    re.compile(r"^search\.form\.scope\.all$"),
+    re.compile(r"^feed\.description$"),
 ]
 
 

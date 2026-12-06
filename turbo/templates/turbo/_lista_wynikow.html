@@ -1,12 +1,13 @@
-{% load i18n turbo %}
-{# Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
+{% load i18n turbo %}{# Wiersz wyniku jak ds-item-search-result-list-element w Angularze: miniatura po lewej (albo zastępnik), plakietka typu, tytuł, „(wydawca, rok) autorzy” w jednej linii i skrót opisu w trzech; „Pokaż więcej” rozwija (skrypt w base.html; bez JS pełny tekst). Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
+{% tekst_angulara "item.truncatable-part.show-more" domyslna="Show more" as t_wiecej %}{% tekst_angulara "item.truncatable-part.show-less" domyslna="Collapse" as t_mniej %}
 <ul class="wyniki" hx-boost="false">
-{% for r in wyniki %}<li{% if r.miniatura %} class="z-miniatura"{% endif %}>
-{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="64" loading="lazy">{% else %}<span class="bez-miniatury" aria-hidden="true">{% translate "No Thumbnail Available" %}</span>{% endif %}
-<div>
-{% if r.typ %}<span class="typ">{{ r.typ|typ }}</span> {% endif %}<a href="{{ r.sciezka }}">{{ r.nazwa }}</a>
-{% if r.autorzy or r.data %}<p class="cichy">{{ r.autorzy|slice:":5"|join:"; " }}{% if r.autorzy|length > 5 %} {% translate "et al." %}{% endif %}{% if r.autorzy and r.data %} · {% endif %}{{ r.data|default:"" }}</p>{% endif %}
-{% if r.abstrakt %}<p class="skrot">{{ r.abstrakt|truncatewords:40 }}</p>{% endif %}
+{% for r in wyniki %}<li class="wynik">
+<a class="wynik-miniatura" href="{{ r.sciezka }}" tabindex="-1" aria-hidden="true">{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="210" height="297" loading="lazy">{% else %}<span class="bez-miniatury">{% tekst_angulara "thumbnail.default.placeholder" domyslna="No Thumbnail Available" %}</span>{% endif %}</a>
+<div class="wynik-tresc">
+<span class="typ">{{ r.typ|plakietka_typu }}</span>
+<a class="wynik-tytul" href="{{ r.sciezka }}">{{ r.nazwa }}</a>
+{% if r.wydawca or r.data or r.autorzy %}<div class="wynik-meta" data-zwin="1" data-wiecej="{{ t_wiecej }}" data-mniej="{{ t_mniej }}">{% if r.wydawca or r.data %}({% if r.wydawca %}<span class="wynik-wydawca">{{ r.wydawca }}</span>{% endif %}{% if r.wydawca and r.data %}, {% endif %}{% if r.data %}<span class="wynik-data">{{ r.data }}</span>{% endif %}) {% endif %}{{ r.autorzy|join:"; " }}</div>{% endif %}
+{% if r.abstrakt %}<div class="skrot" data-zwin="3" data-wiecej="{{ t_wiecej }}" data-mniej="{{ t_mniej }}">{{ r.abstrakt }}</div>{% endif %}
 </div>
 </li>{% empty %}<li class="pusto">{% translate "Nothing found." %}</li>{% endfor %}
 </ul>

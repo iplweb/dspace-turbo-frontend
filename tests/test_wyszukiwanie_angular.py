@@ -136,3 +136,32 @@ def test_plik_glowny_z_plakietka(klient):
     assert html.count('class="plakietka plakietka-glowna">Primary</span>') == 1
     pelna = klient.get(f"{odp.request['PATH_INFO']}/full").content.decode()
     assert 'plakietka-glowna">' not in pelna  # jak Angular: tylko prosta strona
+
+
+def test_wiersz_wyniku_jak_angular(klient):
+    """Wiersz wyniku: miniatura albo zastępnik, plakietka typu, tytuł, meta,
+    skrót do rozwinięcia (ds-item-search-result-list-element)."""
+    html = _html(klient, "/search")
+    wiersz = html.split('<li class="wynik">')[1].split("</li>")[0]
+    assert 'class="wynik-miniatura"' in wiersz
+    assert re.search(r'<span class="typ">[^<]+</span>', wiersz)
+    assert 'class="wynik-tytul"' in wiersz
+    if 'class="skrot"' in wiersz:
+        assert 'data-zwin="3"' in wiersz
+
+
+def test_okruszki_na_wyszukiwaniu(klient):
+    """Okruszki „Strona główna › Szukaj” jak ds-breadcrumbs."""
+    html = _html(klient, "/search")
+    okruszki = html.split('class="okruszki"')[1].split("</ol>")[0]
+    assert '<a href="/home">Home</a>' in okruszki
+    assert '<li aria-current="page" title="Search">Search</li>' in okruszki
+
+
+def test_wybor_zakresu_przy_polu(klient):
+    """Lista „All of DSpace” + zbiory i kolekcje ustawia parametr scope."""
+    html = _html(klient, "/search")
+    assert '<select class="zakres" name="scope"' in html
+    assert re.search(r'<option value="[0-9a-f-]{36}">', html)
+    # W zakładce zbioru zakres jest stały (ukryte pole), bez listy.
+    assert 'type="hidden" name="scope"' not in html

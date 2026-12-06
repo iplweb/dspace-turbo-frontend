@@ -45,6 +45,7 @@
 </aside>
 <div class="tresc">
 <form class="szukaj-glowne" action="{{ akcja }}" method="get">
+{% if zakresy is not None %}<select class="zakres" name="scope" aria-label="{% tekst_angulara "search.form.scope.all" domyslna="All of DSpace" %}"><option value="">{% tekst_angulara "search.form.scope.all" domyslna="All of DSpace" %}</option>{% for u, nazwa in zakresy %}<option value="{{ u }}"{% if u == scope %} selected{% endif %}>{{ nazwa }}</option>{% endfor %}</select>{% endif %}
 <input type="search" name="query" value="{{ zapytanie }}" placeholder="{% if scope %}{% translate "Search within this scope" %}{% else %}{% tekst_angulara "search.search-form.placeholder" domyslna="Search the repository ..." %}{% endif %}" aria-label="{% translate "Search" %}">
 {% for k, v in ukryte %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
 <button><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6.5 1a5.5 5.5 0 0 1 4.38 8.83l3.9 3.9-1.06 1.06-3.9-3.9A5.5 5.5 0 1 1 6.5 1zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg> {% tekst_angulara "search.form.search" domyslna="Search" %}</button>
@@ -52,7 +53,7 @@
 {% if filtry %}<p class="filtry">{% for f, url in filtry %}<a class="filtr" href="{{ url }}" rel="nofollow" title="{% translate "Remove filter" %}">{{ f.nazwa|etykieta_filtra }}: {{ f.etykieta|wartosc_fasety:f.nazwa }} ×</a>{% endfor %}</p>{% endif %}
 {% if not kontener %}<h1 class="wyniki-naglowek">{% tekst_angulara "search.results.head" domyslna="Search Results" %}</h1>{% endif %}
 <div class="pasek">
-<span>{% if paginacja.razem %}{{ pokazane }}{% else %}{% translate "No results" %}{% endif %}</span>{% slot "wyniki" %}
+<span>{% if paginacja.razem %}{{ pokazane }}{% else %}{% translate "No results" %}{% endif %}</span><span class="pasek-akcje">{% slot "wyniki" %}{% if kanal %}<a class="rss" href="{{ kanal }}" target="_blank" rel="noopener noreferrer nofollow" title="{% tekst_angulara "feed.description" domyslna="Syndication feed" %}" aria-label="{% tekst_angulara "feed.description" domyslna="Syndication feed" %}">{% ikona "square-rss" %}</a>{% endif %}</span>
 </div>
 {% if widok == "grid" %}{% include "turbo/_siatka_wynikow.html" %}{% else %}{% include "turbo/_lista_wynikow.html" %}{% endif %}
 {% include "turbo/_paginacja.html" %}

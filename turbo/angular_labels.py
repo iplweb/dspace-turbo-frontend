@@ -8,29 +8,108 @@ from django.utils.translation import pgettext_lazy
 
 LABELS = {
     "browse.metadata.author": pgettext_lazy("browse.metadata.author", "Author"),
+    "browse.metadata.author.breadcrumbs": pgettext_lazy(
+        "browse.metadata.author.breadcrumbs", "Browse by Author"
+    ),
     "browse.metadata.dateissued": pgettext_lazy(
         "browse.metadata.dateissued", "Issue Date"
+    ),
+    "browse.metadata.dateissued.breadcrumbs": pgettext_lazy(
+        "browse.metadata.dateissued.breadcrumbs", "Browse by Date"
     ),
     "browse.metadata.map": pgettext_lazy(
         "browse.metadata.map", "Browse by Geolocation"
     ),
+    "browse.metadata.map.breadcrumbs": pgettext_lazy(
+        "browse.metadata.map.breadcrumbs", "Browse by Geolocation"
+    ),
+    "browse.metadata.nsi.breadcrumbs": pgettext_lazy(
+        "browse.metadata.nsi.breadcrumbs", "Browse by Norwegian Science Index"
+    ),
     "browse.metadata.srsc": pgettext_lazy("browse.metadata.srsc", "Subject Category"),
+    "browse.metadata.srsc.breadcrumbs": pgettext_lazy(
+        "browse.metadata.srsc.breadcrumbs", "Browse by Subject Category"
+    ),
     "browse.metadata.subject": pgettext_lazy("browse.metadata.subject", "Subject"),
+    "browse.metadata.subject.breadcrumbs": pgettext_lazy(
+        "browse.metadata.subject.breadcrumbs", "Browse by Subject"
+    ),
     "browse.metadata.title": pgettext_lazy("browse.metadata.title", "Title"),
+    "browse.metadata.title.breadcrumbs": pgettext_lazy(
+        "browse.metadata.title.breadcrumbs", "Browse by Title"
+    ),
+    "collection.listelement.badge": pgettext_lazy(
+        "collection.listelement.badge", "Collection"
+    ),
+    "community.listelement.badge": pgettext_lazy(
+        "community.listelement.badge", "Community"
+    ),
+    "communityList.breadcrumbs": pgettext_lazy(
+        "communityList.breadcrumbs", "Community List"
+    ),
     "communityList.tabTitle": pgettext_lazy("communityList.tabTitle", "Community List"),
     "communityList.title": pgettext_lazy("communityList.title", "List of Communities"),
+    "dataset.listelement.badge": pgettext_lazy("dataset.listelement.badge", "Dataset"),
+    "embargo.listelement.badge": pgettext_lazy(
+        "embargo.listelement.badge", "Embargo until {date}"
+    ),
+    "feed.description": pgettext_lazy("feed.description", "Syndication feed"),
+    "home.breadcrumbs": pgettext_lazy("home.breadcrumbs", "Home"),
+    "iiif.listelement.badge": pgettext_lazy("iiif.listelement.badge", "Image Media"),
+    "iiifsearchable.listelement.badge": pgettext_lazy(
+        "iiifsearchable.listelement.badge", "Document Media"
+    ),
+    "info.accessibility-settings.breadcrumbs": pgettext_lazy(
+        "info.accessibility-settings.breadcrumbs", "Accessibility settings"
+    ),
+    "info.coar-notify-support.breadcrumbs": pgettext_lazy(
+        "info.coar-notify-support.breadcrumbs", "COAR Notify Support"
+    ),
+    "info.end-user-agreement.breadcrumbs": pgettext_lazy(
+        "info.end-user-agreement.breadcrumbs", "End User Agreement"
+    ),
+    "info.feedback.breadcrumbs": pgettext_lazy("info.feedback.breadcrumbs", "Feedback"),
+    "info.privacy.breadcrumbs": pgettext_lazy(
+        "info.privacy.breadcrumbs", "Privacy Statement"
+    ),
+    "item.listelement.badge": pgettext_lazy("item.listelement.badge", "Item"),
     "item.page.bitstreams.primary": pgettext_lazy(
         "item.page.bitstreams.primary", "Primary"
+    ),
+    "item.truncatable-part.show-less": pgettext_lazy(
+        "item.truncatable-part.show-less", "Collapse"
+    ),
+    "item.truncatable-part.show-more": pgettext_lazy(
+        "item.truncatable-part.show-more", "Show more"
+    ),
+    "journal.listelement.badge": pgettext_lazy("journal.listelement.badge", "Journal"),
+    "journalissue.listelement.badge": pgettext_lazy(
+        "journalissue.listelement.badge", "Journal Issue"
+    ),
+    "journalvolume.listelement.badge": pgettext_lazy(
+        "journalvolume.listelement.badge", "Journal Volume"
     ),
     "nav.language": pgettext_lazy("nav.language", "Language switch"),
     "nav.search": pgettext_lazy("nav.search", "Search"),
     "nav.search.button": pgettext_lazy("nav.search.button", "Submit search"),
+    "none.listelement.badge": pgettext_lazy("none.listelement.badge", "Item"),
+    "orgunit.listelement.badge": pgettext_lazy(
+        "orgunit.listelement.badge", "Organizational Unit"
+    ),
     "pagination.showing.detail": pgettext_lazy(
         "pagination.showing.detail", "{range} of {total}"
     ),
     "pagination.showing.label": pgettext_lazy(
         "pagination.showing.label", "Now showing "
     ),
+    "person.listelement.badge": pgettext_lazy("person.listelement.badge", "Person"),
+    "project.listelement.badge": pgettext_lazy(
+        "project.listelement.badge", "Research Project"
+    ),
+    "publication.listelement.badge": pgettext_lazy(
+        "publication.listelement.badge", "Publication"
+    ),
+    "search.breadcrumbs": pgettext_lazy("search.breadcrumbs", "Search"),
     "search.filters.access_status.embargo": pgettext_lazy(
         "search.filters.access_status.embargo", "Embargoed access"
     ),
@@ -348,6 +427,7 @@ LABELS = {
     "search.filters.search.submit": pgettext_lazy(
         "search.filters.search.submit", "Submit"
     ),
+    "search.form.scope.all": pgettext_lazy("search.form.scope.all", "All of DSpace"),
     "search.form.search": pgettext_lazy("search.form.search", "Search"),
     "search.results.head": pgettext_lazy("search.results.head", "Search Results"),
     "search.results.view-result": pgettext_lazy("search.results.view-result", "View"),
@@ -411,4 +491,9 @@ LABELS = {
     ),
     "sorting.score.ASC": pgettext_lazy("sorting.score.ASC", "Least Relevant"),
     "sorting.score.DESC": pgettext_lazy("sorting.score.DESC", "Most Relevant"),
+    "statistics.breadcrumbs": pgettext_lazy("statistics.breadcrumbs", "Statistics"),
+    "thumbnail.default.alt": pgettext_lazy("thumbnail.default.alt", "Thumbnail Image"),
+    "thumbnail.default.placeholder": pgettext_lazy(
+        "thumbnail.default.placeholder", "No Thumbnail Available"
+    ),
 }

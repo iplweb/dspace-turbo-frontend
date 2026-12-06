@@ -3,7 +3,7 @@
 {% block meta %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ strona.sciezka }}">{% if biezaca != "search" %}
 <meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
 {% block tresc %}
-{% if strona.okruszki %}<ol class="okruszki">{% for k in strona.okruszki %}<li><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></li>{% endfor %}</ol>{% endif %}
+{% include "turbo/_okruszki.html" with okruszki=strona.okruszki biezaca=strona.nazwa %}
 <header class="kontener-naglowek">
 <span class="typ">{% if strona.rodzaj == "communities" %}{% translate "Community" %}{% else %}{% translate "Collection" %}{% endif %}</span>
 <h1>{{ strona.nazwa }}</h1>

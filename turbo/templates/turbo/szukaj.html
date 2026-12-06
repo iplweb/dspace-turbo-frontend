@@ -2,5 +2,6 @@
 {% block tytul %}{% if zapytanie %}{{ zapytanie }} · {% endif %}{% translate "Search" %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block tresc %}
+{% tekst_angulara "search.breadcrumbs" domyslna="Search" as t %}{% include "turbo/_okruszki.html" with biezaca=t %}
 {% include "turbo/_wyszukiwanie.html" %}
 {% endblock %}
