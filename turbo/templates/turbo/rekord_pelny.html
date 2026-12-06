@@ -2,7 +2,8 @@
 {% block tytul %}{{ rekord.nazwa }} · {% translate "full item page" %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}{% for nazwa, wartosc in meta_tagi %}
 <meta name="{{ nazwa }}" content="{{ wartosc }}">{% endfor %}
-<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ rekord.sciezka }}">{% endblock %}
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ rekord.sciezka }}">{% if znacznik_odslony %}
+<meta name="turbo-odslona" content="{{ znacznik_odslony }}">{% endif %}{% endblock %}
 {% block tresc %}
 {% include "turbo/_okruszki.html" with okruszki=rekord.okruszki biezaca=rekord.nazwa %}
 {% include "turbo/_wersja_uwaga.html" %}

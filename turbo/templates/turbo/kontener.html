@@ -1,7 +1,8 @@
 {% extends "turbo/base.html" %}{% load i18n turbo %}
 {% block tytul %}{{ strona.nazwa }} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ strona.sciezka }}">{% if biezaca != "search" %}
-<meta name="robots" content="noindex,follow">{% endif %}{% endblock %}
+<meta name="robots" content="noindex,follow">{% endif %}{% if znacznik_odslony %}
+<meta name="turbo-odslona" content="{{ znacznik_odslony }}">{% endif %}{% endblock %}
 {% block tresc %}
 {% include "turbo/_okruszki.html" with okruszki=strona.okruszki biezaca=strona.nazwa %}
 <header class="kontener-naglowek">

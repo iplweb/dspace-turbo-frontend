@@ -3,7 +3,7 @@ from functools import lru_cache
 from django.conf import settings
 from django.contrib.staticfiles import finders
 
-from turbo import alert, branding, menu, obrazy, wyglad
+from turbo import alert, branding, menu, obrazy, spekulacje, wyglad
 from turbo.wyglad import motyw as M
 from turbo.wyglad.nazwy import nazwa_zestawu
 
@@ -27,6 +27,7 @@ def turbo(request):
         # Nazwy włączonych wtyczek: szablon (np. stopka) pokazuje to, co od
         # nich zależy, tylko gdy są.
         "wtyczki_wlaczone": {w.nazwa for w in settings.TURBO_WTYCZKI},
+        "reguly_spekulacji": spekulacje.reguly(),
         # Logo i favicon z site/branding/ (TURBO_SITE_DIR) albo z motywu.
         "logo": logo,
         # Rastrowe logo w rozmiarze 1× i 2× wysokości z header.logoHeight.

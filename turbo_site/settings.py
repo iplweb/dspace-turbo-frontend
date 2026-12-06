@@ -212,6 +212,12 @@ DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip(
 DSPACE_ASSETSTORE_DIR = _env("DSPACE_ASSETSTORE_DIR", "")
 # Odsłony do statystyk DSpace'a (viewevents).
 TURBO_STATYSTYKI = _env("TURBO_STATYSTYKI", "1") == "1"
+# Speculation Rules (turbo/spekulacje.py): kiedy przeglądarka renderuje
+# następną stronę z wyprzedzeniem — "moderate" (najechanie na link),
+# "conservative" (wciśnięcie), "eager"; "0" wyłącza.
+TURBO_SPEKULACJE = _env("TURBO_SPEKULACJE", "moderate")
+if TURBO_SPEKULACJE == "0":
+    TURBO_SPEKULACJE = ""
 # Ufaj X-Forwarded-For (tylko za własnym proxy, np. Caddy).
 TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
 # Wygląd (turbo/wyglad, docs/appearance.md): "panel" = pole Site
@@ -335,3 +341,26 @@ DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1
 # --- wtyczki -------------------------------------------------------------------
 # Ustawienia z USTAWIENIA każdej włączonej wtyczki: wartość z .env albo domyślna.
 globals().update(_wtyczki.ustawienia(TURBO_WTYCZKI, os.environ, set(globals())))
+
+# --- Signposting ---------------------------------------------------------------
+# Nagłówek Link stron rekordów (turbo/signposting.py): "baza" (domyślnie, bez
+# REST-a), "rest" (GET /server/signposting/links/<uuid>, do porównań i gdy
+# signposting.xml DSpace'a jest zmieniony) albo "0" (signposting.enabled=false).
+TURBO_SIGNPOSTING = _env("TURBO_SIGNPOSTING", "baza")
+if TURBO_SIGNPOSTING not in ("baza", "rest", "0"):
+    raise ImproperlyConfigured("TURBO_SIGNPOSTING: baza, rest albo 0")
+# signposting.cfg DSpace'a
+DSPACE_SIGNPOSTING_PATH = _env("DSPACE_SIGNPOSTING_PATH", "signposting")
+DSPACE_SIGNPOSTING_LIMIT_PLIKOW = int(
+    _env("DSPACE_SIGNPOSTING_ITEM_BITSTREAMS_LIMIT", "10")
+)
+DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME = _env(
+    "DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME_TYPE", "application/vnd.datacite.datacite+xml"
+)
+DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE = _env(
+    "DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE", ""
+)
+# Własna mapa dc.type → schema.org (plik .properties jak
+# config/crosswalks/signposting/mapConverter-dspace-to-schema-org-uri.properties);
+# pusto = mapa z DSpace'a 10 wbudowana w Turbo.
+DSPACE_SIGNPOSTING_TYPE_MAP = _env("DSPACE_SIGNPOSTING_TYPE_MAP", "")

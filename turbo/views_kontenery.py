@@ -14,7 +14,7 @@ from django.http import Http404
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 
-from turbo import kontenery, rest, solr
+from turbo import kontenery, rest, solr, spekulacje
 from turbo.baza import wiersz
 from turbo.cache import cache_strony
 from turbo.menu import ETYKIETY_INDEKSOW
@@ -90,6 +90,9 @@ def _kontener(request, rodzaj, uuid, sekcja="search", indeks=None):
     kontekst = {
         "strona": strona,
         "kontener": True,
+        "znacznik_odslony": spekulacje.znacznik_odslony(
+            strona.uuid, strona.typ_angulara
+        ),
         "zakladki": _zakladki(strona),
         "biezaca": f"browse/{indeks}" if indeks else sekcja,
     }
@@ -121,6 +124,11 @@ def kontener(request, rodzaj, uuid, sekcja="search", indeks=None):
     odpowiedz = _kontener(request, rodzaj, uuid, sekcja=sekcja, indeks=indeks)
     # Angular liczy odsłonę zbioru na każdej zakładce (viewTrackerResolver).
     cel = getattr(odpowiedz, "turbo_odslona", None)
-    if cel and odpowiedz.status_code in (200, 304) and request.method == "GET":
+    if (
+        cel
+        and odpowiedz.status_code in (200, 304)
+        and request.method == "GET"
+        and not spekulacje.z_wyprzedzeniem(request)
+    ):
         rest.zarejestruj_odslone(request, cel[0], typ=cel[1])
     return odpowiedz

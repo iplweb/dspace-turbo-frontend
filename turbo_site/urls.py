@@ -56,6 +56,7 @@ urlpatterns = [
     path("__turbo__/zdrowie", views.zdrowie, name="zdrowie"),
     path("__turbo__/jezyk", jezyk.ustaw_jezyk, name="jezyk"),
     path("__turbo__/tryb", views_wyglad.tryb, name="tryb"),
+    path("__turbo__/odslona", views.odslona, name="odslona"),
     path(
         "__turbo__/branding/<str:nazwa>.<str:skrot>.<str:rozszerzenie>",
         branding.serwuj,

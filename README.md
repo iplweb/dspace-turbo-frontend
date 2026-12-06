@@ -208,12 +208,12 @@ DSpace and should catch most changes, but only on the demo data.
 | Appearance: colours, presets, layouts | `turbo/wyglad/` | dspace-iplweb `engine/` (`render.ts`, `color.ts`, `palette.ts`, `theme.model.ts`, `validate.ts`) | `test_wyglad.py` (vectors exported from the engine) |
 | News | `turbo/aktualnosci.py` | dspace-iplweb `news.model.ts`, `dspace.cms.news` | `test_aktualnosci.py` |
 | Logo, favicon, banner | `turbo/branding.py` | dspace-iplweb site directory rules (`docs/site.md`) | `test_uklady.py` |
+| Signposting `Link` header of item pages | `turbo/signposting.py` | DSpace's item signposting processors and `signposting.cfg` (`TURBO_SIGNPOSTING=rest` falls back to REST) | `test_signposting.py` (every item vs REST) |
 | Page cache invalidation | `turbo/cache.py` | which DSpace columns change on edit (`last_modified` etc.) | `test_widoki.py` (`test_cache_strony`) |
 | Database schema as a whole | all SQL | DSpace's Flyway migrations: table and column names Turbo queries | the whole suite |
 
-Turbo still asks DSpace REST for file downloads, view events, the system-wide
-alert and (until it is built from the database) Signposting headers; those
-follow DSpace automatically.
+Turbo still asks DSpace REST for file downloads, view events and the
+system-wide alert; those follow DSpace automatically.
 
 ## How it works
 
@@ -224,10 +224,20 @@ follow DSpace automatically.
   the compose overlay it connects over a Unix socket only.
 - **Search and browse:** Turbo queries DSpace's Solr `search` core with the
   same discovery configuration as DSpace. It uses the REST API only for file
-  downloads, view statistics and Signposting headers.
+  downloads and view statistics. Signposting `Link` headers are built from
+  the database, identical to DSpace's (`TURBO_SIGNPOSTING=rest` asks REST
+  instead).
 - **Cache:** Turbo caches whole pages. Each cache key goes stale by itself
   when an item changes or an embargo ends. In production, use Redis
   (`TURBO_CACHE_URL`), so that all workers share one cache.
+- **Instant navigation:** pages carry Speculation Rules, so Chrome and Edge
+  render the next page in the background as soon as the reader hovers over a
+  link (or presses on it). Links to files, the panel and htmx-swapped areas are
+  left out. A page rendered ahead of time does not count as a view until the
+  reader actually opens it: the server skips requests marked
+  `Sec-Purpose: prefetch`, and the page reports the view itself on opening.
+  `TURBO_SPEKULACJE` sets when to start (`moderate` by default,
+  `conservative`, `eager`, or `0` to turn it off).
 
 ## Getting started
 
