@@ -166,6 +166,8 @@ first click) a list of citations in every configured style, each with a "Copy"
 button, and links to BibTeX and RIS files. Without JavaScript the button leads
 to `/__turbo__/cytowania/<uuid>`, a normal page with the same content.
 
+![The citation window on an item page, Polish interface](images/plugin-cytowania.webp)
+
 ```
 TURBO_WTYCZKI=cytowania
 # optional; the default:
