@@ -195,10 +195,38 @@ TURBO_APPEARANCE_FILE = str(
 TURBO_SITE_DIR = (
     str((BASE_DIR / _env("TURBO_SITE_DIR")).resolve()) if _env("TURBO_SITE_DIR") else ""
 )
+# Zapisywalny katalog na mniejsze warianty banera, logo i favicony
+# (turbo/obrazy.py); katalog witryny jest tylko do odczytu. Puste = oryginały.
+TURBO_MEDIA_CACHE_DIR = str(
+    (BASE_DIR / _env("TURBO_MEDIA_CACHE_DIR", "media-cache")).resolve()
+    if _env("TURBO_MEDIA_CACHE_DIR", "media-cache")
+    else ""
+)
+
+
+def _liczba(nazwa, domyslna):
+    """Liczba >= 0 ze zmiennej; zła wartość nie blokuje startu (domyślna)."""
+    tekst = _env(nazwa, str(domyslna)).strip()
+    try:
+        wartosc = int(tekst)
+    except ValueError:
+        wartosc = -1
+    if wartosc < 0:
+        import logging
+
+        logging.getLogger("turbo").warning(
+            "%s=%r to nie liczba >= 0, używam %s", nazwa, tekst, domyslna
+        )
+        return domyslna
+    return wartosc
+
+
 # Strona główna: ile aktualności i ostatnich rekordów (homePage.news.pageSize
-# i homePage.recentSubmissions.pageSize w Angularze; 0 = bez bloku).
-TURBO_HOME_NEWS = int(_env("TURBO_HOME_NEWS", "5"))
-TURBO_HOME_RECENT = int(_env("TURBO_HOME_RECENT", "5"))
+# i homePage.recentSubmissions.pageSize w Angularze; 0 = bez bloku) oraz zbiorów
+# na stronę listy zbiorów (homePage.topLevelCommunityList.pageSize).
+TURBO_HOME_NEWS = _liczba("TURBO_HOME_NEWS", 5)
+TURBO_HOME_RECENT = _liczba("TURBO_HOME_RECENT", 5)
+TURBO_HOME_COMMUNITIES = _liczba("TURBO_HOME_COMMUNITIES", 5) or 5
 # Wybór zestawu przez odwiedzających (do pokazów), domyślnie wyłączony.
 TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).

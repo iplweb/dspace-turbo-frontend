@@ -23,6 +23,7 @@ from turbo.wyglad.kolory import (
     lighten,
     mix,
     readable_hsl,
+    shade,
     solid_fill,
     tekst_na,
     z_alfa,
@@ -116,6 +117,9 @@ def kolory_pochodne(motyw, tryb):
         "bannerLink": _link_na_banerze(
             c["accent"], flatten(c["bannerOverlay"], "#000000")
         ),
+        # Menu po najechaniu (navHoverBg/navTextHover w render.ts).
+        "navHoverBg": shade(c["navBg"], 0.06),
+        "navTextHover": readable_hsl(c["navText"], shade(c["navBg"], 0.06)),
         "heroBg": darken(c["background"], 0.35)
         if dark
         else mix(c["surface"], c["text"], 0.88),
@@ -170,6 +174,13 @@ def pary_kontrastu(motyw, tryb):
         ("banner links", d["bannerLink"], d["bannerFlat"]),
         ("plain banner text", d["fillText"], d["fill"]),
         ("split banner text", d["text"], d["surface"]),
+        # Nagłówki z tekstu banera (np. <h2> nad tytułem) mają kolor tekstu
+        # banera (style.css: .baner :is(h1,…,h6){color:inherit}), nie --cichy.
+        ("banner headings", d["bannerText"], d["bannerFlat"]),
+        ("plain banner headings", d["fillText"], d["fill"]),
+        ("split banner headings", d["text"], d["surface"]),
+        ("menu bar (centered header, mega menu)", d["navText"], d["navBg"]),
+        ("mega menu (hover)", d["navTextHover"], d["navHoverBg"]),
     ]
     return [Para(co, t, b, 4.5) for co, t, b in pary] + [
         Para("accent bar against the header (non-text)", d["accent"], d["headerBg"], 1)
@@ -214,6 +225,8 @@ def _zmienne_trybu(motyw, tryb):
         "--baner-tlo": d["bannerOverlay"],
         "--baner-link": d["bannerLink"],
         "--hero-tlo": d["heroBg"],
+        "--menu-hover-tlo": d["navHoverBg"],
+        "--menu-hover-tekst": d["navTextHover"],
     }
     blok = ";".join(f"{k}:{v}" for k, v in zmienne.items())
     return f':root:where([data-bs-theme="{tryb}"]){{{blok};color-scheme:{tryb}}}'
@@ -289,6 +302,8 @@ def renderuj(motyw):
         atrybuty["data-ap-toggle"] = ""
     if motyw["header"]["sticky"]:
         atrybuty["data-ap-sticky"] = ""
+    if motyw["header"]["megaMenu"]:
+        atrybuty["data-ap-mega"] = ""
     if not motyw["results"]["thumbnails"]:
         atrybuty["data-ap-no-thumbnails"] = ""
     return Wyglad("\n".join(css), atrybuty, czcionki_do_pobrania(motyw), ostrzezenia)

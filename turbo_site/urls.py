@@ -3,6 +3,7 @@ from django.urls import path, re_path
 from turbo import (
     branding,
     jezyk,
+    obrazy,
     views,
     views_aktualnosci,
     views_info,
@@ -56,6 +57,11 @@ urlpatterns = [
         "__turbo__/branding/<str:nazwa>.<str:skrot>.<str:rozszerzenie>",
         branding.serwuj,
         name="branding",
+    ),
+    path(
+        "__turbo__/obraz/<str:nazwa>.<str:skrot>.<int:szerokosc>.<str:format>",
+        obrazy.serwuj,
+        name="obraz",
     ),
     path("news", views_aktualnosci.lista, name="aktualnosci"),
     path("news/<slug:adres>", views_aktualnosci.wpis, name="aktualnosc"),

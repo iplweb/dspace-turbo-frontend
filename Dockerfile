@@ -21,6 +21,8 @@ WORKDIR /app
 # więc Turbo loguje się wyłącznie rolą dspace_turbo z hasłem.
 RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin turbo
 COPY --from=budowa /app /app
+# Mniejsze warianty banera i logo (turbo/obrazy.py): jedyny katalog z zapisem.
+RUN mkdir -p /app/media-cache && chown turbo /app/media-cache
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 TURBO_STATIC_ROOT=/app/staticroot
 USER turbo
 EXPOSE 8000

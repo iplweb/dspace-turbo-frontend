@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:17+0100\n"
+"POT-Creation-Date: 2026-12-06 01:53+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -18,24 +18,20 @@ msgstr ""
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_naglowek.html:5
 msgid "Communities"
 msgstr "Zbiory"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_naglowek.html:5
 #: turbo/templates/turbo/_podpowiedzi.html:4 turbo/uklad.py:22
 #: turbo/uklad.py:29
 msgid "Authors"
 msgstr "Autorzy"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_naglowek.html:5
 msgid "Titles"
 msgstr "Tytuły"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_naglowek.html:5
 msgid "Dates"
 msgstr "Daty"
 
@@ -44,7 +40,8 @@ msgid "University"
 msgstr "Uczelnia"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:7
+#: turbo/templates/turbo/_naglowek.html:9
 msgid "Log in"
 msgstr "Zaloguj"
 
@@ -462,6 +459,39 @@ msgctxt "sorting.score.DESC"
 msgid "Most Relevant"
 msgstr "Najbardziej trafne"
 
+#: turbo/menu.py:21
+msgid "By Author"
+msgstr "Autorzy"
+
+#: turbo/menu.py:22
+msgid "By Title"
+msgstr "Tytuły"
+
+#: turbo/menu.py:23
+msgid "By Issue Date"
+msgstr "Daty wydania"
+
+#: turbo/menu.py:24
+msgid "By Subject"
+msgstr "Tematy"
+
+#: turbo/menu.py:25
+msgid "By Subject Category"
+msgstr "Kategorie tematyczne"
+
+#: turbo/menu.py:55 turbo/templates/turbo/lista_zbiorow.html:2
+#: turbo/templates/turbo/lista_zbiorow.html:4
+msgid "Communities & Collections"
+msgstr "Zbiory i kolekcje"
+
+#: turbo/menu.py:56
+msgid "All of DSpace"
+msgstr "Przeglądaj wg"
+
+#: turbo/menu.py:59 turbo/templates/turbo/statystyki_witryny.html:2
+msgid "Statistics"
+msgstr "Statystyki"
+
 #: turbo/rekord.py:51
 msgid "Untitled"
 msgstr "Bez tytułu"
@@ -555,12 +585,12 @@ msgctxt "relation"
 msgid "Funded projects"
 msgstr "Finansowane projekty"
 
-#: turbo/rekord.py:524 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+#: turbo/rekord.py:521 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
 #: turbo/templates/turbo/kontener.html:8
 msgid "Collection"
 msgstr "Kolekcja"
 
-#: turbo/rekord.py:530 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+#: turbo/rekord.py:527 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
 #: turbo/templates/turbo/kontener.html:8
 msgid "Community"
 msgstr "Zbiór"
@@ -594,38 +624,64 @@ msgstr "Przypięte"
 msgid "Read more"
 msgstr "Więcej"
 
-#: turbo/templates/turbo/_boczny.html:4
+#: turbo/templates/turbo/_boczny.html:5
 msgid "Files"
 msgstr "Pliki"
 
-#: turbo/templates/turbo/_boczny.html:9
+#: turbo/templates/turbo/_boczny.html:10
 #, python-format
 msgid "available from %(data)s"
 msgstr "dostępny od %(data)s"
 
-#: turbo/templates/turbo/_boczny.html:9
+#: turbo/templates/turbo/_boczny.html:10
 msgid "restricted access"
 msgstr "dostęp ograniczony"
 
-#: turbo/templates/turbo/_boczny.html:13
+#: turbo/templates/turbo/_boczny.html:15
 msgid "See also"
 msgstr "Zobacz też"
 
-#: turbo/templates/turbo/_boczny.html:15
+#: turbo/templates/turbo/_boczny.html:17
 msgid "Simple item page"
 msgstr "Prosty widok rekordu"
 
-#: turbo/templates/turbo/_boczny.html:15
+#: turbo/templates/turbo/_boczny.html:17
 msgid "Full item page"
 msgstr "Pełny rekord"
 
-#: turbo/templates/turbo/_boczny.html:16
+#: turbo/templates/turbo/_boczny.html:18
 msgid "Open in the panel"
 msgstr "Otwórz w panelu"
 
 #: turbo/templates/turbo/_jezyki.html:2
 msgid "Language switch"
 msgstr "Zmień język"
+
+#: turbo/templates/turbo/_komunikat.html:2
+msgid "System-wide alert"
+msgstr "Komunikat systemowy"
+
+#: turbo/templates/turbo/_komunikat.html:3
+msgctxt "countdown"
+msgid "In"
+msgstr "W"
+
+#: turbo/templates/turbo/_komunikat.html:3
+msgid "day(s),"
+msgstr "dni,"
+
+#: turbo/templates/turbo/_komunikat.html:3
+msgid "hour(s) and"
+msgstr "godz. i"
+
+#: turbo/templates/turbo/_komunikat.html:3
+msgid "minute(s):"
+msgstr "min:"
+
+#: turbo/templates/turbo/_lista_wynikow.html:5
+#: turbo/templates/turbo/glowna/_recent.html:5
+msgid "No Thumbnail Available"
+msgstr "Brak miniatury"
 
 #: turbo/templates/turbo/_lista_wynikow.html:8
 #: turbo/templates/turbo/glowna/_recent.html:7
@@ -656,9 +712,14 @@ msgstr "Zaczyna się od…"
 msgid "Starts with"
 msgstr "Zaczyna się od"
 
-#: turbo/templates/turbo/_naglowek.html:5
-msgid "Subjects"
-msgstr "Tematy"
+#: turbo/templates/turbo/_naglowek.html:6
+#: turbo/templates/turbo/_naglowek.html:9
+msgid "Main navigation"
+msgstr "Menu główne"
+
+#: turbo/templates/turbo/_naglowek.html:8
+msgid "Menu"
+msgstr "Menu"
 
 #: turbo/templates/turbo/_paginacja.html:2
 msgid "Pages"
@@ -731,7 +792,7 @@ msgstr "Szukaj w repozytorium"
 #: turbo/templates/turbo/_szukajka.html:5
 #: turbo/templates/turbo/_wyszukiwanie.html:4
 #: turbo/templates/turbo/_wyszukiwanie.html:6
-#: turbo/templates/turbo/szukaj.html:2 turbo/views_kontenery.py:67
+#: turbo/templates/turbo/szukaj.html:2 turbo/views_kontenery.py:58
 msgid "Search"
 msgstr "Szukaj"
 
@@ -854,13 +915,14 @@ msgstr "Zbiory w repozytorium"
 msgid "Select a community to browse its collections."
 msgstr "Wybierz zbiór, którego kolekcje chcesz przeglądać"
 
+#: turbo/templates/turbo/glowna/_communities.html:5
+#, python-format
+msgid "Now showing %(od)s - %(do)s of %(razem)s"
+msgstr "Wyświetlanie %(od)s - %(do)s z %(razem)s"
+
 #: turbo/templates/turbo/glowna/_recent.html:3
 msgid "Recent Submissions"
 msgstr "Najnowsze publikacje"
-
-#: turbo/templates/turbo/glowna/_recent.html:5
-msgid "No Thumbnail Available"
-msgstr "Brak miniatury"
 
 #: turbo/templates/turbo/glowna/_recent.html:10
 msgid "Load more"
@@ -883,11 +945,6 @@ msgstr "Aktualności"
 msgctxt "tabs"
 msgid "Views"
 msgstr "Widoki"
-
-#: turbo/templates/turbo/lista_zbiorow.html:2
-#: turbo/templates/turbo/lista_zbiorow.html:4
-msgid "Communities & Collections"
-msgstr "Zbiory i kolekcje"
 
 #: turbo/templates/turbo/lista_zbiorow.html:5
 msgid "All communities in the repository and their collections."
@@ -936,10 +993,6 @@ msgstr "Odsłony"
 #: turbo/templates/turbo/statystyki_witryny.html:9
 msgid "No data available."
 msgstr "Brak danych."
-
-#: turbo/templates/turbo/statystyki_witryny.html:2
-msgid "Statistics"
-msgstr "Statystyki"
 
 #: turbo/templates/turbo/wycofany.html:4
 msgid "Item withdrawn"
@@ -1071,27 +1124,7 @@ msgctxt "entity type"
 msgid "Journal issue"
 msgstr "Numer czasopisma"
 
-#: turbo/views_kontenery.py:57
-msgid "By Author"
-msgstr "Autorzy"
-
-#: turbo/views_kontenery.py:58
-msgid "By Title"
-msgstr "Tytuły"
-
-#: turbo/views_kontenery.py:59
-msgid "By Issue Date"
-msgstr "Daty wydania"
-
-#: turbo/views_kontenery.py:60
-msgid "By Subject"
-msgstr "Tematy"
-
-#: turbo/views_kontenery.py:61
-msgid "By Subject Category"
-msgstr "Kategorie tematyczne"
-
-#: turbo/views_kontenery.py:72
+#: turbo/views_kontenery.py:63
 msgid "Subcommunities and Collections"
 msgstr "Zbiory i kolekcje"
 

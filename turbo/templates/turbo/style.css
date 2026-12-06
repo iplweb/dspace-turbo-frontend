@@ -1,29 +1,30 @@
 /* Zmienne. Wartości z ustawień wyglądu (turbo/wyglad, docs/appearance.md) przychodzą po tym pliku, osobno dla <html data-bs-theme="light|dark">; tu tylko zapas: oryginalny wygląd DSpace'a. Motyw (turbo/motyw.css) może je nadpisać. */
-:root{--tlo:#fff;--karta:#fff;--powierzchnia:#f8f9fa;--tekst:#343a40;--cichy:#69727a;--linia:#dee2e6;--link:#1e6f90;--link-hover:#195b76;--akcent:#92c642;--akcent-tlo:#f2f3f5;--wypelnienie:#43515f;--wypelnienie-tekst:#fff;--pole-tlo:#fff;--naglowek-tlo:#fff;--naglowek-tekst:#43515f;--naglowek-hover:#2c3640;--menu-tlo:#fff;--menu-tekst:#43515f;--stopka-tlo:#43515f;--stopka-tekst:#fff;--stopka-link:#fff;--zaznaczenie:rgba(67,81,95,.3);--cien-kolor:rgba(0,0,0,.12);--czcionka:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--czcionka-naglowkow:var(--czcionka);--waga-naglowkow:600;--odstep-naglowkow:0;--wielkie-naglowki:none;--kapitaliki:normal;--interlinia:1.6;--promien:6px;--promien-przycisku:6px;--cien:none;--gestosc:1;--szerokosc:none;--pasek-akcentu:5px;--logo:40px;--kolumny:3;--cien-hover:none;--baner-tekst:#fff;--baner-tlo:rgba(0,0,0,.58);--baner-link:#fff;--hero-tlo:#e9ecef}
+:root{--tlo:#fff;--karta:#fff;--powierzchnia:#f8f9fa;--tekst:#343a40;--cichy:#69727a;--linia:#dee2e6;--link:#1e6f90;--link-hover:#195b76;--akcent:#92c642;--akcent-tlo:#f2f3f5;--wypelnienie:#43515f;--wypelnienie-tekst:#fff;--pole-tlo:#fff;--naglowek-tlo:#fff;--naglowek-tekst:#43515f;--naglowek-hover:#2c3640;--menu-tlo:#fff;--menu-tekst:#43515f;--stopka-tlo:#43515f;--stopka-tekst:#fff;--stopka-link:#fff;--zaznaczenie:rgba(67,81,95,.3);--cien-kolor:rgba(0,0,0,.12);--czcionka:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--czcionka-naglowkow:var(--czcionka);--waga-naglowkow:600;--odstep-naglowkow:0;--wielkie-naglowki:none;--kapitaliki:normal;--interlinia:1.6;--promien:6px;--promien-przycisku:6px;--cien:none;--gestosc:1;--szerokosc:none;--pasek-akcentu:5px;--logo:40px;--kolumny:3;--cien-hover:none;--baner-tekst:#fff;--baner-tlo:rgba(0,0,0,.58);--baner-link:#fff;--hero-tlo:#e9ecef;--menu-hover-tlo:#f0f0f0;--menu-hover-tekst:#43515f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--tlo);color:var(--tekst);font-family:var(--czcionka);font-size:1.0625rem;line-height:var(--interlinia)}
 ::selection{background:var(--zaznaczenie)}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 a{color:var(--link);text-underline-offset:2px}
 a:hover{color:var(--link-hover)}
-.naglowek{border-bottom:var(--pasek-akcentu) solid var(--akcent);background:var(--naglowek-tlo);color:var(--naglowek-tekst)}
+.naglowek{position:relative;border-bottom:var(--pasek-akcentu) solid var(--akcent);background:var(--naglowek-tlo);color:var(--naglowek-tekst)}
 .naglowek>div,main,.stopka>div{max-width:var(--szerokosc);margin:0 auto;padding:0 1.25rem}
 .naglowek>div{display:flex;justify-content:space-between;align-items:center;min-height:3.5rem}
 .naglowek a{text-decoration:none;color:var(--naglowek-tekst);font-weight:650}
 .naglowek a:hover{color:var(--naglowek-hover)}
 .naglowek .logo{white-space:nowrap;font-family:var(--czcionka-naglowkow);font-weight:var(--waga-naglowkow);font-size:1.15rem}
-.naglowek nav a{font-weight:400;margin-left:1.25rem;font-size:.95rem}
 main{padding-top:calc(1.5rem * var(--gestosc));padding-bottom:3rem}
 .okruszki{font-size:.88rem;color:var(--cichy);margin:0 0 1rem;padding:0;list-style:none;display:flex;flex-wrap:wrap}
 .okruszki li+li:before{content:"›";margin:0 .45rem}
 .okruszki a{color:var(--cichy)}
 h1{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.25;margin:.2rem 0 1.5rem;font-family:var(--czcionka-naglowkow);font-weight:var(--waga-naglowkow);letter-spacing:var(--odstep-naglowkow);text-transform:var(--wielkie-naglowki);font-variant:var(--kapitaliki)}
 .typ{display:inline-block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--wypelnienie-tekst);background:var(--wypelnienie);padding:.15rem .55rem;border-radius:var(--promien-przycisku)}
-.uklad{display:grid;grid-template-columns:16rem 1fr;gap:2.5rem}
-@media (max-width:52rem){.uklad{grid-template-columns:1fr}}
+.uklad{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2.5rem}
+@media (max-width:52rem){.uklad{grid-template-columns:minmax(0,1fr)}}
+.tresc,.boczny{min-width:0;overflow-wrap:anywhere}
 .boczny img{width:100%;max-width:16rem;border:1px solid var(--linia);border-radius:var(--promien);background:var(--karta)}
 h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cichy);margin:1.6rem 0 .4rem;font-weight:650}
 .boczny h2:first-child,.tresc h2:first-child{margin-top:0}
+.boczny>*+*{margin-top:1.6rem}.miniatura img{display:block}
 .pliki{list-style:none;margin:0;padding:0}
 .pliki li{padding:.5rem 0;border-bottom:1px solid var(--linia);word-break:break-word}
 .pliki small,.cichy{color:var(--cichy);font-size:.86rem}
@@ -70,7 +71,7 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .litery{display:flex;flex-wrap:wrap;gap:.35rem .55rem;align-items:center;margin-bottom:1rem}
 .litery input{width:12rem}
 .htmx-request #wyniki,#wyniki.htmx-request{opacity:.6;transition:opacity .15s}
-@media (max-width:52rem){.naglowek>div{flex-wrap:wrap;padding-bottom:.6rem}.szukajka{order:3;max-width:none;flex-basis:100%}}
+@media (max-width:61.99rem){.naglowek>div{flex-wrap:wrap;padding-bottom:.6rem}.naglowek .szukajka{order:3;max-width:none;flex-basis:100%}}
 .szukajka{position:relative}
 .podpowiedzi{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20}
 .podpowiedzi-lista{background:var(--karta);border:1px solid var(--linia);border-radius:var(--promien);box-shadow:0 8px 24px var(--cien-kolor);padding:.3rem 0;max-height:70vh;overflow:auto}
@@ -108,39 +109,85 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .zestawy{margin-top:.6rem}.zestawy select{font:inherit;font-size:.85rem}
 /* --- Układy z ustawień wyglądu (atrybuty data-ap-* na <html>, jak engine/layouts.ts w Angularze) --- */
 .naglowek>div{min-height:calc(var(--logo) + 2.5rem)}
-.naglowek nav{flex:1}.naglowek nav a:first-child{margin-left:0}
+/* Menu (turbo/menu.py, _menu.html): pasek na szerokim ekranie, ☰ na wąskim; rozwijane „All of DSpace” jak w Angularze, bez JS (details). */
+.naglowek .szukajka{flex:1 1 12rem;min-width:9rem}
+.menu-glowne{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;flex:none}
+.naglowek .menu-pozycja{font-weight:400;font-size:.95rem;white-space:nowrap;color:var(--naglowek-tekst)}
+.narzedzia{flex:none;white-space:nowrap}
+.naglowek .zaloguj{font-weight:400;font-size:.95rem;margin-left:.35rem}
+.rozwijane{position:relative}
+.rozwijane>summary,.menu-mobilne>summary{list-style:none;cursor:pointer}
+.rozwijane>summary::-webkit-details-marker,.menu-mobilne>summary::-webkit-details-marker{display:none}
+.rozwijane>summary::after{content:"";display:inline-block;margin-left:.4em;vertical-align:.15em;border:.3em solid transparent;border-top-color:currentColor;border-bottom:0}
+.rozwijane[open]>summary::after{border-top:0;border-bottom:.3em solid currentColor}
+.rozwijane>summary:hover{color:var(--naglowek-hover)}
+.rozwijane-panel{position:absolute;top:calc(100% + .6rem);left:0;z-index:30;min-width:13rem;list-style:none;margin:0;padding:.35rem 0;background:var(--karta);border:1px solid var(--linia);border-radius:var(--promien);box-shadow:0 8px 24px var(--cien-kolor)}
+.naglowek .rozwijane-panel .menu-pozycja{display:block;padding:.4rem 1rem;color:var(--tekst)}
+.naglowek .rozwijane-panel .menu-pozycja:hover,.naglowek .rozwijane-panel .menu-pozycja:focus-visible{background:var(--powierzchnia);color:var(--tekst)}
+.naglowek .menu-pozycja[aria-current]{font-weight:650}
+.menu-mobilne{display:none}
+.ikona-menu,.ikona-menu::before,.ikona-menu::after{display:block;width:1.25rem;height:2px;background:currentColor;border-radius:1px}
+.ikona-menu{position:relative}.ikona-menu::before,.ikona-menu::after{content:"";position:absolute;left:0}
+.ikona-menu::before{top:-6px}.ikona-menu::after{top:6px}
+@media (max-width:47.99rem){
+.menu-glowne,.naglowek .zaloguj{display:none}
+.menu-mobilne{display:block;flex:none}
+.naglowek>div{column-gap:.75rem}
+.naglowek .logo{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.naglowek .logo img{max-width:100%;height:auto;max-height:var(--logo)}
+.narzedzia{gap:.25rem}
+.menu-mobilne>summary{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.5rem;border:2px solid currentColor;border-radius:var(--promien-przycisku);color:var(--naglowek-tekst)}
+.menu-mobilne>nav{position:absolute;left:0;right:0;top:100%;z-index:30;display:flex;flex-direction:column;padding:.5rem 1.25rem 1rem;background:var(--naglowek-tlo);border-top:1px solid var(--linia);border-bottom:var(--pasek-akcentu) solid var(--akcent);box-shadow:0 12px 24px var(--cien-kolor)}
+.menu-mobilne .menu-pozycja{display:block;padding:.6rem 0;white-space:normal}
+.menu-mobilne .rozwijane-panel{position:static;min-width:0;border:0;box-shadow:none;background:none;padding:0 0 0 1rem}
+.naglowek .menu-mobilne .rozwijane-panel .menu-pozycja{padding:.5rem 0;color:var(--naglowek-tekst);background:none}
+[data-ap-header=bottom] .menu-mobilne>nav{top:auto;bottom:100%;border-top:0;border-bottom:1px solid var(--linia)}
+}
+/* Mega menu (header.megaMenu): rozwijane na całą szerokość pod nagłówkiem (engine/layouts.ts). */
+@media (min-width:48rem){
+[data-ap-mega]:not([data-ap-header=side],[data-ap-header=bottom]) .menu-glowne .rozwijane{position:static}
+[data-ap-mega]:not([data-ap-header=side],[data-ap-header=bottom]) .menu-glowne .rozwijane-panel{left:0;right:0;top:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.25rem 1.5rem;border:0;border-radius:0;border-top:3px solid var(--akcent);box-shadow:0 18px 30px rgba(0,0,0,.12);background:var(--menu-tlo);padding:1.5rem max(1.25rem,calc((100% - var(--szerokosc)) / 2))}
+[data-ap-mega][data-ap-width=full]:not([data-ap-header=side],[data-ap-header=bottom]) .menu-glowne .rozwijane-panel{padding:1.5rem clamp(1rem,3vw,3rem)}
+[data-ap-mega]:not([data-ap-header=side],[data-ap-header=bottom]) .naglowek .menu-glowne .rozwijane-panel .menu-pozycja{font-size:1.05rem;padding:.6rem .75rem;border-radius:var(--promien);color:var(--menu-tekst);white-space:normal}
+[data-ap-mega]:not([data-ap-header=side],[data-ap-header=bottom]) .naglowek .menu-glowne .rozwijane-panel .menu-pozycja:is(:hover,:focus-visible){background:var(--menu-hover-tlo);color:var(--menu-hover-tekst)}
+}
 .naglowek .logo img{height:var(--logo);width:auto;display:block}
 .narzedzia{display:flex;align-items:center;gap:.5rem}
 .znaczek{font-size:.75rem;background:var(--akcent-tlo);color:var(--tekst);padding:.05rem .45rem;border-radius:var(--promien-przycisku);margin-left:.4rem}
 [data-ap-sticky]:not([data-ap-header=side],[data-ap-header=bottom]) .naglowek{position:sticky;top:0;z-index:19;box-shadow:var(--cien)}
 [data-ap-header=compact] .naglowek>div{min-height:calc(var(--logo) + 1rem)}
-[data-ap-header=centered] .naglowek nav{flex:none}
-[data-ap-header=compact] .naglowek nav a{font-size:.9rem;margin-left:.9rem}
+[data-ap-header=compact] .menu-glowne{gap:.25rem .9rem}[data-ap-header=compact] .naglowek .menu-pozycja{font-size:.9rem}
 @media (min-width:48rem){
 [data-ap-header=centered] .naglowek>div{flex-direction:column;padding-top:1.25rem;gap:.75rem;position:relative}
-[data-ap-header=centered] .naglowek .szukajka{width:100%;max-width:30rem}
-[data-ap-header=centered] .naglowek nav{width:100vw;display:flex;justify-content:center;flex-wrap:wrap;background:var(--menu-tlo);border-top:1px solid var(--linia);padding:.7rem 1rem}
-[data-ap-header=centered] .naglowek nav a{color:var(--menu-tekst);margin:0 .7rem}
+[data-ap-header=centered] .naglowek .szukajka{width:100%;max-width:30rem;flex:none;order:0}
+[data-ap-header=centered] .naglowek>div{max-width:none;padding-left:0;padding-right:0}
+[data-ap-header=centered] .menu-glowne{align-self:stretch;justify-content:center;gap:.25rem 1.4rem;background:var(--menu-tlo);border-top:1px solid var(--linia);padding:.7rem 1rem}
+[data-ap-header=centered] .naglowek .menu-glowne>.menu-pozycja,[data-ap-header=centered] .naglowek .menu-glowne>.rozwijane>summary{color:var(--menu-tekst)}
 [data-ap-header=centered] .narzedzia{position:absolute;top:1rem;right:1.25rem}
 [data-ap-header=overlay] body.glowna{position:relative}
-[data-ap-header=overlay] body.glowna .naglowek{position:absolute;top:0;left:0;right:0;z-index:6;border-bottom:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0))}
-[data-ap-header=overlay] body.glowna .naglowek :is(a,button){color:#fff}
+[data-ap-header=overlay] body.glowna .naglowek{position:absolute;left:0;right:0;z-index:6;border-bottom:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0))}
+[data-ap-header=overlay] body.glowna .naglowek :is(a,button,summary):not(.rozwijane-panel *){color:#fff}
 [data-ap-header=overlay] body.glowna .baner{padding-top:calc(var(--logo) + 4rem);min-height:62vh;display:flex;flex-direction:column;justify-content:flex-end}
 }
 @media (min-width:62rem){
-[data-ap-header=side] body{display:grid;grid-template-columns:17rem minmax(0,1fr);grid-template-rows:1fr auto}
-[data-ap-header=side] .naglowek{grid-row:1/3;position:sticky;top:0;align-self:start;height:100vh;border-bottom:0;border-right:var(--pasek-akcentu) solid var(--akcent);box-shadow:var(--cien);z-index:5;overflow-y:auto}
+[data-ap-header=side] body{display:grid;grid-template-columns:17rem minmax(0,1fr);grid-template-rows:auto 1fr auto}
+[data-ap-header=side] .naglowek{grid-row:1/4;position:sticky;top:0;align-self:start;height:100vh;border-bottom:0;border-right:var(--pasek-akcentu) solid var(--akcent);box-shadow:var(--cien);z-index:5;overflow-y:auto}
 [data-ap-header=side] .naglowek>div{flex-direction:column;align-items:stretch;justify-content:flex-start;height:100%;padding:1.75rem 1.25rem;gap:1.5rem;max-width:none}
 [data-ap-header=side] .naglowek .logo img{max-width:100%;height:auto;max-height:var(--logo)}
 [data-ap-header=side] .naglowek .szukajka{max-width:none;flex:0 0 auto}
-[data-ap-header=side] .naglowek nav{display:flex;flex-direction:column}
-[data-ap-header=side] .naglowek nav a{margin:0;padding:.55rem .75rem;border-radius:var(--promien)}
+[data-ap-header=side] .menu-glowne{flex-direction:column;align-items:stretch;gap:0}
+[data-ap-header=side] .naglowek .menu-glowne .menu-pozycja{display:block;padding:.55rem .75rem;border-radius:var(--promien);white-space:normal}
+[data-ap-header=side] .menu-glowne .rozwijane-panel{position:static;min-width:0;border:0;box-shadow:none;background:none;padding:0 0 0 .75rem}
+[data-ap-header=side] .naglowek .menu-glowne .rozwijane-panel .menu-pozycja{color:var(--naglowek-tekst)}
+[data-ap-header=side] .naglowek .menu-glowne .rozwijane-panel .menu-pozycja:hover{background:none;color:var(--naglowek-hover)}
 [data-ap-header=side] .narzedzia{margin-top:auto;flex-wrap:wrap}
-[data-ap-header=side] main,[data-ap-header=side] .stopka{grid-column:2}
+[data-ap-header=side] :is(main,.stopka,.komunikat){grid-column:2}
+[data-ap-header=side] .komunikat{grid-row:1}[data-ap-header=side] main{grid-row:2}[data-ap-header=side] .stopka{grid-row:3}
 }
 [data-ap-header=bottom] .naglowek{position:fixed;left:0;right:0;bottom:0;z-index:19;border-bottom:0;border-top:var(--pasek-akcentu) solid var(--akcent);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
 [data-ap-header=bottom] body{padding-bottom:calc(var(--logo) + 2.5rem)}
 [data-ap-header=bottom] .podpowiedzi{top:auto;bottom:calc(100% + 4px)}
+[data-ap-header=bottom] .rozwijane-panel{top:auto;bottom:calc(100% + .6rem)}
 /* Szerokość treści (layout.width). */
 [data-ap-width=full] :is(.naglowek>div,main,.stopka>div){padding-left:clamp(1rem,3vw,3rem);padding-right:clamp(1rem,3vw,3rem)}
 /* Stopka (footer.variant). */
@@ -160,6 +207,13 @@ body.glowna main{max-width:none;padding:0 0 3rem}
 .baner-ramka{background:var(--baner-tlo);padding:.25rem .75rem;box-shadow:-300px 0 0 var(--baner-tlo),300px 0 0 var(--baner-tlo)}
 .baner-ramka>:last-child{margin-bottom:0}.baner-ramka h1{margin-top:0}
 .baner a{color:var(--baner-link)}
+/* Nagłówki z tekstu banera (np. <h2> nad tytułem) w kolorze tekstu banera, nie szarym --cichy jak h2 na stronie rekordu. */
+.baner :is(h1,h2,h3,h4,h5,h6){color:inherit}
+.baner>picture{display:contents}
+/* Podpis zdjęcia (branding/banner-credit.html), jak small.credits w DSpace. */
+.baner-podpis{position:absolute;right:1rem;bottom:0;font-size:.75rem;line-height:1.4;padding:.1rem .45rem;color:#fff;background:rgba(0,0,0,.5);border-radius:var(--promien) var(--promien) 0 0}
+.baner-podpis a{color:inherit}
+[data-ap-banner=plain] .baner-podpis{display:none}
 [data-ap-banner=tall] .baner{min-height:70vh;display:flex;flex-direction:column;justify-content:center}
 [data-ap-banner=tall] .baner-tresc{width:100%}
 [data-ap-banner=plain] .baner{background:var(--wypelnienie);color:var(--wypelnienie-tekst)}
@@ -184,10 +238,10 @@ body.glowna main{max-width:none;padding:0 0 3rem}
 .aktualnosc-wpis .wiecej,.sekcja-glowka a{text-decoration:none}
 /* Ostatnio dodane (home.recent): list, cards, scroller. */
 .ostatnie-lista{list-style:none;padding:0;margin:0}
-.ostatnie-lista>li{display:grid;grid-template-columns:7rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--linia)}
+.ostatnie-lista>li{display:grid;grid-template-columns:clamp(4.5rem,22vw,7rem) minmax(0,1fr);gap:1rem;padding:1rem 0;border-bottom:1px solid var(--linia)}
 .ostatnie-lista .okladka{display:block}
 .ostatnie-lista .okladka img,.ostatnie-lista .okladka span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--linia);border-radius:var(--promien);background:var(--karta);color:var(--cichy);font-size:.75rem;text-align:center}
-.ostatnie-lista .tytul{font-size:1.1rem}.ostatnie-lista p{margin:.25rem 0 0}
+.ostatnie-lista .tytul{font-size:1.1rem;overflow-wrap:anywhere}.ostatnie-lista p{margin:.25rem 0 0}
 :is([data-ap-recent=cards],[data-ap-recent=scroller]) .ostatnie-lista>li{display:block;background:var(--karta);border:1px solid var(--linia);border-radius:calc(var(--promien) * 1.4);padding:1rem;box-shadow:var(--cien);min-width:0}
 :is([data-ap-recent=cards],[data-ap-recent=scroller]) .ostatnie-lista .okladka{margin-bottom:.75rem}
 :is([data-ap-recent=cards],[data-ap-recent=scroller]) .ostatnie-lista .tytul{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -214,7 +268,11 @@ body.glowna main{max-width:none;padding:0 0 3rem}
 .aktualnosci-strona{max-width:50rem}
 .aktualnosci-archiwum{list-style:none;padding:0;display:flex;flex-direction:column;gap:1rem}
 /* Wyniki wyszukiwania (results): układ, kolumny, miniatury, filtry. */
-[data-ap-no-thumbnails] .wyniki li.z-miniatura{display:block}[data-ap-no-thumbnails] .wyniki img{display:none}
+[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki li.z-miniatura{display:block}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(img,.bez-miniatury){display:none!important}
+/* Karty i galeria bez miniatury: zaślepka jak „No Thumbnail Available” w Angularze (ds-thumbnail .thumbnail-placeholder). */
+.wyniki .bez-miniatury{display:none}
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .bez-miniatury{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;margin-bottom:.75rem;padding:.5rem;text-align:center;font-size:.8rem;color:var(--cichy);background:var(--powierzchnia);border:1px solid var(--linia);border-radius:4px}
+[data-ap-results=gallery] .wyniki .bez-miniatury{aspect-ratio:1/1;margin:0;border:0;border-bottom:1px solid var(--linia);border-radius:0}
 [data-ap-results=compact] .wyniki li{padding:.6rem 0}[data-ap-results=compact] .wyniki .skrot{display:none}
 :is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki{display:grid;grid-template-columns:repeat(var(--kolumny),minmax(0,1fr));gap:1.25rem;margin:1rem 0}
 @media (max-width:62rem){:is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -231,3 +289,34 @@ body.glowna main{max-width:none;padding:0 0 3rem}
 [data-ap-filters=top] .uklad>.fasety{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.75rem}
 [data-ap-filters=hidden] .uklad:has(>.fasety){grid-template-columns:1fr}[data-ap-filters=hidden] .uklad>.fasety{display:none}
 }
+/* Komunikat systemowy (turbo/alert.py): pasek jak .alert-warning Bootstrapa w Angularze. */
+.komunikat{background:#fff3cd;color:#664d03;border-bottom:1px solid #ffe69c;font-size:.95rem}
+[data-bs-theme=dark] .komunikat{background:#332701;color:#ffda6a;border-bottom-color:#997404}
+.komunikat>div{max-width:var(--szerokosc);margin:0 auto;padding:.6rem 1.25rem}
+.komunikat a{color:inherit}.komunikat em{font-style:italic;font-weight:normal}
+.komunikat-tresc>:first-child{margin-top:0}.komunikat-tresc>:last-child{margin-bottom:0}.komunikat-tresc p{display:inline}
+/* Strona rekordu (item.layout, jak engine/layouts.ts): .boczny = lewa kolumna Angulara (col-md-4: miniatura, pliki), .tresc = prawa (col-md-8). classic = układ Turbo. */
+@media (min-width:62rem){[data-ap-item=wide] main:has(>.uklad-rekordu){max-width:min(1440px,100%)}}
+@media (min-width:48rem){
+[data-ap-item=wide] .uklad-rekordu{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+[data-ap-item=reversed] .uklad-rekordu{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+[data-ap-item=reversed] .uklad-rekordu>.boczny{order:2;padding-left:1.5rem;border-left:1px solid var(--linia)}
+}
+:is([data-ap-item=reading],[data-ap-item=hero]) .uklad-rekordu{grid-template-columns:minmax(0,1fr);gap:0}
+[data-ap-item=reading] main:has(>.uklad-rekordu){max-width:min(860px,100%)}
+[data-ap-item=reading] .uklad-rekordu{font-size:1.05rem;line-height:1.7}
+[data-ap-item=reading] .uklad-rekordu>.boczny{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--linia)}
+@media (min-width:48rem){
+[data-ap-item=reading] .uklad-rekordu>.boczny{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));column-gap:2rem}
+[data-ap-item=reading] .boczny>*+*{margin-top:0}
+[data-ap-item=reading] .boczny>.miniatura{grid-row:span 3}
+}
+[data-ap-item=hero] .boczny>.miniatura{background:var(--hero-tlo);box-shadow:0 0 0 100vmax var(--hero-tlo);clip-path:inset(0 -100vmax);padding:2rem 0;margin-bottom:2rem;text-align:center}
+[data-ap-item=hero] .boczny>.miniatura img{display:inline-block;width:auto;max-width:100%;max-height:70vh;border:0;border-radius:0;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+[data-ap-item=hero] .uklad-rekordu>.boczny{margin-bottom:1.5rem}
+@media (min-width:48rem){
+[data-ap-item=hero] .uklad-rekordu>.boczny{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2rem}
+[data-ap-item=hero] .boczny>*+*{margin-top:0}
+[data-ap-item=hero] .boczny>.miniatura{grid-column:1/-1}
+}
+@media (max-width:29.99rem){[data-ap-search=large] .szukaj-glownej button{padding-left:.9rem;padding-right:.9rem}}

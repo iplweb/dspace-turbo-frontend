@@ -17,6 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from turbo import kontenery, rest, solr
 from turbo.baza import wiersz
 from turbo.cache import cache_strony
+from turbo.menu import ETYKIETY_INDEKSOW
 from turbo.rekord import jako_uuid
 from turbo.views import do_panelu
 from turbo.views_szukaj import (
@@ -52,16 +53,6 @@ def lista_zbiorow(request):
     )
 
 
-# Zakładki przeglądania w Angularze: „browse.comcol.by.<id>”.
-ETYKIETY_ZAKLADEK = {
-    "author": _("By Author"),
-    "title": _("By Title"),
-    "dateissued": _("By Issue Date"),
-    "subject": _("By Subject"),
-    "srsc": _("By Subject Category"),
-}
-
-
 def _zakladki(strona):
     """Zakładki jak ComcolPageBrowseByComponent (domyślna: wyszukiwanie)."""
     zakladki = [("search", _("Search"), f"{strona.sciezka}/search")]
@@ -77,7 +68,7 @@ def _zakladki(strona):
         zakladki.append(
             (
                 f"browse/{indeks}",
-                ETYKIETY_ZAKLADEK.get(indeks, indeks),
+                ETYKIETY_INDEKSOW.get(indeks, indeks),
                 f"{strona.sciezka}/browse/{indeks}",
             )
         )

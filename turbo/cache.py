@@ -13,7 +13,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from django.utils.cache import get_conditional_response, patch_vary_headers
 
-from turbo import wyglad
+from turbo import alert, wyglad
 
 
 def cache_strony(odcisk, *, ttl, max_age=60):
@@ -34,6 +34,8 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                     # Kolory i czcionki z panelu (dspace.cms.theme), tryb
                     # jasny/ciemny i zestaw wybrany przez odwiedzającego.
                     wyglad.klucz_cache(request),
+                    # Komunikat systemowy z panelu (turbo/alert.py).
+                    alert.klucz_cache(),
                     # Embargo mija o północy (strefa jak w widocznosc.DZIS),
                     # bez zmiany w bazie.
                     timezone.localdate().isoformat(),

@@ -168,7 +168,8 @@ def font_file(path):
 
 SAMPLE = """<header class="naglowek"><div><a class="logo" href="#">Repository</a>
 <form class="szukajka" role="search"><input placeholder="Search the repository"></form>
-<nav><a href="#">Communities</a><a href="#">Authors</a><a href="#">Titles</a></nav>
+<nav class="menu-glowne"><a class="menu-pozycja" href="#">Communities &amp; Collections</a>
+<a class="menu-pozycja" href="#">All of DSpace</a><a class="menu-pozycja" href="#">Statistics</a></nav>
 <form class="jezyki"><button aria-current="true">EN</button><button>PL</button></form>
 </div></header><main><ol class="okruszki"><li><a href="#">Publications</a></li>
 <li><a href="#">Articles</a></li></ol><span class="typ">Publication</span>

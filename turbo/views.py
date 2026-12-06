@@ -325,9 +325,10 @@ def _odcisk_glownej(request, *args, **kwargs):
 @cache_strony(_odcisk_glownej, ttl=300, max_age=60)
 def glowna(request):
     """Strona główna: sekcje w kolejności i stylach z ustawień wyglądu (home)."""
-    from turbo import aktualnosci, branding, kontenery
+    from turbo import aktualnosci, branding, kontenery, obrazy
     from turbo.views_aktualnosci import wpisy
     from turbo.views_info import tekst_site
+    from turbo.views_szukaj import _liczba, _paginacja
     from turbo.wyglad import wyglad_dla
 
     _, motyw, _ = wyglad_dla(request)
@@ -341,13 +342,24 @@ def glowna(request):
         kontekst["naglowek_strony"] = tekst_site("dspace.cms.home-header", jezyk)
     if "banner" in sekcje:
         kontekst["tekst_banera"] = tekst_site("dspace.cms.home-news", jezyk)
-        kontekst["baner"] = branding.baner() if home["banner"] != "plain" else None
+        if home["banner"] != "plain" and (baner := branding.baner()):
+            kontekst["baner"] = baner
+            kontekst["baner_warianty"] = obrazy.warianty(baner)
+            kontekst["podpis_banera"] = branding.podpis_banera()
     if "news" in sekcje and settings.TURBO_HOME_NEWS > 0:
         kontekst["aktualnosci"] = wpisy(
             aktualnosci.widoczne(jezyk)[: settings.TURBO_HOME_NEWS], jezyk
         )
     if "communities" in sekcje:
-        kontekst["zbiory"] = kontenery.zbiory_glowne()
+        # Jak ds-top-level-community-list: po 5 na stronę, ?tl.page=N.
+        zbiory = kontenery.zbiory_glowne()
+        na_stronie = settings.TURBO_HOME_COMMUNITIES
+        ostatnia = max(1, (len(zbiory) + na_stronie - 1) // na_stronie)
+        strona = min(_liczba(request.GET, "tl.page", 1), ostatnia)
+        kontekst["zbiory"] = zbiory[(strona - 1) * na_stronie : strona * na_stronie]
+        kontekst["paginacja"] = _paginacja(
+            request, "tl", strona, na_stronie, len(zbiory)
+        )
     if "recent" in sekcje and settings.TURBO_HOME_RECENT > 0:
         kontekst["rekordy"] = ostatnie_rekordy(
             jezyk_dspace(jezyk), limit=settings.TURBO_HOME_RECENT
