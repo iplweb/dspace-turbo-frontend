@@ -1,11 +1,10 @@
-{% load i18n %}{# Nagłówek strony. Motyw może podmienić cały plik (templates/turbo/_naglowek.html). #}
+{% load i18n turbo %}{# Nagłówek strony. Motyw może podmienić cały plik (templates/turbo/_naglowek.html). #}
 {# Menu jest dwa razy: pasek na szerokim ekranie i rozwijane (☰) na wąskim, oba bez JS (details/summary); widoczne jest jedno (style.css). #}
 <header class="naglowek"><div>
 <a class="logo" href="/home">{% if logo %}{% include "turbo/_logo.html" %}{% else %}{{ nazwa_repozytorium }}{% endif %}</a>
-{% if request.path != "/search" and request.path != "/home" %}{% include "turbo/_szukajka.html" %}{% endif %}
 <nav class="menu-glowne" aria-label="{% translate "Main navigation" %}">{% include "turbo/_menu.html" %}</nav>
-<div class="narzedzia">{% include "turbo/_jezyki.html" %}{% include "turbo/_tryb.html" %}<a class="zaloguj" href="/login">{% translate "Log in" %}</a></div>
-<details class="menu-mobilne"><summary aria-label="{% translate "Menu" %}" title="{% translate "Menu" %}"><span class="ikona-menu" aria-hidden="true"></span></summary>
-<nav aria-label="{% translate "Main navigation" %}">{% include "turbo/_menu.html" %}<a class="menu-pozycja" href="/login">{% translate "Log in" %}</a></nav>
+<div class="narzedzia">{% include "turbo/_lupa.html" %}{% include "turbo/_jezyki.html" %}{% include "turbo/_tryb.html" %}{% slot "naglowek" %}<a class="zaloguj" href="/login">{% translate "Log in" %}</a></div>
+<details class="menu-mobilne"><summary aria-label="{% translate "Menu" %}" title="{% translate "Menu" %}">{% ikona "bars" %}</summary>
+<nav aria-label="{% translate "Main navigation" %}">{% include "turbo/_menu.html" %}</nav>
 </details>
 </div></header>

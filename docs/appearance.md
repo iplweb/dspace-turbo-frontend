@@ -8,13 +8,14 @@ inlined into every page; there is no Bootstrap and no JavaScript is needed.
 
 ## Where the settings come from
 
-`TURBO_APPEARANCE` in `.env` (default `panel`):
+`TURBO_APPEARANCE` in `.env` (default `panel`, or `file` when the theme in
+`TURBO_MOTYW` has an `appearance.json`):
 
 | Value | Source |
 |---|---|
 | `panel` | The Site metadata field `dspace.cms.theme`, written by the appearance editor in the DSpace panel. Read with the read-only role, at most every 30 s. Without it: the `dspace` preset (classic DSpace 10). |
 | a preset id | One of the 16 presets of the appearance editor: `dspace` (the original DSpace look), `university`, `gallery`, `minimal`, `archive`, `modern`, `library`, `night`, `journal`, `heritage`, `brutalist`, `nordic`, `accessible`, `lab`, `avantgarde`, `editorial`. |
-| `file` | `TURBO_APPEARANCE_FILE` (default `appearance.json` in the Turbo directory): `{"preset": "night", "colors": {"link": "#ff8800"}}`, i.e. a preset plus overrides, in the same schema. |
+| `file` | `TURBO_APPEARANCE_FILE` (default: the theme's `appearance.json`, else `appearance.json` in the Turbo directory; a missing file stops Turbo at start): `{"preset": "night", "colors": {"link": "#ff8800"}}`, i.e. a preset plus overrides, in the same schema. |
 
 Turbo never writes the Site metadata. To change the panel's theme, use the
 panel; to give Turbo its own look, use a preset or a file.
@@ -70,7 +71,9 @@ TypeScript engine (`make appearance-export`, `bin/appearance_export.mts`):
 Generated variables (use them in a theme's `motyw.css`): `--tlo` (page
 background), `--karta` (cards), `--powierzchnia` (surfaces), `--tekst`,
 `--cichy` (muted), `--linia` (borders), `--link`, `--link-hover`, `--akcent`,
-`--wypelnienie`/`--wypelnienie-tekst` (buttons, badges), `--pole-tlo` (form
+`--wypelnienie`/`--wypelnienie-tekst` (buttons, badges),
+`--plakietka`/`--plakietka-tekst` (item count badges, Angular's
+`bg-secondary`: `secondary` in `render.ts`), `--pole-tlo` (form
 fields), `--naglowek-tlo`/`--naglowek-tekst`/`--naglowek-hover`,
 `--menu-tlo`/`--menu-tekst`, `--stopka-tlo`/`--stopka-tekst`/`--stopka-link`,
 `--zaznaczenie`, `--akcent-tlo`, and the mode-independent `--czcionka`,

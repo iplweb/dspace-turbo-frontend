@@ -11,8 +11,9 @@ from django.http import (
     JsonResponse,
 )
 from django.shortcuts import render
+from django.utils.cache import patch_vary_headers
 
-from turbo import rest
+from turbo import rest, wtyczki
 from turbo.baza import id_pola, wiersz
 from turbo.cache import cache_strony
 from turbo.metadane import jezyk_dspace
@@ -107,12 +108,31 @@ def _strona_rekordu(request, identyfikator, typ=None, pelny=False):
 
 
 def strona_rekordu(request, identyfikator, typ=None, pelny=False):
+    formaty = wtyczki.formaty_rekordu()
+    if formaty and not pelny:
+        # Accept: text/markdown (agent AI) → format wtyczki zamiast HTML.
+        typy = {t: widok for t, widok in formaty.values()}
+        wybrany = request.get_preferred_type(["text/html", *typy])
+        if wybrany in typy:
+            odpowiedz = typy[wybrany](request, identyfikator)
+            patch_vary_headers(odpowiedz, ["Accept"])
+            return odpowiedz
     odpowiedz = _strona_rekordu(request, identyfikator, typ=typ, pelny=pelny)
+    if formaty:
+        patch_vary_headers(odpowiedz, ["Accept"])
     # Odsłona także przy trafieniu w cache (atrybut przeżywa pickle odpowiedzi).
     cel = getattr(odpowiedz, "turbo_odslona", None)
     if cel and odpowiedz.status_code in (200, 304) and request.method == "GET":
         rest.zarejestruj_odslone(request, cel)
     return odpowiedz
+
+
+def rekord_w_formacie(request, identyfikator, rozszerzenie, typ=None):
+    """/items/<id>.<rozszerzenie>: format z FORMATY_REKORDU wtyczki; bez takiego
+    formatu to zwykła strona rekordu (custom URL może mieć kropkę)."""
+    if (format := wtyczki.formaty_rekordu().get(rozszerzenie)) is None:
+        return strona_rekordu(request, f"{identyfikator}.{rozszerzenie}", typ=typ)
+    return format[1](request, identyfikator)
 
 
 # --- wersje ------------------------------------------------------------------
@@ -311,7 +331,8 @@ def robots(request):
 
 
 def strona_glowna(request):
-    return HttpResponseRedirect("/home")
+    # 301 jak w specyfikacji (rozdz. 4) i w Angularze.
+    return HttpResponsePermanentRedirect("/home")
 
 
 def _odcisk_glownej(request, *args, **kwargs):

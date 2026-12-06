@@ -11,6 +11,7 @@ from turbo import (
     views_statystyki,
     views_szukaj,
     views_wyglad,
+    wtyczki,
 )
 
 # Ścieżki Angulara, które Turbo odsyła do panelu (ta sama ścieżka i query).
@@ -47,6 +48,8 @@ def _kontenery(rodzaj):
 
 
 urlpatterns = [
+    # Wtyczki: każda pod __turbo__/<nazwa>/ (turbo/wtyczki.py).
+    *wtyczki.adresy(),
     path("", views.strona_glowna),
     path("home", views.glowna, name="home"),
     path("robots.txt", views.robots),
@@ -68,6 +71,14 @@ urlpatterns = [
     path("__turbo__/zestaw", views_wyglad.zestaw, name="zestaw"),
     path("__turbo__/miniatura/<str:uuid>", views.miniatura, name="miniatura"),
     # Rekordy
+    re_path(
+        r"^items/(?P<identyfikator>[^/]+)\.(?P<rozszerzenie>[a-z0-9]{1,8})$",
+        views.rekord_w_formacie,
+    ),
+    re_path(
+        r"^entities/(?P<typ>[^/]+)/(?P<identyfikator>[^/]+)\.(?P<rozszerzenie>[a-z0-9]{1,8})$",
+        views.rekord_w_formacie,
+    ),
     path("items/<str:identyfikator>", views.strona_rekordu),
     path("items/<str:identyfikator>/full", views.strona_rekordu, {"pelny": True}),
     path("entities/<str:typ>/<str:identyfikator>", views.strona_rekordu),
@@ -85,6 +96,7 @@ urlpatterns = [
     path("search/<str:configuration>", views_szukaj.szukaj),
     path("browse/<str:id>", views_szukaj.przegladaj),
     path("__turbo__/podpowiedzi", views_szukaj.podpowiedzi),
+    path("__turbo__/faseta/<str:nazwa>", views_szukaj.podpowiedzi_fasety),
     re_path(r"^(search|browse)(/.*)?$", views.do_panelu),
     # Zbiory i kolekcje
     path("community-list", views_kontenery.lista_zbiorow),
@@ -107,9 +119,11 @@ urlpatterns = [
         views_statystyki.statystyki_kontenera,
         {"rodzaj": "collections"},
     ),
-    # Informacje (formularz /info/feedback zostaje w panelu)
+    # Informacje: wbudowane, strony z motywu, reszta (formularz uwag,
+    # ustawienia dostępności) w panelu (docs/differences.md).
     path("info/privacy", views_info.prywatnosc),
     path("info/end-user-agreement", views_info.regulamin),
+    path("info/<slug:nazwa>", views_info.strona),
     # Handle
     path("handle/<str:prefiks>/<str:sufiks>", views.handle),
     re_path(r"^handle/(?P<prefiks>[^/]+)/(?P<sufiks>[^/]+)/.*$", views.handle),

@@ -1,0 +1,3 @@
+Font Awesome Free 6.7.2 solid icons (https://fontawesome.com), the ones the
+DSpace Angular frontend shows: CC BY 4.0, attribution kept in each file.
+Used inline by {% ikona "<name>" %} (turbo/templatetags/turbo.py).

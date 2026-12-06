@@ -1,0 +1,73 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 22:24+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: views.py
+msgid "Collections"
+msgstr "Kolekcje"
+
+#: views.py
+msgid "Item page"
+msgstr "Strona pozycji"
+
+#: views.py
+msgid "Files"
+msgstr "Pliki"
+
+#: views.py
+msgid ""
+"Institutional repository: scholarly publications, theses and data, with "
+"metadata and open access files."
+msgstr ""
+"Repozytorium instytucjonalne: publikacje naukowe, prace dyplomowe i dane, z "
+"metadanymi i plikami w otwartym dostępie."
+
+#: views.py
+#, python-format
+msgid ""
+"Every item page has a Markdown version: add .md to its address (for example "
+"%(przyklad)s) or send Accept: text/markdown. Only public metadata and files "
+"are included."
+msgstr ""
+"Każda strona pozycji ma wersję w Markdownie: dodaj .md do jej adresu (na "
+"przykład %(przyklad)s) albo wyślij nagłówek Accept: text/markdown. Zawiera "
+"tylko publiczne metadane i pliki."
+
+#: views.py
+msgid "Search"
+msgstr "Wyszukiwanie"
+
+#: views.py
+msgid "full-text search, HTML"
+msgstr "wyszukiwanie pełnotekstowe, HTML"
+
+#: views.py
+msgid "Recent items"
+msgstr "Najnowsze pozycje"
+
+#: views.py
+msgid "Communities"
+msgstr "Zbiory"
+
+#: views.py
+msgid "%(n)s item"
+msgid_plural "%(n)s items"
+msgstr[0] "%(n)s pozycja"
+msgstr[1] "%(n)s pozycje"
+msgstr[2] "%(n)s pozycji"

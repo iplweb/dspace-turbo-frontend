@@ -567,6 +567,38 @@ def wersje_rekordu(uuid, kursor=None) -> list[Wersja]:
     ]
 
 
+SQL_PODSTAWY_WIELU = SQL_PODSTAWY.replace(
+    "where i.uuid = %(uuid)s", "where i.uuid = any(%(uuidy)s)"
+)
+SQL_WSZYSTKIE_METADANE_WIELU = SQL_METADANE.replace(
+    "select s.short_id,", "select v.dspace_object_id, s.short_id,"
+).replace(
+    "where v.dspace_object_id = %(uuid)s", "where v.dspace_object_id = any(%(uuidy)s)"
+)
+
+
+def rekordy_z_metadanymi(uuidy, *, jezyk=None) -> list[Rekord]:
+    """Publiczne rekordy z wszystkimi widocznymi metadanymi (bez plików,
+    powiązań i wersji), w kolejności ``uuidy``; niepubliczne pominięte.
+
+    Dwa zapytania niezależnie od liczby rekordów (kanały, eksport wyników).
+    """
+    uuidy = [str(u) for u in uuidy]
+    if not uuidy:
+        return []
+    rekordy = {
+        str(w[0]): Rekord(str(w[0]), StanRekordu(w[1]), w[2], w[3], w[4])
+        for w in wiersze(SQL_PODSTAWY_WIELU, {"uuidy": uuidy})
+        if w[1] == StanRekordu.PUBLICZNY
+    }
+    md_wiersze = defaultdict(list)
+    for u, *reszta in wiersze(SQL_WSZYSTKIE_METADANE_WIELU, {"uuidy": list(rekordy)}):
+        md_wiersze[str(u)].append(reszta)
+    for u, r in rekordy.items():
+        r.metadane = przefiltruj(md_wiersze[u], rekord=True, jezyk=jezyk)
+    return [rekordy[u] for u in uuidy if u in rekordy]
+
+
 def wczytaj_rekord(uuid, *, jezyk=None, pelny=True) -> Rekord | None:
     """Rekord do wyświetlenia. Dla niepublicznego tylko podstawy (bez treści)."""
     w = wiersz(SQL_PODSTAWY, {"uuid": uuid})

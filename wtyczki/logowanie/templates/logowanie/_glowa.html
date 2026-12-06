@@ -1,0 +1,14 @@
+{# Wygląd okienka jak rozwijane logowanie w Angularze (auth-nav-menu): duże pola, przycisk na całą szerokość, linki pod spodem. #}<style>.logowanie>summary{color:var(--naglowek-tekst)}
+.logowanie-panel{position:absolute;top:calc(100% + 2px);right:0;z-index:30;width:20.625rem;padding:1.5rem;white-space:normal;background:var(--karta);color:var(--tekst);border:1px solid var(--linia);border-radius:var(--promien);box-shadow:0 8px 24px var(--cien-kolor);font-size:1rem;font-weight:400}
+.logowanie-panel input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1.15rem;padding:.5rem 1rem;border:1px solid var(--linia);background:var(--pole-tlo);color:var(--tekst)}
+.logowanie-panel input[type=email]{border-radius:var(--promien) var(--promien) 0 0}
+.logowanie-panel input[type=password]{border-radius:0 0 var(--promien) var(--promien);margin:-1px 0 1rem}
+.logowanie-panel input:focus{position:relative;z-index:1}
+.logowanie-panel button{display:block;width:100%;font-size:1.15rem;padding:.5rem 1rem}
+.logowanie-panel button:disabled{opacity:.65;cursor:wait}
+.logowanie-blad{margin:0 0 1rem;padding:.6rem .9rem;border:1px solid #f1aeb5;border-radius:var(--promien);background:#f8d7da;color:#58151c}
+.logowanie-linki{margin:.75rem 0 0;padding:0;list-style:none}
+.logowanie-linki a{display:block;padding:.25rem .75rem;font-weight:400}
+.logowanie>summary::after{margin-left:.255em;vertical-align:.255em}
+/* Na wąskim ekranie Angular pokazuje zwykły link „Zaloguj” do strony logowania. */
+@media (max-width:61.99rem){.naglowek #logowanie{display:none}.naglowek #logowanie~a.zaloguj{display:inline!important}}</style>

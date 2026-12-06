@@ -42,6 +42,9 @@ class Wezel:
     rodzaj: str
     krotki_opis: str | None = None
     dzieci: list[Wezel] = field(default_factory=list)
+    # Liczba publicznych rekordów w poddrzewie (archivedItemsCount w REST).
+    liczba: int = 0
+    handle: str | None = None
 
     @property
     def sciezka(self):
@@ -97,10 +100,40 @@ def _z_solr(fq, wiersze_max=10000):
 
 
 SQL_NAZWY = SQL_METADANE_WIELU
+SQL_HANDLE_WIELU = """
+    select h.resource_id, min(h.handle) from handle h
+     where h.resource_id = any(%(uuidy)s::uuid[]) group by 1
+"""
+
+
+def liczby_rekordow() -> dict[str, int]:
+    """{uuid zbioru/kolekcji: liczba rekordów widocznych dla anonima}.
+
+    Jedno zapytanie (fasety location.comm i location.coll z filtrami anonima);
+    te same liczby co ``archivedItemsCount`` w REST DSpace'a 10.
+    """
+    dane = solr.zapytaj(
+        [
+            ("q", "*:*"),
+            *solr.filtry_stale(),
+            ("rows", "0"),
+            ("facet", "true"),
+            ("facet.field", "location.comm"),
+            ("facet.field", "location.coll"),
+            ("facet.limit", "-1"),
+            ("facet.mincount", "1"),
+        ]
+    )
+    wynik = {}
+    for pary in dane["facet_counts"]["facet_fields"].values():
+        wynik.update(zip(pary[::2], pary[1::2], strict=True))
+    return wynik
 
 
 def _wezly(dokumenty):
     uuidy = [d["search.resourceid"] for d in dokumenty]
+    liczby = liczby_rekordow() if uuidy else {}
+    handle = {str(u): h for u, h in wiersze(SQL_HANDLE_WIELU, {"uuidy": uuidy})}
     md = defaultdict(list)
     for u, *reszta in wiersze(
         SQL_NAZWY,
@@ -119,6 +152,8 @@ def _wezly(dokumenty):
                 m["dc.description.abstract"][0].wartosc
                 if "dc.description.abstract" in m
                 else None,
+                liczba=liczby.get(u, 0),
+                handle=handle.get(u),
             )
         )
     return wynik

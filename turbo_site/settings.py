@@ -6,7 +6,10 @@ migracji.
 """
 
 import os
+import re
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -28,7 +31,15 @@ INSTALLED_APPS = [
     "turbo",
 ]
 
+# Wtyczki (turbo/wtyczki.py, docs/plugins.md): nazwy z wtyczki/ albo ścieżki
+# do katalogu wtyczki lub katalogu z wtyczkami. Pusto = Turbo bez dodatków.
+from turbo import wtyczki as _wtyczki
+
+TURBO_WTYCZKI = _wtyczki.wczytaj(_lista("TURBO_WTYCZKI", ""), BASE_DIR)
+INSTALLED_APPS += [w.modul for w in TURBO_WTYCZKI]
+
 MIDDLEWARE = [
+    "turbo.adres.AdresPublicznyMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -58,9 +69,12 @@ def _wersja_wygladu():
     katalogi = [BASE_DIR / "turbo" / "templates", BASE_DIR / "templates"]
     if TURBO_MOTYW:
         katalogi.append(TURBO_MOTYW)
+    # Zestaw wtyczek i ich pliki (szablony, kod): inne wtyczki = inne klucze.
+    katalogi += [w.katalog for w in TURBO_WTYCZKI]
     for katalog in katalogi:
         for plik in sorted(Path(katalog).rglob("*")):
-            if plik.is_file():
+            # __pycache__ powstaje przy imporcie wtyczki: workery liczyłyby różnie.
+            if plik.is_file() and "__pycache__" not in plik.parts:
                 s = plik.stat()
                 skrot.update(f"{plik}:{s.st_mtime_ns}:{s.st_size}".encode())
     return skrot.hexdigest()
@@ -139,7 +153,15 @@ def _nazwa_jezyka(kod):
 
 
 LANGUAGES = [(kod, _nazwa_jezyka(kod)) for kod in TURBO_LANGUAGES]
-LOCALE_PATHS = [BASE_DIR / "locale"]
+# Tłumaczenia motywu (jego locale/) mają pierwszeństwo przed tłumaczeniami Turbo.
+LOCALE_PATHS = [
+    *(
+        [TURBO_MOTYW / "locale"]
+        if TURBO_MOTYW and (TURBO_MOTYW / "locale").is_dir()
+        else []
+    ),
+    BASE_DIR / "locale",
+]
 # Ta sama strefa co backend DSpace'a (TZ jego kontenera): według niej mijają
 # embarga i kończy się dostęp (turbo.widocznosc.DZIS).
 TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")
@@ -173,6 +195,16 @@ LOGGING = {
 TURBO_NAZWA = _env("TURBO_NAZWA", "Repozytorium")
 # Angular (logowanie, deponowanie, administracja). Bez końcowego "/".
 TURBO_PANEL_URL = _env("TURBO_PANEL_URL", "http://panel.localhost").rstrip("/")
+# Publiczny adres Turbo (https://repozytorium.example.edu): adresy bezwzględne
+# (canonical, mapa witryny, JSON-LD) z niego, nie z nagłówka Host (turbo/adres.py).
+TURBO_PUBLIC_URL = _env("TURBO_PUBLIC_URL", "").rstrip("/")
+if TURBO_PUBLIC_URL:
+    if not re.fullmatch(r"https?://[^/\s]+", TURBO_PUBLIC_URL):
+        raise ImproperlyConfigured(
+            f"TURBO_PUBLIC_URL={TURBO_PUBLIC_URL!r}: tylko schemat i domena, "
+            "np. https://repozytorium.example.edu"
+        )
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, TURBO_PUBLIC_URL.split("://", 1)[1].split(":")[0]]
 # REST widziany z przeglądarki (pobieranie plików). DSPACE_REST_URL to adres
 # wewnętrzny, z sieci dockerowej.
 DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip("/")
@@ -186,9 +218,18 @@ TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
 # dspace.cms.theme z edytora wyglądu w panelu, id gotowego zestawu (dspace,
 # night, minimal, ...) albo "file" = TURBO_APPEARANCE_FILE (JSON jak
 # dspace.cms.theme: preset + nadpisania; zapisuje go make web-configure).
-TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "panel")
+# Motyw z appearance.json: bez TURBO_APPEARANCE i TURBO_APPEARANCE_FILE
+# wygląd z tego pliku (inaczej panel DSpace'a albo appearance.json Turbo).
+_WYGLAD_MOTYWU = (
+    TURBO_MOTYW / "appearance.json"
+    if TURBO_MOTYW and (TURBO_MOTYW / "appearance.json").is_file()
+    else None
+)
+TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "file" if _WYGLAD_MOTYWU else "panel")
 TURBO_APPEARANCE_FILE = str(
-    (BASE_DIR / _env("TURBO_APPEARANCE_FILE", "appearance.json")).resolve()
+    (
+        BASE_DIR / _env("TURBO_APPEARANCE_FILE", _WYGLAD_MOTYWU or "appearance.json")
+    ).resolve()
 )
 # Katalog witryny dspace-iplweb (logo, favicon, baner w branding/), tylko do
 # odczytu; ten sam, który montuje frontend Angulara.
@@ -227,6 +268,9 @@ def _liczba(nazwa, domyslna):
 TURBO_HOME_NEWS = _liczba("TURBO_HOME_NEWS", 5)
 TURBO_HOME_RECENT = _liczba("TURBO_HOME_RECENT", 5)
 TURBO_HOME_COMMUNITIES = _liczba("TURBO_HOME_COMMUNITIES", 5) or 5
+# Czcionki z ustawień wyglądu; 0 = systemowe (własne czcionki daje motyw
+# w turbo/motyw.css), bez pobierania plików czcionek.
+TURBO_APPEARANCE_FONTS = _env("TURBO_APPEARANCE_FONTS", "1") == "1"
 # Wybór zestawu przez odwiedzających (do pokazów), domyślnie wyłączony.
 TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).
@@ -287,3 +331,7 @@ DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
 # versioning.item.history.view.admin: True = historia wersji tylko dla
 # administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
 DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
+
+# --- wtyczki -------------------------------------------------------------------
+# Ustawienia z USTAWIENIA każdej włączonej wtyczki: wartość z .env albo domyślna.
+globals().update(_wtyczki.ustawienia(TURBO_WTYCZKI, os.environ, set(globals())))

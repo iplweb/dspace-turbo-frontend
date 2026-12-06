@@ -1,11 +1,11 @@
-{% load i18n %}{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki, odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
+{% load i18n turbo %}{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki (główny plik pakietu ORIGINAL z plakietką jak badge bg-primary na prostej stronie Angulara), odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
 <aside class="boczny">
 {% if rekord.miniatura %}<div class="miniatura"><img src="/__turbo__/miniatura/{{ rekord.miniatura }}" alt="" width="256" loading="lazy"></div>{% endif %}
 {% if rekord.pliki_glowne %}<section class="boczny-pliki">
 <h2>{% translate "Files" %}</h2>
 <ul class="pliki">
 {% for p in rekord.pliki_glowne %}<li>
-{% if p.publiczny %}<a href="/bitstreams/{{ p.uuid }}/download">{{ p.nazwa }}</a>{% else %}{{ p.nazwa }}{% endif %}<br>
+{% if p.glowny and not pelny %}<span class="plakietka plakietka-glowna">{% tekst_angulara "item.page.bitstreams.primary" domyslna="Primary" %}</span> {% endif %}{% if p.publiczny %}<a href="/bitstreams/{{ p.uuid }}/download">{{ p.nazwa }}</a>{% else %}{{ p.nazwa }}{% endif %}<br>
 <small>{{ p.rozmiar|filesizeformat }}{% if p.format %} · {{ p.format }}{% endif %}
 {% if p.widocznosc.stan == "embargo" %} · {% blocktranslate with data=p.widocznosc.dostepny_od|date:"DATE_FORMAT" %}available from {{ data }}{% endblocktranslate %}{% elif not p.publiczny %} · {% translate "restricted access" %}{% endif %}</small>
 </li>{% endfor %}
@@ -17,5 +17,5 @@
 {% if pelny %}<a href="{{ rekord.sciezka }}">{% translate "Simple item page" %}</a>{% else %}<a href="{{ rekord.sciezka }}/full">{% translate "Full item page" %}</a>{% endif %}
 <a href="{{ panel_url }}" rel="nofollow">{% translate "Open in the panel" %}</a>
 </div>
-</section>
+</section>{% slot "rekord_boczny" %}
 </aside>

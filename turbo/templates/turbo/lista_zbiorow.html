@@ -1,7 +1,6 @@
-{% extends "turbo/base.html" %}{% load i18n %}
-{% block tytul %}{% translate "Communities & Collections" %} · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}{% load i18n turbo %}
+{% block tytul %}{% tekst_angulara "communityList.tabTitle" domyslna="Community List" %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block tresc %}
-<h1>{% translate "Communities & Collections" %}</h1>
-<p class="cichy">{% translate "All communities in the repository and their collections." %}</p>
+<h1>{% tekst_angulara "communityList.title" domyslna="List of Communities" %}</h1>
 {% include "turbo/_drzewo_zbiorow.html" with wezly=zbiory %}
 {% endblock %}

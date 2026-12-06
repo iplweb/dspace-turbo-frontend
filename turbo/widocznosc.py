@@ -103,10 +103,24 @@ def stan_rekordu_sql(i):
 
 
 def stan_pliku_sql(b):
-    """Wyrażenie SQL ze stanem pliku; ``b`` to alias tabeli ``bitstream``."""
+    """Wyrażenie SQL ze stanem pliku; ``b`` to alias tabeli ``bitstream``.
+
+    Plik w pakiecie (bundle) bez READ dla anonima nie istnieje: REST nie
+    pokazuje anonimowi takiego pakietu ani jego plików (np. ORIGINAL bez READ,
+    THUMBNAIL z READ). Pobranie takiego pliku też jest zablokowane, choć REST
+    sprawdza przy pobraniu tylko politykę pliku: Turbo nie wydaje plików,
+    których anonim nie zobaczy na liście (docs/specification.md, rozdz. 5).
+    Pliki spoza pakietów (logo zbioru) ta reguła nie dotyczy.
+    """
     return f"""
         case
           when {b}.deleted then '{StanPliku.BRAK}'
+          when exists (select 1 from bundle2bitstream bb
+                        where bb.bitstream_id = {b}.uuid)
+           and not exists (select 1 from bundle2bitstream bb
+                            where bb.bitstream_id = {b}.uuid
+                              and {_polityka_read("bb.bundle_id")})
+            then '{StanPliku.BRAK}'
           when {_polityka_read(f"{b}.uuid")} then '{StanPliku.PUBLICZNY}'
           when {_polityka_read(f"{b}.uuid", z_dzisiaj=False)}
             then '{StanPliku.EMBARGO}'

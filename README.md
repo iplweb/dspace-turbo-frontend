@@ -98,7 +98,8 @@ enough to audit:
   On a test set of 59 URLs taken from dspace-angular's routes, 56 end the same
   way as in Angular: Turbo either serves the page or redirects it to the
   panel. The other 3 differ on purpose. For example, Turbo returns a real 404
-  where Angular returns 200 with an error message.
+  where Angular returns 200 with an error message. Every deliberate
+  difference, with the reason: [`docs/differences.md`](docs/differences.md).
 - **Content.** Tests compare Turbo with the DSpace REST API. They cover:
   - metadata of every public item, its files, communities and collections;
   - search results, their order and facets;
@@ -131,6 +132,38 @@ usage statistics, version history, hierarchical (vocabulary) browse and the
 privacy and end-user agreement pages, all five item page layouts (classic,
 wide, reversed, reading, hero), the menu with its mega menu variant and the
 system-wide alert banner.
+
+## Plugins
+
+Extra features are plugins, switched on with one line in `.env`; without
+them Turbo stays as described here. A plugin is a directory (a Django app):
+built-in ones live in `wtyczki/`, others can be dropped into any directory.
+
+```
+TURBO_WTYCZKI=cytowania                    # built-in "Cite" button
+TURBO_WTYCZKI=cytowania,/etc/turbo/wtyczki # plus everything in that directory
+```
+
+Plugins fill named slots in the pages (item page actions, `<head>`, home page,
+search results, header, footer), add URLs under `/__turbo__/<name>/`, and read items
+only through Turbo's visibility rules. A theme changes the look; a plugin adds
+a function. All built-in plugins are off by default:
+
+| Plugin | What |
+|---|---|
+| `cytowania` | "Cite": APA, MLA, Chicago, Harvard, Vancouver, IEEE, BibTeX, RIS |
+| `dane_strukturalne` | schema.org JSON-LD on item pages |
+| `podglad_pdf` | PDF preview, pdf.js loaded on click |
+| `kanaly` | Atom/RSS feeds, export of search results (BibTeX, RIS, CSV) |
+| `dla_ai` | `/llms.txt`, items in Markdown |
+| `orcid` | ORCID iD next to authors |
+| `logowanie` | "Log in" dropdown in the header; the password goes straight to DSpace's REST and the panel takes over the session |
+| `zgoda_cookies` | cookie consent; needed by the plugins below |
+| `analityka` | Matomo, GA4 or Plausible after consent |
+| `metryki` | Dimensions, Altmetric, PlumX badges after consent |
+| `dostepnosc` | an external accessibility widget after consent |
+
+`docs/plugins.md`.
 
 ## How it works
 
@@ -223,7 +256,11 @@ server sends an empty 1 KB shell), so they are not in the throughput table.
 
 - `docs/specification.md`: the specification (URL map, visibility rules,
   cache, deployment, phases).
+- `docs/differences.md`: every deliberate difference from dspace-angular and
+  the REST API, with the reason.
 - `docs/themes.md`: themes.
+- `docs/plugins.md`: plugins, slots, and each built-in plugin.
+- `deploy/README.md`: installing with systemd or Docker Compose.
 - `docs/handle-server.md`: the handle server.
 - `docs/postgresql-profile.md`: the PostgreSQL profile and the indexes in
   `sql/turbo_indeksy.sql`.

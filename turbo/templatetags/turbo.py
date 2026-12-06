@@ -1,11 +1,36 @@
 """Etykiety z tymi samymi kluczami i18n co dspace-angular (turbo/angular_labels.py)."""
 
-from django import template
+import functools
+from pathlib import Path
 
+from django import template
+from django.utils.safestring import mark_safe
+
+from turbo import wtyczki
 from turbo.angular_labels import LABELS
 from turbo.uklad import typ_encji
 
 register = template.Library()
+
+
+@register.simple_tag(takes_context=True)
+def slot(context, nazwa, klasa=""):
+    """Fragmenty HTML włączonych wtyczek w miejscu ``nazwa`` (turbo/wtyczki.py).
+
+    ``klasa``: gdy slot nie jest pusty, opakuj go w ``<div class="klasa">``
+    (np. żeby układ strony w siatce umieścił go w kolumnie treści).
+    """
+    from turbo.wtyczki import SLOTY, szablony_slotu
+
+    if nazwa not in SLOTY:
+        raise template.TemplateSyntaxError(f"nieznany slot wtyczek: {nazwa}")
+    silnik = context.template.engine
+    html = "".join(
+        silnik.get_template(s).render(context) for s in szablony_slotu(nazwa)
+    )
+    if html and klasa:
+        html = f'<div class="{klasa}">{html}</div>'
+    return mark_safe(html)
 
 
 def angular(klucz, domyslna):
@@ -14,10 +39,102 @@ def angular(klucz, domyslna):
     return str(tekst) if tekst is not None else domyslna
 
 
+def _dopiski(funkcje, *argumenty):
+    # Wtyczka sama ucieka tekst z metadanych (format_html), jak w slotach.
+    return mark_safe("".join(str(f(*argumenty)) for f in funkcje))
+
+
+@register.simple_tag(takes_context=True)
+def dopisek(context, sekcja, indeks):
+    """HTML wtyczek po wartości ``indeks`` sekcji (DOPISKI_POL); "" bez wtyczek."""
+    if indeks >= len(sekcja.zrodla):
+        return ""
+    pole, wartosc = sekcja.zrodla[indeks]
+    return dopisek_pola(context, pole, wartosc)
+
+
+@register.simple_tag(takes_context=True)
+def dopisek_pola(context, pole, wartosc):
+    if not (funkcje := wtyczki.dopiski_pola(pole)):
+        return ""
+    return _dopiski(
+        funkcje, context.get("rekord"), pole, wartosc, context.get("request")
+    )
+
+
+@register.simple_tag(takes_context=True)
+def dopisek_powiazanego(context, powiazany):
+    if not (funkcje := wtyczki.dopiski_powiazanych()):
+        return ""
+    return _dopiski(funkcje, context.get("rekord"), powiazany, context.get("request"))
+
+
+@register.simple_tag
+def ustawienie(nazwa):
+    """Ustawienie włączonej wtyczki (z jej USTAWIENIA) w szablonie:
+    ``{% ustawienie "TURBO_ZGODA_DNI" %}``. Tylko ustawienia wtyczek, żeby
+    szablon nie sięgnął po SECRET_KEY czy hasło bazy."""
+    from django.conf import settings
+
+    if not any(nazwa in w.ustawienia for w in settings.TURBO_WTYCZKI):
+        raise template.TemplateSyntaxError(f"{nazwa} to nie ustawienie wtyczki")
+    return getattr(settings, nazwa)
+
+
+@register.filter
+def czesc_nazwy(nazwa, jezyki=""):
+    """Część dwujęzycznej nazwy „Polska / English” w języku interfejsu.
+
+    ``jezyki``: języki kolejnych części po przecinku, domyślnie TURBO_LANGUAGES.
+    Inna liczba części albo inny język interfejsu: pierwsza część; nazwa bez
+    „ / ” bez zmian. ``{{ w.nazwa|czesc_nazwy }}``, ``{{ x|czesc_nazwy:"pl,en" }}``.
+    """
+    from django.conf import settings
+    from django.utils.translation import get_language
+
+    czesci = [c.strip() for c in str(nazwa).split(" / ")]
+    if len(czesci) < 2:
+        return nazwa
+    kody = [k.strip() for k in jezyki.split(",") if k.strip()] or list(
+        settings.TURBO_LANGUAGES
+    )
+    jezyk = get_language() or ""
+    if len(kody) == len(czesci) and jezyk in kody:
+        return czesci[kody.index(jezyk)]
+    return czesci[0]
+
+
 @register.filter
 def etykieta_fasety(nazwa):
     """Nagłówek fasety: search.filters.filter.<nazwa>.head."""
     return angular(f"search.filters.filter.{nazwa}.head", nazwa)
+
+
+IKONY = Path(__file__).resolve().parent.parent / "ikony"
+
+
+@functools.cache
+def _ikona(nazwa):
+    return (IKONY / f"{nazwa}.svg").read_text(encoding="utf-8")
+
+
+@register.simple_tag
+def ikona(nazwa, klasa=""):
+    """Ikona Font Awesome z turbo/ikony/ wstawiona w HTML (jak <i class="fas
+    fa-…"> w Angularze, bez czcionki): 1em wysokości, kolor tekstu."""
+    klasy = f"ikona {klasa}".strip()
+    return mark_safe(
+        _ikona(nazwa).replace(
+            "<svg ", f'<svg class="{klasy}" aria-hidden="true" focusable="false" ', 1
+        )
+    )
+
+
+@register.simple_tag
+def tekst_angulara(*czesci, domyslna=""):
+    """Tekst klucza i18n Angulara sklejonego z ``czesci``:
+    ``{% tekst_angulara "search.filters.filter." nazwa ".label" domyslna="…" %}``."""
+    return angular("".join(str(c) for c in czesci), domyslna)
 
 
 @register.filter

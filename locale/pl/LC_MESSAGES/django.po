@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:53+0100\n"
+"POT-Creation-Date: 2026-12-06 23:21+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -22,8 +22,8 @@ msgid "Communities"
 msgstr "Zbiory"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_podpowiedzi.html:4 turbo/uklad.py:22
-#: turbo/uklad.py:29
+#: turbo/templates/turbo/_podpowiedzi.html:4 turbo/uklad.py:25
+#: turbo/uklad.py:33
 msgid "Authors"
 msgstr "Autorzy"
 
@@ -40,20 +40,24 @@ msgid "University"
 msgstr "Uczelnia"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_naglowek.html:7
-#: turbo/templates/turbo/_naglowek.html:9
+#: turbo/templates/turbo/_naglowek.html:6
 msgid "Log in"
 msgstr "Zaloguj"
 
 #: motywy/przyklad/templates/turbo/_stopka.html:1
-#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:69
+#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:98
 msgid "End User Agreement"
 msgstr "Regulamin"
 
 #: motywy/przyklad/templates/turbo/_stopka.html:1
-#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:56
+#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:83
 msgid "Privacy Statement"
 msgstr "Polityka prywatności"
+
+#: motywy/przyklad/templates/turbo/_stopka.html:1
+#: turbo/templates/turbo/_stopka.html:2
+msgid "Cookie settings"
+msgstr "Ustawienia plików cookies"
 
 #: templates/404.html:2
 msgid "Page not found"
@@ -109,352 +113,708 @@ msgctxt "browse.metadata.title"
 msgid "Title"
 msgstr "Tytuł"
 
+#: turbo/angular_labels.py:20
+msgctxt "communityList.tabTitle"
+msgid "Community List"
+msgstr "Lista zbiorów"
+
 #: turbo/angular_labels.py:21
+msgctxt "communityList.title"
+msgid "List of Communities"
+msgstr "Lista zbiorów"
+
+#: turbo/angular_labels.py:23
+msgctxt "item.page.bitstreams.primary"
+msgid "Primary"
+msgstr "Główny"
+
+#: turbo/angular_labels.py:25
+msgctxt "nav.language"
+msgid "Language switch"
+msgstr "Zmień język"
+
+#: turbo/angular_labels.py:26
+msgctxt "nav.search"
+msgid "Search"
+msgstr "Wyszukiwanie"
+
+#: turbo/angular_labels.py:27
+msgctxt "nav.search.button"
+msgid "Submit search"
+msgstr "Wpisz wyszukiwaną frazę"
+
+#: turbo/angular_labels.py:29
+#, python-brace-format
+msgctxt "pagination.showing.detail"
+msgid "{range} of {total}"
+msgstr "{range} z {total}"
+
+#: turbo/angular_labels.py:32
+msgctxt "pagination.showing.label"
+msgid "Now showing "
+msgstr "Teraz wyświetlane"
+
+#: turbo/angular_labels.py:35
 msgctxt "search.filters.access_status.embargo"
 msgid "Embargoed access"
 msgstr "Dostęp z embargo"
 
-#: turbo/angular_labels.py:24
+#: turbo/angular_labels.py:38
 msgctxt "search.filters.access_status.metadata.only"
 msgid "Metadata only"
 msgstr "Tylko metadane"
 
-#: turbo/angular_labels.py:27
+#: turbo/angular_labels.py:41
 msgctxt "search.filters.access_status.open.access"
 msgid "Open access"
 msgstr "Otwarty dostęp"
 
-#: turbo/angular_labels.py:30
+#: turbo/angular_labels.py:44
 msgctxt "search.filters.access_status.restricted"
 msgid "Restricted access"
 msgstr "Dostęp ograniczony"
 
-#: turbo/angular_labels.py:33
+#: turbo/angular_labels.py:47
 msgctxt "search.filters.access_status.unknown"
 msgid "Unknown"
 msgstr "Nieznany"
 
-#: turbo/angular_labels.py:36
+#: turbo/angular_labels.py:50
 msgctxt "search.filters.applied.f.access_status"
 msgid "Access type"
 msgstr "Typ dostępu"
 
-#: turbo/angular_labels.py:39
+#: turbo/angular_labels.py:53
 msgctxt "search.filters.applied.f.author"
 msgid "Author"
 msgstr "Autor"
 
-#: turbo/angular_labels.py:42
+#: turbo/angular_labels.py:56
 msgctxt "search.filters.applied.f.birthDate.max"
 msgid "End birth date"
 msgstr "Data zakończenia tworzenia"
 
-#: turbo/angular_labels.py:45
+#: turbo/angular_labels.py:59
 msgctxt "search.filters.applied.f.birthDate.min"
 msgid "Start birth date"
 msgstr "Data rozpoczęcia tworzenia"
 
-#: turbo/angular_labels.py:48
+#: turbo/angular_labels.py:62
 msgctxt "search.filters.applied.f.dateIssued.max"
 msgid "End date"
 msgstr "Data zakończenia"
 
-#: turbo/angular_labels.py:51
+#: turbo/angular_labels.py:65
 msgctxt "search.filters.applied.f.dateIssued.min"
 msgid "Start date"
 msgstr "Data rozpoczęcia"
 
-#: turbo/angular_labels.py:54
+#: turbo/angular_labels.py:68
 msgctxt "search.filters.applied.f.entityType"
 msgid "Item Type"
 msgstr "Typ pozycji"
 
-#: turbo/angular_labels.py:57
+#: turbo/angular_labels.py:71
 msgctxt "search.filters.applied.f.has_content_in_original_bundle"
 msgid "Has files"
 msgstr "Ma przypisane pliki"
 
-#: turbo/angular_labels.py:60
+#: turbo/angular_labels.py:74
 msgctxt "search.filters.applied.f.has_geospatial_metadata"
 msgid "Has geographical location"
 msgstr "Ma lokalizację geograficzną"
 
-#: turbo/angular_labels.py:63
+#: turbo/angular_labels.py:77
 msgctxt "search.filters.applied.f.itemtype"
 msgid "Type"
 msgstr "Typ"
 
-#: turbo/angular_labels.py:66
+#: turbo/angular_labels.py:80
 msgctxt "search.filters.applied.f.jobTitle"
 msgid "Job Title"
 msgstr "Stanowisko"
 
-#: turbo/angular_labels.py:69
+#: turbo/angular_labels.py:83
 msgctxt "search.filters.applied.f.original_bundle_descriptions"
 msgid "File description"
 msgstr "Opis pliku"
 
-#: turbo/angular_labels.py:72
+#: turbo/angular_labels.py:86
 msgctxt "search.filters.applied.f.original_bundle_filenames"
 msgid "File name"
 msgstr "Nazwa pliku"
 
-#: turbo/angular_labels.py:75
+#: turbo/angular_labels.py:89
 msgctxt "search.filters.applied.f.point"
 msgid "Coordinates"
 msgstr "Współrzędne"
 
-#: turbo/angular_labels.py:78
+#: turbo/angular_labels.py:92
 msgctxt "search.filters.applied.f.subject"
 msgid "Subject"
 msgstr "Temat"
 
-#: turbo/angular_labels.py:81
+#: turbo/angular_labels.py:95
 msgctxt "search.filters.applied.f.title"
 msgid "Title"
 msgstr "Tytuł"
 
-#: turbo/angular_labels.py:84
+#: turbo/angular_labels.py:98
 msgctxt "search.filters.entityType.JournalIssue"
 msgid "Journal Issue"
 msgstr "Numer czasopisma"
 
-#: turbo/angular_labels.py:87
+#: turbo/angular_labels.py:101
 msgctxt "search.filters.entityType.JournalVolume"
 msgid "Journal Volume"
 msgstr "Tom czasopisma"
 
-#: turbo/angular_labels.py:90
+#: turbo/angular_labels.py:104
 msgctxt "search.filters.entityType.OrgUnit"
 msgid "Organizational Unit"
 msgstr "Jednostka organizacyjna"
 
-#: turbo/angular_labels.py:93
+#: turbo/angular_labels.py:107
 msgctxt "search.filters.entityType.Person"
 msgid "Person"
 msgstr "Osoba"
 
-#: turbo/angular_labels.py:96
+#: turbo/angular_labels.py:110
 msgctxt "search.filters.entityType.Project"
 msgid "Project"
 msgstr "Projekt"
 
-#: turbo/angular_labels.py:99
+#: turbo/angular_labels.py:113
 msgctxt "search.filters.entityType.Publication"
 msgid "Publication"
 msgstr "Publikacja"
 
-#: turbo/angular_labels.py:102
+#: turbo/angular_labels.py:116
 msgctxt "search.filters.filter.access_status.head"
 msgid "Access type"
 msgstr "Typ dostępu"
 
-#: turbo/angular_labels.py:105
+#: turbo/angular_labels.py:119
+msgctxt "search.filters.filter.access_status.label"
+msgid "Search by access type"
+msgstr "Szukaj według typu dostępu"
+
+#: turbo/angular_labels.py:122
+msgctxt "search.filters.filter.access_status.placeholder"
+msgid "Access type"
+msgstr "Typ dostępu"
+
+#: turbo/angular_labels.py:125
 msgctxt "search.filters.filter.author.head"
 msgid "Author"
 msgstr "Autor"
 
-#: turbo/angular_labels.py:108
+#: turbo/angular_labels.py:128
+msgctxt "search.filters.filter.author.label"
+msgid "Search author name"
+msgstr "Wyszukaj autora"
+
+#: turbo/angular_labels.py:131
+msgctxt "search.filters.filter.author.placeholder"
+msgid "Author name"
+msgstr "Autor"
+
+#: turbo/angular_labels.py:134
 msgctxt "search.filters.filter.birthDate.head"
 msgid "Birth Date"
 msgstr "Data urodzenia"
 
-#: turbo/angular_labels.py:111
+#: turbo/angular_labels.py:137
+msgctxt "search.filters.filter.birthDate.label"
+msgid "Search birth date"
+msgstr "Wyszukaj datę urodzenia"
+
+#: turbo/angular_labels.py:140
+msgctxt "search.filters.filter.birthDate.placeholder"
+msgid "Birth Date"
+msgstr "Data urodzenia"
+
+#: turbo/angular_labels.py:143
+msgctxt "search.filters.filter.collapse"
+msgid "Collapse filter"
+msgstr "Ukryj filtr"
+
+#: turbo/angular_labels.py:146
 msgctxt "search.filters.filter.creativeDatePublished.head"
 msgid "Date Published"
 msgstr "Data opublikowania"
 
-#: turbo/angular_labels.py:114
+#: turbo/angular_labels.py:149
+msgctxt "search.filters.filter.creativeDatePublished.label"
+msgid "Search date published"
+msgstr "Wyszukaj datę opublikowania"
+
+#: turbo/angular_labels.py:152
+msgctxt "search.filters.filter.creativeDatePublished.max.label"
+msgid "End"
+msgstr "End"
+
+#: turbo/angular_labels.py:155
+msgctxt "search.filters.filter.creativeDatePublished.min.label"
+msgid "Start"
+msgstr "Start"
+
+#: turbo/angular_labels.py:158
+msgctxt "search.filters.filter.creativeDatePublished.placeholder"
+msgid "Date Published"
+msgstr "Data opublikowania"
+
+#: turbo/angular_labels.py:161
 msgctxt "search.filters.filter.creativeWorkEditor.head"
 msgid "Editor"
 msgstr "Redaktor"
 
-#: turbo/angular_labels.py:117
+#: turbo/angular_labels.py:164
+msgctxt "search.filters.filter.creativeWorkEditor.label"
+msgid "Search editor"
+msgstr "Wyszukaj redaktora"
+
+#: turbo/angular_labels.py:167
+msgctxt "search.filters.filter.creativeWorkEditor.placeholder"
+msgid "Editor"
+msgstr "Redaktor"
+
+#: turbo/angular_labels.py:170
 msgctxt "search.filters.filter.creativeWorkKeywords.head"
 msgid "Subject"
 msgstr "Słowo kluczowe"
 
-#: turbo/angular_labels.py:120
+#: turbo/angular_labels.py:173
+msgctxt "search.filters.filter.creativeWorkKeywords.label"
+msgid "Search subject"
+msgstr "Wyszukaj temat"
+
+#: turbo/angular_labels.py:176
+msgctxt "search.filters.filter.creativeWorkKeywords.placeholder"
+msgid "Subject"
+msgstr "Słowo kluczowe"
+
+#: turbo/angular_labels.py:179
 msgctxt "search.filters.filter.creativeWorkPublisher.head"
 msgid "Publisher"
 msgstr "Wydawca"
 
-#: turbo/angular_labels.py:123
+#: turbo/angular_labels.py:182
+msgctxt "search.filters.filter.creativeWorkPublisher.label"
+msgid "Search publisher"
+msgstr "Wyszukaj wydawcę"
+
+#: turbo/angular_labels.py:185
+msgctxt "search.filters.filter.creativeWorkPublisher.placeholder"
+msgid "Publisher"
+msgstr "Wydawca"
+
+#: turbo/angular_labels.py:188
 msgctxt "search.filters.filter.dateIssued.head"
 msgid "Date"
 msgstr "Data"
 
-#: turbo/angular_labels.py:126
+#: turbo/angular_labels.py:191
+msgctxt "search.filters.filter.dateIssued.max.label"
+msgid "End"
+msgstr "Koniec"
+
+#: turbo/angular_labels.py:194
+msgctxt "search.filters.filter.dateIssued.max.placeholder"
+msgid "Maximum Date"
+msgstr "Data maksymalna"
+
+#: turbo/angular_labels.py:197
+msgctxt "search.filters.filter.dateIssued.min.label"
+msgid "Start"
+msgstr "Start"
+
+#: turbo/angular_labels.py:200
+msgctxt "search.filters.filter.dateIssued.min.placeholder"
+msgid "Minimum Date"
+msgstr "Data minimalna"
+
+#: turbo/angular_labels.py:203
 msgctxt "search.filters.filter.entityType.head"
 msgid "Item Type"
 msgstr "Typ pozycji"
 
-#: turbo/angular_labels.py:129
+#: turbo/angular_labels.py:206
+msgctxt "search.filters.filter.entityType.label"
+msgid "Search item type"
+msgstr "Wyszukaj typ pozycji"
+
+#: turbo/angular_labels.py:209
+msgctxt "search.filters.filter.entityType.placeholder"
+msgid "Item Type"
+msgstr "Typ pozycji"
+
+#: turbo/angular_labels.py:212
+msgctxt "search.filters.filter.expand"
+msgid "Expand filter"
+msgstr "Rozwiń filtr"
+
+#: turbo/angular_labels.py:215
 msgctxt "search.filters.filter.funding.head"
 msgid "Funding"
 msgstr "Finansowanie"
 
-#: turbo/angular_labels.py:132
+#: turbo/angular_labels.py:218
+msgctxt "search.filters.filter.funding.placeholder"
+msgid "Funding"
+msgstr "Finansowanie"
+
+#: turbo/angular_labels.py:221
 msgctxt "search.filters.filter.has_content_in_original_bundle.head"
 msgid "Has files"
 msgstr "Ma przypisane pliki"
 
-#: turbo/angular_labels.py:136
+#: turbo/angular_labels.py:225
 msgctxt "search.filters.filter.has_geospatial_metadata.head"
 msgid "Has geographical location"
 msgstr "Ma lokalizację geograficzną"
 
-#: turbo/angular_labels.py:139
+#: turbo/angular_labels.py:228
 msgctxt "search.filters.filter.itemtype.head"
 msgid "Type"
 msgstr "Typ"
 
-#: turbo/angular_labels.py:142
+#: turbo/angular_labels.py:231
+msgctxt "search.filters.filter.itemtype.label"
+msgid "Search type"
+msgstr "Wyszukaj typ"
+
+#: turbo/angular_labels.py:234
+msgctxt "search.filters.filter.itemtype.placeholder"
+msgid "Type"
+msgstr "Typ"
+
+#: turbo/angular_labels.py:237
 msgctxt "search.filters.filter.jobTitle.head"
 msgid "Job Title"
 msgstr "Stanowisko"
 
-#: turbo/angular_labels.py:145
+#: turbo/angular_labels.py:240
+msgctxt "search.filters.filter.jobTitle.label"
+msgid "Search job title"
+msgstr "Wyszukaj stanowisko"
+
+#: turbo/angular_labels.py:243
+msgctxt "search.filters.filter.jobTitle.placeholder"
+msgid "Job Title"
+msgstr "Stanowisko"
+
+#: turbo/angular_labels.py:246
 msgctxt "search.filters.filter.knowsLanguage.head"
 msgid "Known language"
 msgstr "Znajomość języka"
 
-#: turbo/angular_labels.py:148
+#: turbo/angular_labels.py:249
+msgctxt "search.filters.filter.knowsLanguage.label"
+msgid "Search known language"
+msgstr "Wyszukaj wg znajomości języka"
+
+#: turbo/angular_labels.py:252
+msgctxt "search.filters.filter.knowsLanguage.placeholder"
+msgid "Known language"
+msgstr "Znajomość języka"
+
+#: turbo/angular_labels.py:255
 msgctxt "search.filters.filter.objectpeople.head"
 msgid "People"
 msgstr "Osoby"
 
-#: turbo/angular_labels.py:151
+#: turbo/angular_labels.py:258
+msgctxt "search.filters.filter.objectpeople.label"
+msgid "Search people"
+msgstr "Wyszukaj użytkowników"
+
+#: turbo/angular_labels.py:261
+msgctxt "search.filters.filter.objectpeople.placeholder"
+msgid "People"
+msgstr "Osoby"
+
+#: turbo/angular_labels.py:264
 msgctxt "search.filters.filter.organizationAddressCountry.head"
 msgid "Country"
 msgstr "Kraj"
 
-#: turbo/angular_labels.py:154
+#: turbo/angular_labels.py:267
+msgctxt "search.filters.filter.organizationAddressCountry.label"
+msgid "Search country"
+msgstr "Wyszukaj kraj"
+
+#: turbo/angular_labels.py:270
+msgctxt "search.filters.filter.organizationAddressCountry.placeholder"
+msgid "Country"
+msgstr "Kraj"
+
+#: turbo/angular_labels.py:273
 msgctxt "search.filters.filter.organizationAddressLocality.head"
 msgid "City"
 msgstr "Miasto"
 
-#: turbo/angular_labels.py:157
+#: turbo/angular_labels.py:276
+msgctxt "search.filters.filter.organizationAddressLocality.label"
+msgid "Search city"
+msgstr "Wyszukaj miasto"
+
+#: turbo/angular_labels.py:279
+msgctxt "search.filters.filter.organizationAddressLocality.placeholder"
+msgid "City"
+msgstr "Miasto"
+
+#: turbo/angular_labels.py:282
 msgctxt "search.filters.filter.organizationFoundingDate.head"
 msgid "Date Founded"
 msgstr "Data założenia"
 
-#: turbo/angular_labels.py:160
+#: turbo/angular_labels.py:285
+msgctxt "search.filters.filter.organizationFoundingDate.label"
+msgid "Search date founded"
+msgstr "Wyszukaj datę założenia"
+
+#: turbo/angular_labels.py:288
+msgctxt "search.filters.filter.organizationFoundingDate.max.label"
+msgid "End"
+msgstr "End"
+
+#: turbo/angular_labels.py:291
+msgctxt "search.filters.filter.organizationFoundingDate.min.label"
+msgid "Start"
+msgstr "Start"
+
+#: turbo/angular_labels.py:294
+msgctxt "search.filters.filter.organizationFoundingDate.placeholder"
+msgid "Date Founded"
+msgstr "Data założenia"
+
+#: turbo/angular_labels.py:297
 msgctxt "search.filters.filter.original_bundle_descriptions.head"
 msgid "File description"
 msgstr "Opis pliku"
 
-#: turbo/angular_labels.py:163
+#: turbo/angular_labels.py:301
+msgctxt "search.filters.filter.original_bundle_descriptions.label"
+msgid "Search File description"
+msgstr "Szukaj opisu pliku"
+
+#: turbo/angular_labels.py:305
+msgctxt "search.filters.filter.original_bundle_descriptions.placeholder"
+msgid "File description"
+msgstr "Opis pliku"
+
+#: turbo/angular_labels.py:308
 msgctxt "search.filters.filter.original_bundle_filenames.head"
 msgid "File name"
 msgstr "Nazwa pliku"
 
-#: turbo/angular_labels.py:166
+#: turbo/angular_labels.py:311
+msgctxt "search.filters.filter.original_bundle_filenames.label"
+msgid "Search File name"
+msgstr "Szukaj nazwy pliku"
+
+#: turbo/angular_labels.py:314
+msgctxt "search.filters.filter.original_bundle_filenames.placeholder"
+msgid "File name"
+msgstr "Nazwa pliku"
+
+#: turbo/angular_labels.py:317
+msgctxt "search.filters.filter.show-less"
+msgid "Collapse"
+msgstr "Pokaż mniej"
+
+#: turbo/angular_labels.py:320
+msgctxt "search.filters.filter.show-more"
+msgid "Show more"
+msgstr "Pokaż więcej"
+
+#: turbo/angular_labels.py:323
 msgctxt "search.filters.filter.subject.head"
 msgid "Subject"
 msgstr "Temat"
 
-#: turbo/angular_labels.py:169
+#: turbo/angular_labels.py:326
+msgctxt "search.filters.filter.subject.label"
+msgid "Search subject"
+msgstr "Wyszukaj temat"
+
+#: turbo/angular_labels.py:329
+msgctxt "search.filters.filter.subject.placeholder"
+msgid "Subject"
+msgstr "Temat"
+
+#: turbo/angular_labels.py:332
 msgctxt "search.filters.filter.title.head"
 msgid "Title"
 msgstr "Tytuł"
 
-#: turbo/angular_labels.py:172
+#: turbo/angular_labels.py:335
+msgctxt "search.filters.filter.title.label"
+msgid "Search Title"
+msgstr "Szukaj tytułu"
+
+#: turbo/angular_labels.py:338
+msgctxt "search.filters.filter.title.placeholder"
+msgid "Title"
+msgstr "Tytuł"
+
+#: turbo/angular_labels.py:341
 msgctxt "search.filters.has_content_in_original_bundle.false"
 msgid "No"
 msgstr "Nie"
 
-#: turbo/angular_labels.py:175
+#: turbo/angular_labels.py:344
 msgctxt "search.filters.has_content_in_original_bundle.true"
 msgid "Yes"
 msgstr "Tak"
 
-#: turbo/angular_labels.py:177
+#: turbo/angular_labels.py:346
+msgctxt "search.filters.head"
+msgid "Filters"
+msgstr "Filtry"
+
+#: turbo/angular_labels.py:347
+msgctxt "search.filters.reset"
+msgid "Reset filters"
+msgstr "Resetuj filtry"
+
+#: turbo/angular_labels.py:349
+msgctxt "search.filters.search.submit"
+msgid "Submit"
+msgstr "Zastosuj"
+
+#: turbo/angular_labels.py:351
+msgctxt "search.form.search"
+msgid "Search"
+msgstr "Wyszukaj"
+
+#: turbo/angular_labels.py:352
+msgctxt "search.results.head"
+msgid "Search Results"
+msgstr "Wyniki wyszukiwania"
+
+#: turbo/angular_labels.py:353
+msgctxt "search.results.view-result"
+msgid "View"
+msgstr "Widok"
+
+#: turbo/angular_labels.py:355
+msgctxt "search.search-form.placeholder"
+msgid "Search the repository ..."
+msgstr "Szukaj w repozytorium..."
+
+#: turbo/angular_labels.py:358
+msgctxt "search.sidebar.settings.rpp"
+msgid "Results per page"
+msgstr "Wyników na stronie"
+
+#: turbo/angular_labels.py:361
+msgctxt "search.sidebar.settings.sort-by"
+msgid "Sort By"
+msgstr "Sortuj według"
+
+#: turbo/angular_labels.py:364
+msgctxt "search.sidebar.settings.title"
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: turbo/angular_labels.py:367
+msgctxt "search.view-switch.show-grid"
+msgid "Show as grid"
+msgstr "Wyświetl jako siatkę"
+
+#: turbo/angular_labels.py:370
+msgctxt "search.view-switch.show-list"
+msgid "Show as list"
+msgstr "Wyświetl jako listę"
+
+#: turbo/angular_labels.py:372
 msgctxt "sorting.ASC"
 msgid "Ascending"
 msgstr "Rosnąco"
 
-#: turbo/angular_labels.py:178
+#: turbo/angular_labels.py:373
 msgctxt "sorting.DESC"
 msgid "Descending"
 msgstr "Malejąco"
 
-#: turbo/angular_labels.py:180
+#: turbo/angular_labels.py:375
 msgctxt "sorting.dc.date.accessioned.ASC"
 msgid "Accessioned Date Ascending"
 msgstr "Data dostępu rosnąco"
 
-#: turbo/angular_labels.py:183
+#: turbo/angular_labels.py:378
 msgctxt "sorting.dc.date.accessioned.DESC"
 msgid "Accessioned Date Descending"
 msgstr "Data dostępu malejąco"
 
-#: turbo/angular_labels.py:186
+#: turbo/angular_labels.py:381
 msgctxt "sorting.dc.date.issued.ASC"
 msgid "Date Issued Ascending"
 msgstr "Data wydania rosnąco"
 
-#: turbo/angular_labels.py:189
+#: turbo/angular_labels.py:384
 msgctxt "sorting.dc.date.issued.DESC"
 msgid "Date Issued Descending"
 msgstr "Data wydania malejąco"
 
-#: turbo/angular_labels.py:191
+#: turbo/angular_labels.py:386
 msgctxt "sorting.dc.title.ASC"
 msgid "Title Ascending"
 msgstr "Tytułami rosnąco"
 
-#: turbo/angular_labels.py:192
+#: turbo/angular_labels.py:387
 msgctxt "sorting.dc.title.DESC"
 msgid "Title Descending"
 msgstr "Tytułami malejąco"
 
-#: turbo/angular_labels.py:194
+#: turbo/angular_labels.py:389
 msgctxt "sorting.lastModified.ASC"
 msgid "Last modified Ascending"
 msgstr "Ostatnia modyfikacja rosnąco"
 
-#: turbo/angular_labels.py:197
+#: turbo/angular_labels.py:392
 msgctxt "sorting.lastModified.DESC"
 msgid "Last modified Descending"
 msgstr "Ostatnia modyfikacja malejąco"
 
-#: turbo/angular_labels.py:200
+#: turbo/angular_labels.py:395
 msgctxt "sorting.person.birthDate.ASC"
 msgid "Birth Date Ascending"
 msgstr "Data urodzenia rosnąco"
 
-#: turbo/angular_labels.py:203
+#: turbo/angular_labels.py:398
 msgctxt "sorting.person.birthDate.DESC"
 msgid "Birth Date Descending"
 msgstr "Data urodzenia malejąco"
 
-#: turbo/angular_labels.py:206
+#: turbo/angular_labels.py:401
 msgctxt "sorting.person.familyName.ASC"
 msgid "Surname Ascending"
 msgstr "Nazwisko rosnąco"
 
-#: turbo/angular_labels.py:209
+#: turbo/angular_labels.py:404
 msgctxt "sorting.person.familyName.DESC"
 msgid "Surname Descending"
 msgstr "Nazwisko malejąco"
 
-#: turbo/angular_labels.py:212
+#: turbo/angular_labels.py:407
 msgctxt "sorting.person.givenName.ASC"
 msgid "Name Ascending"
 msgstr "Imię rosnąco"
 
-#: turbo/angular_labels.py:215
+#: turbo/angular_labels.py:410
 msgctxt "sorting.person.givenName.DESC"
 msgid "Name Descending"
 msgstr "Imię malejąco"
 
-#: turbo/angular_labels.py:217
+#: turbo/angular_labels.py:412
 msgctxt "sorting.score.ASC"
 msgid "Least Relevant"
 msgstr "Najmniej trafne"
 
-#: turbo/angular_labels.py:218
+#: turbo/angular_labels.py:413
 msgctxt "sorting.score.DESC"
 msgid "Most Relevant"
 msgstr "Najbardziej trafne"
@@ -479,8 +839,7 @@ msgstr "Tematy"
 msgid "By Subject Category"
 msgstr "Kategorie tematyczne"
 
-#: turbo/menu.py:55 turbo/templates/turbo/lista_zbiorow.html:2
-#: turbo/templates/turbo/lista_zbiorow.html:4
+#: turbo/menu.py:55
 msgid "Communities & Collections"
 msgstr "Zbiory i kolekcje"
 
@@ -653,10 +1012,6 @@ msgstr "Pełny rekord"
 msgid "Open in the panel"
 msgstr "Otwórz w panelu"
 
-#: turbo/templates/turbo/_jezyki.html:2
-msgid "Language switch"
-msgstr "Zmień język"
-
 #: turbo/templates/turbo/_komunikat.html:2
 msgid "System-wide alert"
 msgstr "Komunikat systemowy"
@@ -679,6 +1034,7 @@ msgid "minute(s):"
 msgstr "min:"
 
 #: turbo/templates/turbo/_lista_wynikow.html:5
+#: turbo/templates/turbo/_siatka_wynikow.html:4
 #: turbo/templates/turbo/glowna/_recent.html:5
 msgid "No Thumbnail Available"
 msgstr "Brak miniatury"
@@ -689,6 +1045,7 @@ msgid "et al."
 msgstr "i in."
 
 #: turbo/templates/turbo/_lista_wynikow.html:11
+#: turbo/templates/turbo/_siatka_wynikow.html:12
 msgid "Nothing found."
 msgstr "Nic nie znaleziono."
 
@@ -712,12 +1069,12 @@ msgstr "Zaczyna się od…"
 msgid "Starts with"
 msgstr "Zaczyna się od"
 
-#: turbo/templates/turbo/_naglowek.html:6
-#: turbo/templates/turbo/_naglowek.html:9
+#: turbo/templates/turbo/_naglowek.html:5
+#: turbo/templates/turbo/_naglowek.html:8
 msgid "Main navigation"
 msgstr "Menu główne"
 
-#: turbo/templates/turbo/_naglowek.html:8
+#: turbo/templates/turbo/_naglowek.html:7
 msgid "Menu"
 msgstr "Menu"
 
@@ -766,7 +1123,6 @@ msgid "all values"
 msgstr "wszystkie wartości"
 
 #: turbo/templates/turbo/_przegladaj_rekordy.html:5
-#: turbo/templates/turbo/_wyszukiwanie.html:19
 #, python-format
 msgid "%(od)s–%(do)s of %(razem)s"
 msgstr "%(od)s–%(do)s z %(razem)s"
@@ -790,9 +1146,8 @@ msgstr "Szukaj w repozytorium"
 
 #: turbo/templates/turbo/_szukajka.html:3
 #: turbo/templates/turbo/_szukajka.html:5
-#: turbo/templates/turbo/_wyszukiwanie.html:4
-#: turbo/templates/turbo/_wyszukiwanie.html:6
-#: turbo/templates/turbo/szukaj.html:2 turbo/views_kontenery.py:58
+#: turbo/templates/turbo/_wyszukiwanie.html:48
+#: turbo/templates/turbo/szukaj.html:2 turbo/views_kontenery.py:59
 msgid "Search"
 msgstr "Szukaj"
 
@@ -837,25 +1192,17 @@ msgstr "w przygotowaniu"
 msgid "the version you are viewing"
 msgstr "wersja, którą oglądasz"
 
-#: turbo/templates/turbo/_wyszukiwanie.html:4
+#: turbo/templates/turbo/_wyszukiwanie.html:48
 msgid "Search within this scope"
 msgstr "Szukaj w tym miejscu"
 
-#: turbo/templates/turbo/_wyszukiwanie.html:13
-msgid "more…"
-msgstr "więcej…"
-
-#: turbo/templates/turbo/_wyszukiwanie.html:17
+#: turbo/templates/turbo/_wyszukiwanie.html:52
 msgid "Remove filter"
 msgstr "Usuń filtr"
 
-#: turbo/templates/turbo/_wyszukiwanie.html:19
+#: turbo/templates/turbo/_wyszukiwanie.html:55
 msgid "No results"
 msgstr "Brak wyników"
-
-#: turbo/templates/turbo/_wyszukiwanie.html:20
-msgid "Sort"
-msgstr "Sortuj"
 
 #: turbo/templates/turbo/_zbiory_i_kolekcje.html:1
 msgid "This community has no subcommunities or collections."
@@ -946,10 +1293,6 @@ msgctxt "tabs"
 msgid "Views"
 msgstr "Widoki"
 
-#: turbo/templates/turbo/lista_zbiorow.html:5
-msgid "All communities in the repository and their collections."
-msgstr "Wszystkie zbiory w repozytorium i ich kolekcje."
-
 #: turbo/templates/turbo/rekord.html:19
 #, python-format
 msgid "%(n)s of %(razem)s"
@@ -1003,128 +1346,132 @@ msgid ""
 "This item has been withdrawn from the repository and is no longer available."
 msgstr "Ten rekord został wycofany z repozytorium i nie jest już dostępny."
 
-#: turbo/uklad.py:15 turbo/uklad.py:80
+#: turbo/uklad.py:15
+msgid "Rights and licensing"
+msgstr "Prawa i licencje"
+
+#: turbo/uklad.py:18 turbo/uklad.py:85
 msgid "Keywords"
 msgstr "Słowa kluczowe"
 
-#: turbo/uklad.py:16 turbo/uklad.py:47 turbo/uklad.py:55 turbo/uklad.py:69
-#: turbo/uklad.py:75 turbo/uklad.py:82
+#: turbo/uklad.py:19 turbo/uklad.py:52 turbo/uklad.py:60 turbo/uklad.py:74
+#: turbo/uklad.py:80 turbo/uklad.py:87
 msgid "URI"
 msgstr "Identyfikator URI"
 
-#: turbo/uklad.py:21 turbo/uklad.py:28 turbo/uklad.py:73 turbo/uklad.py:79
+#: turbo/uklad.py:24 turbo/uklad.py:32 turbo/uklad.py:78 turbo/uklad.py:84
 msgid "Date issued"
 msgstr "Data wydania"
 
-#: turbo/uklad.py:23 turbo/uklad.py:36
+#: turbo/uklad.py:26 turbo/uklad.py:40
 msgid "Abstract"
 msgstr "Abstrakt"
 
-#: turbo/uklad.py:24 turbo/uklad.py:37 turbo/uklad.py:46 turbo/uklad.py:54
-#: turbo/uklad.py:61 turbo/uklad.py:68 turbo/uklad.py:74 turbo/uklad.py:81
+#: turbo/uklad.py:27 turbo/uklad.py:41 turbo/uklad.py:51 turbo/uklad.py:59
+#: turbo/uklad.py:66 turbo/uklad.py:73 turbo/uklad.py:79 turbo/uklad.py:86
 msgid "Description"
 msgstr "Opis"
 
-#: turbo/uklad.py:30
+#: turbo/uklad.py:34
 msgid "Type"
 msgstr "Typ"
 
-#: turbo/uklad.py:31 turbo/uklad.py:66
+#: turbo/uklad.py:35 turbo/uklad.py:71
 msgid "Publisher"
 msgstr "Wydawca"
 
-#: turbo/uklad.py:32
+#: turbo/uklad.py:36
 msgid "Part of"
 msgstr "Część"
 
-#: turbo/uklad.py:41
+#: turbo/uklad.py:46
 msgid "Job title"
 msgstr "Stanowisko"
 
-#: turbo/uklad.py:42
+#: turbo/uklad.py:47
 msgid "Affiliation"
 msgstr "Afiliacja"
 
-#: turbo/uklad.py:43
+#: turbo/uklad.py:48
 msgid "Birth date"
 msgstr "Data urodzenia"
 
-#: turbo/uklad.py:50
+#: turbo/uklad.py:55
 msgid "Date founded"
 msgstr "Data założenia"
 
-#: turbo/uklad.py:51
+#: turbo/uklad.py:56
 msgid "City"
 msgstr "Miejscowość"
 
-#: turbo/uklad.py:52
+#: turbo/uklad.py:57
 msgid "Country"
 msgstr "Kraj"
 
-#: turbo/uklad.py:53
+#: turbo/uklad.py:58
 msgid "Identifier"
 msgstr "Identyfikator"
 
-#: turbo/uklad.py:58
+#: turbo/uklad.py:63
 msgid "Project identifier"
 msgstr "Identyfikator projektu"
 
-#: turbo/uklad.py:59
+#: turbo/uklad.py:64
 msgid "Funding stream"
 msgstr "Program finansowania"
 
-#: turbo/uklad.py:60
+#: turbo/uklad.py:65
 msgid "Start date"
 msgstr "Data rozpoczęcia"
 
-#: turbo/uklad.py:67
+#: turbo/uklad.py:72
 msgid "Editor"
 msgstr "Redaktor"
 
-#: turbo/uklad.py:72
+#: turbo/uklad.py:77
 msgid "Volume"
 msgstr "Tom"
 
-#: turbo/uklad.py:78
+#: turbo/uklad.py:83
 msgid "Issue"
 msgstr "Numer"
 
-#: turbo/uklad.py:105
+#: turbo/uklad.py:135
 msgctxt "entity type"
 msgid "Publication"
 msgstr "Publikacja"
 
-#: turbo/uklad.py:106
+#: turbo/uklad.py:136
 msgctxt "entity type"
 msgid "Person"
 msgstr "Osoba"
 
-#: turbo/uklad.py:107
+#: turbo/uklad.py:137
 msgctxt "entity type"
 msgid "Organizational unit"
 msgstr "Jednostka"
 
-#: turbo/uklad.py:108
+#: turbo/uklad.py:138
 msgctxt "entity type"
 msgid "Project"
 msgstr "Projekt"
 
-#: turbo/uklad.py:109
+#: turbo/uklad.py:139
 msgctxt "entity type"
 msgid "Journal"
 msgstr "Czasopismo"
 
-#: turbo/uklad.py:110
+#: turbo/uklad.py:140
 msgctxt "entity type"
 msgid "Journal volume"
 msgstr "Tom czasopisma"
 
-#: turbo/uklad.py:111
+#: turbo/uklad.py:141
 msgctxt "entity type"
 msgid "Journal issue"
 msgstr "Numer czasopisma"
 
-#: turbo/views_kontenery.py:63
+#: turbo/views_kontenery.py:64
 msgid "Subcommunities and Collections"
 msgstr "Zbiory i kolekcje"
 

@@ -1,0 +1,7 @@
+{% load i18n turbo %}{# Wyszukiwanie w nagłówku jak ds-search-navbar w Angularze: lupa, po kliknięciu rozwija się pole; Enter albo druga lupa → /search?query=. Bez JS lupa wysyła formularz (pusty → strona wyszukiwania). Skrót „/” otwiera pole. #}
+<form class="szukajka lupa" action="/search" method="get" role="search">
+<input type="search" name="query" placeholder="{% tekst_angulara "nav.search" domyslna="Search" %}" aria-label="{% tekst_angulara "nav.search" domyslna="Search" %}" autocomplete="off" tabindex="-1"
+ hx-get="/__turbo__/podpowiedzi" hx-trigger="input changed delay:150ms" hx-target="next .podpowiedzi" hx-sync="this:replace" hx-boost="false">
+<button class="lupa-przycisk" aria-label="{% tekst_angulara "nav.search.button" domyslna="Submit search" %}" title="{% tekst_angulara "nav.search.button" domyslna="Submit search" %}">{% ikona "magnifying-glass" %}</button>
+<div class="podpowiedzi"></div>
+</form>

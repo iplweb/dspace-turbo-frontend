@@ -36,20 +36,84 @@ def _rozbieznosci(turbo, rest_publiczny):
     }
 
 
+def _kod_rekordu(rest, uuid):
+    odp = rest.get(f"core/items/{uuid}")
+    # Wycofany: REST 200 z withdrawn=true, Turbo celowo 410 (nagrobek jak
+    # w Angularze, bez metadanych): docs/specification.md, rozdz. 5.
+    if odp.status_code == 200 and odp.json().get("withdrawn"):
+        return "wycofany"
+    return odp.status_code
+
+
 def test_rekordy(rest):
     stany = stany_rekordow()
-    kody = _rownolegle(lambda u: rest.get(f"core/items/{u}").status_code, list(stany))
-    publiczne = {u: s == StanRekordu.PUBLICZNY for u, s in stany.items()}
-    assert _rozbieznosci(publiczne, kody) == {}
+    kody = _rownolegle(lambda u: _kod_rekordu(rest, u), list(stany))
+    rozne = {
+        u: (stany[u], k)
+        for u, k in kody.items()
+        if (k == 200) != (stany[u] == StanRekordu.PUBLICZNY)
+        and (k == "wycofany") != (stany[u] == StanRekordu.WYCOFANY)
+    }
+    assert rozne == {}
+
+
+def _w_widocznym_pakiecie(rest, uuid):
+    """Czy REST pokazuje anonimowi pakiet z tym plikiem (lista plików rekordu)."""
+    odp = rest.get(f"core/bitstreams/{uuid}/bundle")
+    return odp.status_code == 200
 
 
 def test_pliki(rest):
+    """Turbo wydaje plik ⇔ REST wydaje anonimowi jego treść (nie metadane:
+    metadane pliku z READ dla innej grupy też dają 200).
+
+    Wyjątek celowy: plik z READ w pakiecie bez READ (REST wyda treść, ale nie
+    pokaże go na liście) — Turbo go nie zna (docs/specification.md, rozdz. 5).
+    """
     stany = widocznosc_plikow()
     kody = _rownolegle(
-        lambda u: rest.get(f"core/bitstreams/{u}").status_code, list(stany)
+        lambda u: rest.head(f"core/bitstreams/{u}/content").status_code, list(stany)
     )
-    publiczne = {u: w.stan == StanPliku.PUBLICZNY for u, w in stany.items()}
-    assert _rozbieznosci(publiczne, kody) == {}
+    rozne = {
+        u: (stany[u].stan, k)
+        for u, k in kody.items()
+        if (k == 200) != (stany[u].stan == StanPliku.PUBLICZNY)
+    }
+    rozne = {
+        u: r
+        for u, r in rozne.items()
+        if not (r == (StanPliku.BRAK, 200) and not _w_widocznym_pakiecie(rest, u))
+    }
+    assert rozne == {}
+
+
+def _pliki_rest(rest, uuid):
+    """Pliki ORIGINAL, które REST pokazuje anonimowi na liście pakietów rekordu."""
+    odp = rest.get(
+        f"core/items/{uuid}/bundles?size=100&embed=bitstreams&embed.size=bitstreams=1000"
+    )
+    odp.raise_for_status()
+    return {
+        b["uuid"]
+        for p in odp.json().get("_embedded", {}).get("bundles", [])
+        if p["name"] == "ORIGINAL"
+        for b in p["_embedded"]["bitstreams"]["_embedded"]["bitstreams"]
+    }
+
+
+def test_lista_plikow_rekordow(rest):
+    """Pliki na stronie rekordu = pliki ORIGINAL z pakietów, które REST
+    pokazuje anonimowi (pakiet bez READ znika razem z plikami)."""
+    from turbo.rekord import wczytaj_rekord
+
+    publiczne = [u for u, s in stany_rekordow().items() if s == StanRekordu.PUBLICZNY]
+    z_rest = _rownolegle(lambda u: _pliki_rest(rest, u), publiczne)
+    rozne = {}
+    for u in publiczne:
+        turbo = {p.uuid for p in wczytaj_rekord(u).pliki_glowne}
+        if turbo != z_rest[u]:
+            rozne[u] = (sorted(turbo - z_rest[u]), sorted(z_rest[u] - turbo))
+    assert rozne == {}
 
 
 def test_zbiory_i_kolekcje(rest):
