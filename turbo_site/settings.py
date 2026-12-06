@@ -149,7 +149,15 @@ def _nazwa_jezyka(kod):
 
 
 LANGUAGES = [(kod, _nazwa_jezyka(kod)) for kod in TURBO_LANGUAGES]
-LOCALE_PATHS = [BASE_DIR / "locale"]
+# Tłumaczenia motywu (jego locale/) mają pierwszeństwo przed tłumaczeniami Turbo.
+LOCALE_PATHS = [
+    *(
+        [TURBO_MOTYW / "locale"]
+        if TURBO_MOTYW and (TURBO_MOTYW / "locale").is_dir()
+        else []
+    ),
+    BASE_DIR / "locale",
+]
 # Ta sama strefa co backend DSpace'a (TZ jego kontenera): według niej mijają
 # embarga i kończy się dostęp (turbo.widocznosc.DZIS).
 TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")
@@ -237,6 +245,9 @@ def _liczba(nazwa, domyslna):
 TURBO_HOME_NEWS = _liczba("TURBO_HOME_NEWS", 5)
 TURBO_HOME_RECENT = _liczba("TURBO_HOME_RECENT", 5)
 TURBO_HOME_COMMUNITIES = _liczba("TURBO_HOME_COMMUNITIES", 5) or 5
+# Czcionki z ustawień wyglądu; 0 = systemowe (własne czcionki daje motyw
+# w turbo/motyw.css), bez pobierania plików czcionek.
+TURBO_APPEARANCE_FONTS = _env("TURBO_APPEARANCE_FONTS", "1") == "1"
 # Wybór zestawu przez odwiedzających (do pokazów), domyślnie wyłączony.
 TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).

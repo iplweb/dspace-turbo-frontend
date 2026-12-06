@@ -31,6 +31,7 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                     request.LANGUAGE_CODE,
                     request.headers.get("HX-Request", ""),
                     settings.TURBO_WERSJA_WYGLADU,
+                    str(settings.TURBO_APPEARANCE_FONTS),
                     # Kolory i czcionki z panelu (dspace.cms.theme), tryb
                     # jasny/ciemny i zestaw wybrany przez odwiedzającego.
                     wyglad.klucz_cache(request),

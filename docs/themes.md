@@ -66,3 +66,24 @@ write a plugin instead (`docs/plugins.md`); both can be used together.
 - Templates use the ordinary Django template language: `{{ zmienna }}`,
   `{% if %}`, `{% for %}`. One-line comment `{# … #}` (each line
   separately).
+
+## What theme templates get
+
+Besides the page context, a few things exist mainly for themes:
+
+- **Communities on the home page and in the community list** (`Wezel`):
+  `w.nazwa`, `w.krotki_opis`, `w.sciezka`, `w.handle` and `w.liczba`, the
+  number of items an anonymous visitor can see in that community or collection
+  (the same as `archivedItemsCount` in the REST API; one Solr query per page).
+- **Bilingual names** such as `Wydział Zarządzania / Faculty of Management`:
+  `{{ w.nazwa|czesc_nazwy }}` (load `turbo`) shows the part in the interface
+  language. The parts follow `TURBO_LANGUAGES` order; give another order as an
+  argument: `{{ w.nazwa|czesc_nazwy:"en,pl" }}`. A name without ` / ` stays as
+  it is; another language gets the first part.
+- **Translations**: a theme may have its own `locale/<lang>/LC_MESSAGES/django.mo`
+  (and `.po`). It takes precedence over Turbo's own translations, so a theme
+  can both translate its new texts and reword Turbo's. Compile with
+  `django-admin compilemessages` in the theme directory.
+- **Fonts**: `TURBO_APPEARANCE_FONTS=0` ignores the fonts from the appearance
+  settings (system fonts, nothing downloaded), so that the theme's
+  `motyw.css` sets `--czcionka` and `--czcionka-naglowkow` itself.

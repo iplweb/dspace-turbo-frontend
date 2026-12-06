@@ -29,6 +29,29 @@ def angular(klucz, domyslna):
 
 
 @register.filter
+def czesc_nazwy(nazwa, jezyki=""):
+    """Część dwujęzycznej nazwy „Polska / English” w języku interfejsu.
+
+    ``jezyki``: języki kolejnych części po przecinku, domyślnie TURBO_LANGUAGES.
+    Inna liczba części albo inny język interfejsu: pierwsza część; nazwa bez
+    „ / ” bez zmian. ``{{ w.nazwa|czesc_nazwy }}``, ``{{ x|czesc_nazwy:"pl,en" }}``.
+    """
+    from django.conf import settings
+    from django.utils.translation import get_language
+
+    czesci = [c.strip() for c in str(nazwa).split(" / ")]
+    if len(czesci) < 2:
+        return nazwa
+    kody = [k.strip() for k in jezyki.split(",") if k.strip()] or list(
+        settings.TURBO_LANGUAGES
+    )
+    jezyk = get_language() or ""
+    if len(kody) == len(czesci) and jezyk in kody:
+        return czesci[kody.index(jezyk)]
+    return czesci[0]
+
+
+@register.filter
 def etykieta_fasety(nazwa):
     """Nagłówek fasety: search.filters.filter.<nazwa>.head."""
     return angular(f"search.filters.filter.{nazwa}.head", nazwa)

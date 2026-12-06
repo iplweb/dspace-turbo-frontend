@@ -242,6 +242,13 @@ class Wyglad:
 
 def renderuj(motyw):
     """CSS (zmienne obu trybów + typografia i kształt) i atrybuty <html>."""
+    from django.conf import settings
+
+    if not settings.TURBO_APPEARANCE_FONTS:
+        # Czcionki daje motyw Turbo (motyw.css): z ustawień wyglądu tylko
+        # systemowe, nic do pobrania.
+        t = {**motyw["typography"], "body": "system", "headings": "system"}
+        motyw = {**motyw, "typography": t}
     t, ks = motyw["typography"], motyw["shape"]
     promien = ks["radius"]
     przycisk = {"pill": "50rem", "square": "0"}.get(ks["buttons"], f"{promien}px")
