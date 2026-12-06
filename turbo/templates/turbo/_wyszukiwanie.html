@@ -17,7 +17,7 @@
 {% if filtry %}<p class="filtry">{% for f, url in filtry %}<a class="filtr" href="{{ url }}" rel="nofollow" title="{% translate "Remove filter" %}">{{ f.nazwa|etykieta_filtra }}: {{ f.etykieta|wartosc_fasety:f.nazwa }} ×</a>{% endfor %}</p>{% endif %}
 <div class="pasek">
 <span class="cichy">{% if paginacja.razem %}{% blocktranslate with od=paginacja.od do=paginacja.do razem=paginacja.razem %}{{ od }}–{{ do }} of {{ razem }}{% endblocktranslate %}{% else %}{% translate "No results" %}{% endif %}</span>
-<details class="sortowanie"><summary>{% translate "Sort" %}</summary>{% for n, k, url, wybrane in sortowania %}<a href="{{ url }}" rel="nofollow"{% if wybrane %} aria-current="true"{% endif %}>{{ n|etykieta_sortowania:k }}</a>{% endfor %}</details>
+<details class="sortowanie"><summary>{% translate "Sort" %}</summary>{% for n, k, url, wybrane in sortowania %}<a href="{{ url }}" rel="nofollow"{% if wybrane %} aria-current="true"{% endif %}>{{ n|etykieta_sortowania:k }}</a>{% endfor %}</details>{% slot "wyniki" %}
 </div>
 {% include "turbo/_lista_wynikow.html" %}
 {% include "turbo/_paginacja.html" %}

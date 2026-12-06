@@ -34,6 +34,7 @@ SLOTY = {
     "rekord_akcje": "strona rekordu (prosta i pełna): pod metadanymi, w kolumnie treści",
     "rekord_boczny": "strona rekordu: koniec lewej kolumny (pod „See also”)",
     "glowna": "strona główna: po sekcjach z ustawień wyglądu",
+    "wyniki": "wyniki wyszukiwania (także w zbiorze i kolekcji): pasek nad listą, obok sortowania",
     "stopka": "każda strona: zaraz po stopce",
 }
 
@@ -251,6 +252,15 @@ def rekord_publiczny(identyfikator, request):
     if rekord is None or rekord.stan != StanRekordu.PUBLICZNY:
         raise Http404
     return rekord
+
+
+def rekordy_publiczne(uuidy, request):
+    """Wiele rekordów naraz (np. z wyszukiwarki), tylko publiczne, z widocznymi
+    metadanymi, bez plików i powiązań; kolejność jak ``uuidy``."""
+    from turbo.metadane import jezyk_dspace
+    from turbo.rekord import rekordy_z_metadanymi
+
+    return rekordy_z_metadanymi(uuidy, jezyk=jezyk_dspace(request.LANGUAGE_CODE))
 
 
 def odcisk_rekordu(request, identyfikator, *args, **kwargs):
