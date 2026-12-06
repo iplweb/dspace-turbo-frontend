@@ -337,6 +337,11 @@ DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
 # versioning.item.history.view.admin: True = historia wersji tylko dla
 # administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
 DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
+# Strona rekordu: "json" — jedno zapytanie, treść rekordu jako JSON z bazy;
+# "wiersze" — osobne zapytania (ten sam wynik; do porównań, turbo/rekord.py).
+TURBO_REKORD_SQL = _env("TURBO_REKORD_SQL", "json")
+if TURBO_REKORD_SQL not in ("json", "wiersze"):
+    raise ImproperlyConfigured("TURBO_REKORD_SQL: json albo wiersze")
 
 # --- wtyczki -------------------------------------------------------------------
 # Ustawienia z USTAWIENIA każdej włączonej wtyczki: wartość z .env albo domyślna.
