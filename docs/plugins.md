@@ -44,6 +44,7 @@ Built-in plugins:
 | `cytowania` | "Cite" button on the item page: APA, MLA, Chicago, Harvard, Vancouver, IEEE, BibTeX and RIS downloads |
 | `zgoda_cookies` | Cookie consent banner; other plugins load third-party scripts only after consent |
 | `analityka` | Matomo, Google Analytics 4 or Plausible, loaded after consent |
+| `dane_strukturalne` | schema.org JSON-LD on item pages (Google, Google Scholar, Bing) |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -225,6 +226,44 @@ your data protection officer agrees; then `zgoda_cookies` is not required.
 
 DSpace's own view statistics (Solr) work as before, without consent: Turbo
 reports page views to DSpace on the server.
+
+## `dane_strukturalne`: schema.org JSON-LD
+
+```
+TURBO_WTYCZKI=dane_strukturalne
+```
+
+Adds `<script type="application/ld+json">` to the `<head>` of an item page,
+as the structured data in the dspace-angular fork of WSB-NLU
+(`structured-data.service.ts`). Not on the `/full` view, the withdrawn page or
+other pages. No settings.
+
+| dc.type (as in `cytowania`, also DRIVER, COAR, Polish) | schema.org type |
+|---|---|
+| article, conference paper, preprint, review | `ScholarlyArticle` (with `headline`, journal as `Periodical` with ISSN, pages) |
+| magazine contribution | `Article` |
+| thesis (any kind) | `Thesis` (publisher as `EducationalOrganization`, `inSupportOf` from `thesis.degree.name`) |
+| book / chapter | `Book` (ISBN) / `Chapter` (the book as `isPartOf`, pages) |
+| dataset | `Dataset` (`creator`, files as `distribution`) |
+| report | `Report` |
+| video (or a public `video/*` file) | `VideoObject` (`uploadDate` = `dc.date.accessioned`, `contentUrl` = the video file) |
+| anything else | `CreativeWork` |
+| Person / OrgUnit entity | `Person` (ORCID as `sameAs`) / `Organization`; other entities: nothing |
+
+Google's required fields decide the type: a video without a public thumbnail
+and a dataset without a description of at least 50 characters are given as
+`CreativeWork` (a valid description instead of an error in Search Console).
+Always present when known: name, authors (`Person` with given and family
+name), `datePublished` (a timestamp becomes the year, as in `cytowania`),
+`dateModified`, publisher, description and abstract, keywords, `inLanguage`
+(BCP 47), licence URL, thumbnail, DOI (`identifier` and `sameAs`), handle,
+ISBN, and public files (only files an anonymous visitor can download).
+
+The type mapping and bibliographic fields come from `cytowania/csl.py`; the
+`cytowania` plugin itself does not have to be switched on. Checked with the
+[Schema Markup Validator](https://validator.schema.org/) (no errors or
+warnings for an article, a thesis, a dataset and a video). After going live,
+check a few items in Google's [Rich Results Test](https://search.google.com/test/rich-results).
 
 ## `cytowania`: citation export
 
