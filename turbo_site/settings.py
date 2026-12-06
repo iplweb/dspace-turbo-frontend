@@ -204,9 +204,18 @@ TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
 # dspace.cms.theme z edytora wyglądu w panelu, id gotowego zestawu (dspace,
 # night, minimal, ...) albo "file" = TURBO_APPEARANCE_FILE (JSON jak
 # dspace.cms.theme: preset + nadpisania; zapisuje go make web-configure).
-TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "panel")
+# Motyw z appearance.json: bez TURBO_APPEARANCE i TURBO_APPEARANCE_FILE
+# wygląd z tego pliku (inaczej panel DSpace'a albo appearance.json Turbo).
+_WYGLAD_MOTYWU = (
+    TURBO_MOTYW / "appearance.json"
+    if TURBO_MOTYW and (TURBO_MOTYW / "appearance.json").is_file()
+    else None
+)
+TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "file" if _WYGLAD_MOTYWU else "panel")
 TURBO_APPEARANCE_FILE = str(
-    (BASE_DIR / _env("TURBO_APPEARANCE_FILE", "appearance.json")).resolve()
+    (
+        BASE_DIR / _env("TURBO_APPEARANCE_FILE", _WYGLAD_MOTYWU or "appearance.json")
+    ).resolve()
 )
 # Katalog witryny dspace-iplweb (logo, favicon, baner w branding/), tylko do
 # odczytu; ten sam, który montuje frontend Angulara.

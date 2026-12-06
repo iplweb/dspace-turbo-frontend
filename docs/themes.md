@@ -84,6 +84,9 @@ Besides the page context, a few things exist mainly for themes:
   (and `.po`). It takes precedence over Turbo's own translations, so a theme
   can both translate its new texts and reword Turbo's. Compile with
   `django-admin compilemessages` in the theme directory.
+- **Appearance**: an `appearance.json` in the theme directory is used without
+  any `TURBO_APPEARANCE*` setting (colours, layout, and whether visitors get
+  the light/dark switch: `scheme.toggle`).
 - **Fonts**: `TURBO_APPEARANCE_FONTS=0` ignores the fonts from the appearance
   settings (system fonts, nothing downloaded), so that the theme's
   `motyw.css` sets `--czcionka` and `--czcionka-naglowkow` itself.

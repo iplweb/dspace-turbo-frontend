@@ -104,3 +104,44 @@ def test_prawa_jak_w_angularze():
     assert licencje(rozne) == [("a", None), ("b", None), ("javascript:alert(1)", None)]
     s = [x for x in sekcje(sam_tekst) if x.rodzaj == LICENCJA]
     assert len(s) == 1 and str(s[0].etykieta) == "Rights and licensing"
+
+
+def _wyglad_w_procesie(srodowisko):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("TURBO_APPEARANCE")}
+    wynik = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import django; django.setup(); from django.conf import settings;"
+                "print(settings.TURBO_APPEARANCE, settings.TURBO_APPEARANCE_FILE)"
+            ),
+        ],
+        cwd=settings.BASE_DIR,
+        env={**env, "DJANGO_SETTINGS_MODULE": "turbo_site.settings", **srodowisko},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return wynik.returncode, wynik.stdout.strip() + wynik.stderr
+
+
+def test_wyglad_z_motywu_bez_ustawien(tmp_path):
+    """Motyw z appearance.json włącza go sam: przełącznik trybu jest wtedy,
+    gdy ten plik na niego pozwala (wcześniej bez TURBO_APPEARANCE=file był
+    wygląd DSpace'a z przełącznikiem)."""
+    plik = tmp_path / "appearance.json"
+    plik.write_text('{"scheme": {"default": "light", "toggle": false}}')
+    kod, wyjscie = _wyglad_w_procesie({"TURBO_MOTYW": str(tmp_path)})
+    assert (kod, wyjscie) == (0, f"file {plik}")
+    kod, wyjscie = _wyglad_w_procesie(
+        {"TURBO_MOTYW": str(tmp_path), "TURBO_APPEARANCE": "panel"}
+    )
+    assert wyjscie.startswith("panel ")
+
+
+def test_brak_pliku_wygladu_to_blad_startu(tmp_path):
+    kod, wyjscie = _wyglad_w_procesie(
+        {"TURBO_APPEARANCE": "file", "TURBO_APPEARANCE_FILE": str(tmp_path / "x.json")}
+    )
+    assert kod != 0 and "nie ma pliku" in wyjscie, wyjscie
