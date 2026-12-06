@@ -29,4 +29,4 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 TURBO_STATIC_ROOT=/app/static
 USER turbo
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/__turbo__/zdrowie')"
-CMD ["gunicorn", "turbo_site.wsgi", "--bind", "0.0.0.0:8000", "--workers", "4", "--access-logfile", "-"]
+CMD ["gunicorn", "turbo_site.wsgi", "--bind", "0.0.0.0:8000", "--workers", "4", "--access-logfile", "-", "--no-control-socket"]

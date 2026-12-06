@@ -7,3 +7,4 @@ staticroot/
 turbo/static/turbo/fonty/
 appearance.json
 media-cache/
+deploy/compose/turbo.env
