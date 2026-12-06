@@ -18,13 +18,13 @@ Do REST-u idzie żądanie anonimowe: bez ciasteczek i nagłówków autoryzacji
 czytelnika, więc nikt nie zobaczy przez Turbo więcej niż anonim w REST.
 """
 
+import functools
 import logging
 import uuid as uuid_mod
 
 import httpx
 from django.conf import settings
 from django.http import HttpResponse, StreamingHttpResponse
-from django.views.decorators.http import require_safe
 
 from turbo import rest, signposting
 
@@ -42,6 +42,21 @@ NAGLOWKI_REST = (
     "Content-Language",
     "Content-Disposition",
     "Allow",
+    # CORS według rest.cors.allowed-origins DSpace'a.
+    "Vary",
+    "Access-Control-Allow-Origin",
+    "Access-Control-Allow-Credentials",
+    "Access-Control-Allow-Methods",
+    "Access-Control-Allow-Headers",
+    "Access-Control-Expose-Headers",
+    "Access-Control-Max-Age",
+)
+
+# Nagłówki żądania, które idą do REST-u (bez ciasteczek czytelnika).
+NAGLOWKI_ZADANIA = (
+    "Origin",
+    "Access-Control-Request-Method",
+    "Access-Control-Request-Headers",
 )
 
 # Spring Security DSpace'a dokłada je do każdej odpowiedzi REST-u.
@@ -59,14 +74,21 @@ def _tresc(odpowiedz):
         odpowiedz.close()
 
 
-@require_safe
 def do_rest(request):
-    """Przekazuje żądanie do ``{DSPACE_REST_URL}/signposting/...`` jak proxy SSR."""
+    """Przekazuje żądanie do ``{DSPACE_REST_URL}/signposting/...`` jak proxy SSR.
+
+    Każdą metodą, jak proxy Angulara: na POST i inne odpowiada więc sam DSpace
+    (403, brak tokenu XSRF), tak samo jak dotąd.
+    """
     k = rest.klient()
     zadanie = k.build_request(
         request.method,
         request.get_full_path_info(),
-        headers={"Accept": request.headers.get("Accept", "*/*")},
+        headers={
+            "Accept": request.headers.get("Accept", "*/*"),
+            **{n: request.headers[n] for n in NAGLOWKI_ZADANIA if n in request.headers},
+        },
+        content=request.body or None,
     )
     try:
         odpowiedz = k.send(zadanie, stream=True)
@@ -82,20 +104,36 @@ def do_rest(request):
     return wynik
 
 
+def _odczyt(widok):
+    """GET/HEAD składa Turbo; inne metody idą do REST-u (ta sama odpowiedź co w DSpace)."""
+
+    @functools.wraps(widok)
+    def opakowanie(request, *args, **kwargs):
+        if request.method not in ("GET", "HEAD"):
+            return do_rest(request)
+        return widok(request, *args, **kwargs)
+
+    return opakowanie
+
+
 def _z_bazy(request, uuid, typ, formatuj):
     """Odpowiedź z bazy albo z REST-u, gdy Turbo nie składa jej samo."""
-    if settings.TURBO_SIGNPOSTING != "baza":
+    # Origin: żądanie z przeglądarki z innej domeny — nagłówki CORS ustala
+    # konfiguracja DSpace'a (rest.cors.allowed-origins), więc odpowiada REST.
+    if settings.TURBO_SIGNPOSTING != "baza" or "Origin" in request.headers:
         return do_rest(request)
     uuid = str(uuid_mod.UUID(uuid))
     dane = signposting.dane_zestawu(uuid)
-    if not signposting.publiczny(dane):
+    if not signposting.publiczny(dane) or (
+        typ != "application/json" and signposting.plik_w_kilku_pakietach(uuid)
+    ):
         return do_rest(request)
     return HttpResponse(
         formatuj(uuid, dane), content_type=f"{typ};charset=UTF-8", headers=BEZ_CACHE
     )
 
 
-@require_safe
+@_odczyt
 def linki(request, uuid):
     # Spring wybiera między application/json a application/hal+json według
     # Accept; Turbo składa tylko pierwszy.
@@ -112,7 +150,7 @@ def linki(request, uuid):
     )
 
 
-@require_safe
+@_odczyt
 def zestaw(request, uuid):
     if not request.accepts("application/linkset"):
         return do_rest(request)
@@ -124,7 +162,7 @@ def zestaw(request, uuid):
     )
 
 
-@require_safe
+@_odczyt
 def zestaw_json(request, uuid):
     if not request.accepts("application/linkset+json"):
         return do_rest(request)

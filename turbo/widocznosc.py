@@ -136,8 +136,10 @@ def metadane_pliku_sql(b):
     .metadataReadPermissionOnBitstream`` DSpace'a 10 (zestawy linków
     Signpostingu): plik usunięty, READ na pliku albo — przy READ na rekordzie —
     READ na pierwszym pakiecie pliku. Plik pod embargiem w publicznym pakiecie
-    przechodzi. Gdy plik leży w kilku pakietach, Turbo wymaga READ na każdym
-    (DSpace bierze „pierwszy”, którego kolejności baza nie wyznacza).
+    przechodzi. Gdy plik leży w kilku pakietach, wymaga READ na każdym
+    (DSpace bierze „pierwszy”, którego kolejności baza nie wyznacza) — ale
+    widoki Signpostingu takie rekordy i tak oddają REST-owi
+    (``signposting.plik_w_kilku_pakietach``), więc odpowiedź jest z DSpace'a.
     Wywołujący odpowiada za READ na rekordzie (StanRekordu.PUBLICZNY).
     """
     return f"""

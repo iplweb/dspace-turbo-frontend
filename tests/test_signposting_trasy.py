@@ -243,10 +243,14 @@ def test_tryb_rest_przekazuje_wszystko(klient):
             assert _turbo(klient, wzor.format(u)).streaming
 
 
-def test_post_niedozwolony(klient):
+def test_post_jak_w_rest(klient):
+    """POST idzie do REST-u: ten sam status co w DSpace (403, brak tokenu XSRF)."""
     u = _publiczne(1)[0]
-    odp = klient.post(f"/{settings.DSPACE_SIGNPOSTING_PATH}/links/{u}")
-    assert odp.status_code == 405
+    for wzor in ("links/{}", "linksets/{}", "linksets/{}/json", "describedby/{}"):
+        sciezka = f"{settings.DSPACE_SIGNPOSTING_PATH}/{wzor.format(u)}"
+        t = klient.post(f"/{sciezka}")
+        r = httpx.post(f"{settings.DSPACE_REST_URL}/{sciezka}")
+        assert t.status_code == r.status_code, sciezka
 
 
 def test_rest_niedostepny_502(klient, monkeypatch):
@@ -453,3 +457,33 @@ def test_links_z_profilem(ustawienia):
         "profile": "http://p",
         "uniqueType": "core.application/vnd.datacite.datacite+xml",
     }
+
+
+def test_origin_idzie_do_rest(klient):
+    """Żądanie z innej domeny: nagłówki CORS jak w DSpace, więc odpowiada REST."""
+    u = _publiczne(1)[0]
+    for wzor in ("links/{}", "linksets/{}", "linksets/{}/json"):
+        sciezka = f"{settings.DSPACE_SIGNPOSTING_PATH}/{wzor.format(u)}"
+        t = klient.get(f"/{sciezka}", headers={"Origin": "https://inna.example"})
+        r = httpx.get(
+            f"{settings.DSPACE_REST_URL}/{sciezka}",
+            headers={"Origin": "https://inna.example"},
+        )
+        assert t.streaming, sciezka
+        assert t.status_code == r.status_code, sciezka
+        assert t.headers.get("Access-Control-Allow-Origin") == r.headers.get(
+            "Access-Control-Allow-Origin"
+        ), sciezka
+        # Turbo dokłada do Vary swoje (Cookie, Accept-Language, Accept-Encoding).
+        vary = {v.strip() for v in t.headers.get("Vary", "").split(",")}
+        assert {v.strip() for v in r.headers.get("Vary", "").split(",")} <= vary
+
+
+def test_plik_w_kilku_pakietach_idzie_do_rest(klient, monkeypatch):
+    u = _publiczne(1)[0]
+    assert (
+        klient.get(f"/{settings.DSPACE_SIGNPOSTING_PATH}/linksets/{u}").streaming
+        is False
+    )
+    monkeypatch.setattr(signposting, "plik_w_kilku_pakietach", lambda uuid: True)
+    assert klient.get(f"/{settings.DSPACE_SIGNPOSTING_PATH}/linksets/{u}").streaming

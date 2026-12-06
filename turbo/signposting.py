@@ -386,6 +386,26 @@ def dane_zestawu(uuid):
     return wiersz(SQL_ZESTAWU, _parametry(uuid))
 
 
+SQL_PLIK_W_KILKU_PAKIETACH = """
+    select exists (
+        select 1 from item2bundle ib
+          join bundle2bitstream bb on bb.bundle_id = ib.bundle_id
+         where ib.item_id = %(uuid)s
+           and (select count(*) from bundle2bitstream b2
+                 where b2.bitstream_id = bb.bitstream_id) > 1)
+"""
+
+
+def plik_w_kilku_pakietach(uuid):
+    """Czy któryś plik rekordu leży w kilku pakietach.
+
+    Wtedy DSpace ocenia prawo do metadanych pliku po „pierwszym” pakiecie,
+    którego kolejności baza nie wyznacza — Turbo oddaje taki rekord REST-owi,
+    żeby odpowiedź była dokładnie ta z DSpace'a.
+    """
+    return bool(wiersz(SQL_PLIK_W_KILKU_PAKIETACH, {"uuid": uuid})[0])
+
+
 def publiczny(dane):
     """Rekord, o którego linki anonim może pytać: READ i odkrywalny.
 

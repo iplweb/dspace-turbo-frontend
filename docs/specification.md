@@ -308,8 +308,9 @@ The `read` field is checked: values `g<group uuid>` and `e<person uuid>`.
     set (all item processors, **without** the bitstream limit), one set per
     ORIGINAL bitstream whose metadata the anonymous reader may see
     (`metadataReadPermissionOnBitstream`: deleted, READ on the bitstream, or
-    READ on its bundle — embargoed files in a public bundle count; with
-    several bundles Turbo requires READ on all of them) with `linkset`,
+    READ on its bundle — embargoed files in a public bundle count; an item
+    with a bitstream in several bundles goes to REST, because DSpace checks
+    the "first" bundle in an order the database does not fix) with `linkset`,
     `collection` (the item page, `text/html`) and `type` (bitstream
     `dc.type`), and the metadata set (`describes`, anchored at the
     describedby address). The anchor of the item is
@@ -329,9 +330,10 @@ The `read` field is checked: values `g<group uuid>` and `e<person uuid>`.
     unknown UUIDs (404), malformed paths, `/signposting` itself (405) and
     other `Accept` values (406, or `application/hal+json` for `links`).
   `TURBO_SIGNPOSTING=rest` or `0` forwards everything. Other methods than
-  `GET`/`HEAD` get 405 from Turbo (REST answers `POST` with 403, missing
-  XSRF token). No CORS headers: on the main domain the paths are
-  same-origin. Parity with REST: `tests/test_signposting_trasy.py` (every
+  `GET`/`HEAD` are forwarded too, so DSpace answers them as before (403 for
+  `POST`, missing XSRF token). Requests with an `Origin` header (a browser on
+  another domain) go to REST as well, so CORS headers follow DSpace's
+  `rest.cors.allowed-origins`. Parity with REST: `tests/test_signposting_trasy.py` (every
   item in the database, all three built endpoints; forwarding tests for
   describedby, bitstreams and errors).
 - Thumbnails: a file from the assetstore mounted read-only in the turbo
