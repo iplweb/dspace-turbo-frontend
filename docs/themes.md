@@ -90,8 +90,8 @@ write a plugin instead (`docs/plugins.md`); both can be used together.
 Turbo's templates, and so theme and plugin templates, are
 [Jinja2](https://jinja.palletsprojects.com/en/stable/templates/) templates,
 rendered by Django's Jinja2 backend (`turbo/jinja2_env.py`). Jinja2 renders a
-page 3–4 times faster than the Django template language did, with the same
-HTML. Most of the syntax is the same: `{{ zmienna }}`, `{% if %}`,
+page about twice as fast as the Django template language did, with the same
+HTML, byte for byte. Most of the syntax is the same: `{{ zmienna }}`, `{% if %}`,
 `{% for %}`, `{% block %}`, `{% extends %}`, `{% include %}`, `{# … #}`
 comments (also over several lines). Values are escaped automatically, as
 before; `|safe` marks HTML that is already safe.
@@ -133,8 +133,10 @@ names: `date`, `filesizeformat`, `truncatewords`, `truncatechars`, `yesno`,
 variable prints nothing and is false in `{% if %}`, as in Django templates,
 also `rekord.x.y` and comparisons such as `{% if missing > 1 %}`.
 
-Escaping is the same as before, except that `"` and `'` in values come out as
-`&#34;` and `&#39;` instead of `&quot;` and `&#x27;` (the same characters).
+Escaping is byte for byte the same as before (`&quot;`, `&#x27;`, as in Django),
+also for variables inside `{% trans %}`. Jinja2's own `|e`/`|escape` filter and
+`Markup` from Python code write `&#34;` and `&#39;` instead (the same
+characters); `{{ x }}` alone is enough.
 
 ## What theme templates get
 

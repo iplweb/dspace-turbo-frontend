@@ -1,12 +1,13 @@
 """Środowisko Jinja2 dla szablonów Turbo (turbo/templates, motyw, wtyczki).
 
-Szablony są w Jinja2: renderują się 3–4 razy szybciej niż w języku szablonów
+Szablony są w Jinja2: renderują się ok. 2 razy szybciej niż w języku szablonów
 Django (docs/themes.md). Tłumaczenia idą przez gettext Django (te same katalogi
 w locale/ i w wtyczkach), więc ``{{ _("Text") }}``, ``{{ pgettext("ctx",
 "Text") }}`` i ``{% trans %}…{% endtrans %}`` dają te same msgid co dawniej
 ``{% translate %}`` i ``{% blocktranslate %}``.
 """
 
+import html
 import importlib
 
 import jinja2
@@ -20,7 +21,7 @@ from django.utils import translation
 from django.utils.html import json_script
 from django.utils.timezone import template_localtime
 from jinja2 import nodes
-from jinja2.ext import Extension
+from jinja2.ext import Extension, InternationalizationExtension
 from markupsafe import Markup, escape
 
 from turbo import filtry
@@ -158,11 +159,55 @@ class Sloty(Extension):
         return szablony_slotu(nazwa)
 
 
+class Html(Markup):
+    """Bezpieczny HTML, który wstawiane wartości escape'uje jak Django
+    (``&quot;``, ``&#x27;``; MarkupSafe pisze ``&#34;``, ``&#39;``)."""
+
+    __slots__ = ()
+
+    @classmethod
+    def escape(cls, s):
+        if hasattr(s, "__html__"):
+            return cls(s.__html__())
+        return cls(html.escape(str(s)))
+
+
+def wypisz(wartosc):
+    """``finalize`` środowiska: ``{{ x }}`` escape'owane jak w Django, bajt
+    w bajt. Bezpieczny HTML (``|safe``, Markup, SafeString) bez zmian.
+
+    ``html.escape`` to dokładnie ``django.utils.html.escape`` (bez jego
+    otoczki: ta funkcja działa przy każdym ``{{ }}``)."""
+    typ = type(wartosc)
+    if typ is str:
+        return Markup(html.escape(wartosc))
+    if typ is int or hasattr(wartosc, "__html__"):
+        return wartosc
+    return Markup(html.escape(str(wartosc)))
+
+
+class Tlumaczenia(InternationalizationExtension):
+    """``jinja2.ext.i18n``, ale zmienne w ``{% trans %}`` escape'owane jak
+    w ``{% blocktranslate %}`` Django (``wypisz``), bajt w bajt."""
+
+    def _make_node(self, singular, plural, context, variables, *reszta):
+        variables = {
+            nazwa: self.call_method("_wypisz", [wartosc])
+            for nazwa, wartosc in variables.items()
+        }
+        return super()._make_node(singular, plural, context, variables, *reszta)
+
+    @staticmethod
+    def _wypisz(wartosc):
+        return wypisz(wartosc)
+
+
 def _bezpieczny(funkcja):
-    """Tłumaczenie jako bezpieczny HTML, jak ``{% translate "…" %}`` w Django."""
+    """Tłumaczenie jako bezpieczny HTML, jak ``{% translate "…" %}`` w Django;
+    zmienne w ``{% trans %}`` escape'owane jak w ``{% blocktranslate %}``."""
 
     def tlumacz(*argumenty):
-        return Markup(funkcja(*argumenty))
+        return Html(funkcja(*argumenty))
 
     return tlumacz
 
@@ -182,12 +227,14 @@ def environment(**opcje):
     opcje["undefined"] = Brak
     # Django zostawia końcowy znak nowej linii pliku; ta sama treść stron.
     opcje["keep_trailing_newline"] = True
+    # Te same encje co w Django (&quot; &#x27;), nie &#34; &#39; z MarkupSafe.
+    opcje["finalize"] = wypisz
     # Szablony wtyczek (templates/ każdej) po szablonach Turbo i motywu.
     katalogi = list(getattr(opcje.get("loader"), "searchpath", [])) + [
         str(w.katalog / "templates") for w in settings.TURBO_WTYCZKI
     ]
     opcje["loader"] = jinja2.FileSystemLoader(katalogi)
-    opcje.setdefault("extensions", []).extend(["jinja2.ext.i18n", Sloty])
+    opcje.setdefault("extensions", []).extend([Tlumaczenia, Sloty])
     env = jinja2.Environment(**opcje)
     env.filters.update(FILTRY)
     env.globals.update(FUNKCJE)

@@ -307,7 +307,8 @@ def szablony(katalog, plik_kontekstow):
 # --- porównanie ---------------------------------------------------------------
 
 # Ten sam znak, inna encja: Django escape'uje ' i " jako &#x27; i &quot;,
-# MarkupSafe (Jinja2) jako &#39; i &#34;.
+# sam MarkupSafe (Jinja2) jako &#39; i &#34;. turbo/jinja2_env.py escape'uje
+# jak Django, więc takich stron ma nie być; liczone osobno, gdyby wróciły.
 ENCJE = [("&#39;", "&#x27;"), ("&#34;", "&quot;")]
 
 
@@ -325,6 +326,7 @@ def porownaj(a, b, pokaz):
     rozne_status = []
     tylko_encje = []
     rozne = []
+    identyczne = 0
     for klucz in sorted(set(ia) & set(ib)):
         ea, eb = ia[klucz], ib[klucz]
         if (ea["status"], ea["location"]) != (eb["status"], eb["location"]):
@@ -333,6 +335,7 @@ def porownaj(a, b, pokaz):
         ta = (a / f"{klucz}.html").read_text()
         tb = (b / f"{klucz}.html").read_text()
         if ta == tb:
+            identyczne += 1
             continue
         if normalizuj(ta) == normalizuj(tb):
             tylko_encje.append(ea)
@@ -343,10 +346,8 @@ def porownaj(a, b, pokaz):
     print(f"odpowiedzi: {len(ia)} ({html_ow} HTML), statusy: {dict(statusy)}")
     print(f"adresy bez pary: {len(brak)}")
     print(f"inny status/przekierowanie: {len(rozne_status)}")
-    print(
-        f"identyczne po normalizacji encji (&#39;/&#x27;, &#34;/&quot;): "
-        f"{len(tylko_encje)}"
-    )
+    print(f"identyczne bajt w bajt: {identyczne}")
+    print(f"różne tylko encjami (&#39;/&#x27;, &#34;/&quot;): {len(tylko_encje)}")
     print(f"różne: {len(rozne)}")
     for ea, eb in rozne_status[:pokaz]:
         print(

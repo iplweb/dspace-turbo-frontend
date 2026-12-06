@@ -279,9 +279,9 @@ def test_kazdy_szablon_sie_renderuje(ustawienia, szablon):
 def test_rekord_z_plikami_i_wersjami(ustawienia):
     (adres, kontekst), *_ = konteksty()["turbo/rekord.html"]
     html = _renderuj("turbo/rekord.html", adres, kontekst)
-    # Escape tak jak w szablonach Django (MarkupSafe pisze &#34; i &#39;).
+    # Escape bajt w bajt jak w szablonach Django (&quot;, &#x27;).
     assert (
-        "<h1>Tytuł &#34;cytat&#34; &amp; &lt;znaczniki&gt; &#39;apostrof&#39;</h1>"
+        "<h1>Tytuł &quot;cytat&quot; &amp; &lt;znaczniki&gt; &#x27;apostrof&#x27;</h1>"
         in html
     )
     assert (
@@ -355,3 +355,17 @@ def test_kazdy_szablon_wtyczki_sie_renderuje(wpis):
         rekord = _renderuj("turbo/rekord.html", adres, kontekst)
     assert "{{" not in html and "{%" not in html
     assert "{{" not in rekord.replace("{{ nie szablon }}", "")
+
+
+def test_encje_jak_w_django():
+    """Bajt w bajt jak szablony Django: {{ }}, zmienne w {% trans %}, |join."""
+    from django.template import engines
+
+    szablon = engines["jinja2"].from_string(
+        '{{ x }}|{% trans y=x %}a {{ y }}{% endtrans %}|{{ [x, x]|join(";") }}'
+        "|{{ x|safe }}"
+    )
+    assert szablon.render({"x": "\"'<&"}) == (
+        "&quot;&#x27;&lt;&amp;|a &quot;&#x27;&lt;&amp;"
+        "|&quot;&#x27;&lt;&amp;;&quot;&#x27;&lt;&amp;|\"'<&"
+    )
