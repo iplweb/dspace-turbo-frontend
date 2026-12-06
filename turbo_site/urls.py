@@ -5,6 +5,7 @@ from turbo import (
     views,
     views_info,
     views_kontenery,
+    views_aktualnosci,
     views_statystyki,
     views_szukaj,
     views_wyglad,
@@ -51,6 +52,8 @@ urlpatterns = [
     path("__turbo__/jezyk", jezyk.ustaw_jezyk, name="jezyk"),
     path("__turbo__/tryb", views_wyglad.tryb, name="tryb"),
     path("__turbo__/zestaw", views_wyglad.zestaw, name="zestaw"),
+    path("news", views_aktualnosci.lista, name="aktualnosci"),
+    path("news/<slug:adres>", views_aktualnosci.wpis, name="aktualnosc"),
     path("__turbo__/miniatura/<str:uuid>", views.miniatura, name="miniatura"),
     # Rekordy
     path("items/<str:identyfikator>", views.strona_rekordu),

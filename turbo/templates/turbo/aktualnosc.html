@@ -1,0 +1,11 @@
+{% extends "turbo/base.html" %}{% load i18n %}
+{% block tytul %}{{ a.title }} · {{ nazwa_repozytorium }}{% endblock %}
+{% block meta %}<meta name="description" content="{{ opis }}">
+<meta property="og:title" content="{{ a.title }}"><meta property="og:description" content="{{ opis }}"><meta property="og:type" content="article"><meta property="og:url" content="{{ request.build_absolute_uri }}"><meta property="og:site_name" content="{{ nazwa_repozytorium }}"><meta property="article:published_time" content="{{ a.date }}">{% if obraz %}<meta property="og:image" content="{{ obraz }}">{% endif %}
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ a.sciezka }}">{% endblock %}
+{% block tresc %}<div class="aktualnosci-strona"><article>
+<h1>{{ a.title }}</h1>
+<p class="aktualnosc-meta"><time datetime="{{ a.date }}">{{ data }}</time>{% if a.pinned %} <span class="znaczek">{% translate "Pinned" %}</span>{% endif %}</p>
+<div class="tresc-html">{{ html|safe }}</div>
+</article>
+<p><a href="/news">‹ {% translate "All news" %}</a></p></div>{% endblock %}
