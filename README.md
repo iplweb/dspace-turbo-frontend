@@ -85,12 +85,11 @@ enough to audit:
   byte.
 - **Statistics.** Turbo reports page views to DSpace's statistics as Angular
   does. Views served from Turbo's page cache are reported too.
-- **CSS: partial, in progress.** Turbo has its own small stylesheet and a
-  theme mechanism (`TURBO_MOTYW`; see `docs/themes.md`). A theme can override
-  any template and add CSS, a logo and fonts. The next step is an "angular"
-  theme that emits the markup and Bootstrap 5 classes the DSpace theme CSS
-  expects, so that an existing dspace-angular theme can be partly reused.
-  That theme does not exist yet.
+- **CSS: partial.** Turbo has its own small stylesheet (no Bootstrap), driven
+  by the same appearance settings as Angular (below). Custom CSS written for
+  Angular's markup (the panel's `customCss`, `site/css/`) is not applied.
+  A Turbo theme (`TURBO_MOTYW`, `docs/themes.md`) can override any template
+  and add its own CSS, logo and fonts.
 - **Appearance.** Colours, dark mode and fonts from the same settings as the
   Angular frontend (the panel's appearance editor, `dspace.cms.theme`), one of
   its 16 presets, or a file made in `make web-configure`. Fonts are
@@ -103,13 +102,10 @@ enough to audit:
   (the `dsLanguage` cookie, then the browser's languages); facet, sort and
   browse labels match Angular's wording. More languages: `docs/i18n.md`.
 
-These pages are not in Turbo yet, so they still go to the panel:
-
-- community and collection pages;
-- usage statistics pages;
-- version history;
-- hierarchical (vocabulary) browse;
-- the static info pages.
+Public pages Turbo serves itself also include community and collection pages,
+usage statistics, version history, hierarchical (vocabulary) browse and the
+privacy and end-user agreement pages. Not ported yet: the item page layouts
+other than the classic one, the mega menu and the system-wide alert banner.
 
 ## How it works
 
