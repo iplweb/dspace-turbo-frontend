@@ -206,6 +206,19 @@ GROUPS = [
                 "5",
             ),
             Field(
+                "TURBO_HOME_COMMUNITIES",
+                "Communities per page on the home page",
+                "homePage.topLevelCommunityList.pageSize in Angular.",
+                "5",
+            ),
+            Field(
+                "TURBO_MEDIA_CACHE_DIR",
+                "Image cache directory",
+                "Writable directory for smaller copies of the banner, logo and "
+                "favicon (the site directory is read-only). Empty = originals.",
+                "media-cache",
+            ),
+            Field(
                 "TURBO_THEME_PICKER",
                 "Let visitors pick a colour theme",
                 "A preset selector in the footer, for demos.",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block tytul %}{{ nazwa_repozytorium }}{% endblock %}</title>
 {% block meta %}{% endblock %}
-{% for f in favicony %}{% if f.rozszerzenie == "svg" %}<link rel="icon" href="{{ f.url }}" type="image/svg+xml">{% elif f.rozszerzenie == "ico" %}<link rel="icon" href="{{ f.url }}" sizes="32x32">{% else %}<link rel="icon" href="{{ f.url }}" type="image/png"><link rel="apple-touch-icon" href="{{ f.url }}">{% endif %}
+{% for f in favicony %}{% if f.rozszerzenie == "svg" %}<link rel="icon" href="{{ f.url }}" type="image/svg+xml">{% elif f.rozszerzenie == "ico" %}<link rel="icon" href="{{ f.url }}" sizes="32x32">{% elif favicon_warianty %}<link rel="icon" href="{% if favicon_warianty.32 %}{{ favicon_warianty.32.url }}{% else %}{{ f.url }}{% endif %}" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="{% if favicon_warianty.180 %}{{ favicon_warianty.180.url }}{% else %}{{ f.url }}{% endif %}">{% else %}<link rel="icon" href="{{ f.url }}" type="image/png"><link rel="apple-touch-icon" href="{{ f.url }}">{% endif %}
 {% endfor %}
 {# Tryb przed pierwszym malowaniem: ciasteczko dsColorScheme, inaczej domyślny motywu ('system' = ustawienie urządzenia). Ten sam skrypt co w Angularze. #}
 <script>(function(){var d=document.documentElement,s=d.getAttribute('data-ap-scheme');if(!s)return;var m=d.hasAttribute('data-ap-toggle')&&/(?:^|;\s*)dsColorScheme=(light|dark)(?:;|$)/.exec(document.cookie);d.setAttribute('data-bs-theme',m?m[1]:s==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s);})();</script>
@@ -35,8 +35,20 @@ document.addEventListener("click",function(e){document.querySelectorAll(".szukaj
 {% include "turbo/_glowa.html" %}
 </head>
 <body{% block glowna %}{% endblock %}>
+{# Komunikat systemowy nad nagłówkiem, jak w Angularze (ds-system-wide-alert-banner). #}
+{% include "turbo/_komunikat.html" %}
 {% include "turbo/_naglowek.html" %}
 <main>{% block tresc %}{% endblock %}</main>
 {% include "turbo/_stopka.html" %}
+<script>
+/* Menu (details): jedno otwarte naraz, zamknij kliknięciem obok, Esc i po wyjściu fokusem. */
+document.addEventListener("click",function(e){document.querySelectorAll("details.rozwijane[open],details.menu-mobilne[open]").forEach(function(d){if(!d.contains(e.target))d.open=false;});});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var a=document.activeElement,d=a&&a.closest&&a.closest("details.rozwijane[open],details.menu-mobilne[open]");if(d){d.open=false;d.querySelector("summary").focus();}});
+document.addEventListener("focusout",function(e){var d=e.target.closest&&e.target.closest("details.rozwijane[open]");if(d&&e.relatedTarget&&!d.contains(e.relatedTarget))d.open=false;});
+/* Odliczanie komunikatu systemowego (jak Angular: dni, godziny, minuty). */
+(function(){var o=document.querySelector(".odliczanie[data-do]");if(!o)return;var cel=Date.parse(o.getAttribute("data-do"));
+function t(){var m=Math.floor((cel-Date.now())/6e4);if(!(m>0)){o.hidden=true;return;}var d=Math.floor(m/1440),g=Math.floor(m/60)%24;m%=60;
+[["d",d,d>0],["g",g,d>0||g>0],["m",m,true]].forEach(function(x){var s=o.querySelector('[data-czesc="'+x[0]+'"]');s.hidden=!x[2];s.firstChild.textContent=x[1];});setTimeout(t,1000);}t();})();
+</script>
 </body>
 </html>

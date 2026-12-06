@@ -1,0 +1,3 @@
+{% for p in menu %}{% if p.podmenu %}<details class="rozwijane"><summary class="menu-pozycja">{{ p.etykieta }}</summary>
+<ul class="rozwijane-panel">{% for q in p.podmenu %}<li><a class="menu-pozycja" href="{{ q.url }}"{% if request.path == q.url %} aria-current="page"{% endif %}>{{ q.etykieta }}</a></li>{% endfor %}</ul>
+</details>{% else %}<a class="menu-pozycja" href="{{ p.url }}"{% if request.path == p.url %} aria-current="page"{% endif %}>{{ p.etykieta }}</a>{% endif %}{% endfor %}

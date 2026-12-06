@@ -2,7 +2,7 @@
 {# Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
 <ul class="wyniki" hx-boost="false">
 {% for r in wyniki %}<li{% if r.miniatura %} class="z-miniatura"{% endif %}>
-{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="64" loading="lazy">{% endif %}
+{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="64" loading="lazy">{% else %}<span class="bez-miniatury" aria-hidden="true">{% translate "No Thumbnail Available" %}</span>{% endif %}
 <div>
 {% if r.typ %}<span class="typ">{{ r.typ|typ }}</span> {% endif %}<a href="{{ r.sciezka }}">{{ r.nazwa }}</a>
 {% if r.autorzy or r.data %}<p class="cichy">{{ r.autorzy|slice:":5"|join:"; " }}{% if r.autorzy|length > 5 %} {% translate "et al." %}{% endif %}{% if r.autorzy and r.data %} · {% endif %}{{ r.data|default:"" }}</p>{% endif %}

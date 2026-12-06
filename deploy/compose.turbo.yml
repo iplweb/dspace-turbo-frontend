@@ -40,7 +40,10 @@ services:
     volumes:
       - pgsocket:/var/run/postgresql
       - ${SITE_DIR:-./site}:/site:ro
+      # Warianty banera i logo (turbo/obrazy.py) przeżywają nowy obraz.
+      - turbo-media:/app/media-cache
     networks: [dspacenet]
 
 volumes:
   pgsocket:
+  turbo-media:

@@ -1,6 +1,7 @@
-{% load i18n %}<aside class="boczny">
-{% if rekord.miniatura %}<img src="/__turbo__/miniatura/{{ rekord.miniatura }}" alt="" width="256" loading="lazy">{% endif %}
-{% if rekord.pliki_glowne %}
+{% load i18n %}{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki, odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
+<aside class="boczny">
+{% if rekord.miniatura %}<div class="miniatura"><img src="/__turbo__/miniatura/{{ rekord.miniatura }}" alt="" width="256" loading="lazy"></div>{% endif %}
+{% if rekord.pliki_glowne %}<section class="boczny-pliki">
 <h2>{% translate "Files" %}</h2>
 <ul class="pliki">
 {% for p in rekord.pliki_glowne %}<li>
@@ -9,10 +10,12 @@
 {% if p.widocznosc.stan == "embargo" %} · {% blocktranslate with data=p.widocznosc.dostepny_od|date:"DATE_FORMAT" %}available from {{ data }}{% endblocktranslate %}{% elif not p.publiczny %} · {% translate "restricted access" %}{% endif %}</small>
 </li>{% endfor %}
 </ul>
-{% endif %}
+</section>{% endif %}
+<section class="boczny-akcje">
 <h2>{% translate "See also" %}</h2>
 <div class="akcje">
 {% if pelny %}<a href="{{ rekord.sciezka }}">{% translate "Simple item page" %}</a>{% else %}<a href="{{ rekord.sciezka }}/full">{% translate "Full item page" %}</a>{% endif %}
 <a href="{{ panel_url }}" rel="nofollow">{% translate "Open in the panel" %}</a>
 </div>
+</section>
 </aside>

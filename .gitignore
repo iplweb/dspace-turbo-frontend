@@ -6,3 +6,4 @@ staticroot/
 .env.bak-*
 turbo/static/turbo/fonty/
 appearance.json
+media-cache/

@@ -93,7 +93,8 @@ def _razem(html):
 
 def _uuidy_html(html):
     return re.findall(
-        r'<li[^>]*>\s*(?:<img[^>]*>)?\s*<div>\s*(?:<span class="typ">[^<]*</span> )?'
+        r'<li[^>]*>\s*(?:<img[^>]*>|<span class="bez-miniatury"[^>]*>[^<]*</span>)?'
+        r'\s*<div>\s*(?:<span class="typ">[^<]*</span> )?'
         r'<a href="/(?:items|entities/[a-z]+)/([0-9a-f-]{36})"',
         html,
     )

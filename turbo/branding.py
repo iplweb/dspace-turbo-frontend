@@ -13,6 +13,7 @@ Pliki są serwowane pod adresem z skrótem treści
 """
 
 import hashlib
+import logging
 import mimetypes
 import re
 import struct
@@ -29,6 +30,7 @@ ROZSZERZENIA = {
     "banner": ("jpg", "jpeg", "webp"),
 }
 ROK = 365 * 24 * 3600
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,25 @@ def rozmiar(dane):
     return None, None
 
 
+def _rozmiar_po_obrocie(sciezka, dane):
+    """Rozmiar po obrocie z EXIF (zdjęcie z telefonu), jak go wyświetli
+    przeglądarka; bez Pillow albo dla SVG/ICO — z nagłówka pliku."""
+    w, h = rozmiar(dane)
+    if sciezka.suffix.lower() not in (".jpg", ".jpeg", ".webp", ".png"):
+        return w, h
+    from PIL import Image, UnidentifiedImageError
+
+    try:
+        with Image.open(sciezka) as obraz:
+            w, h = obraz.size
+            # 5–8: obrót o 90°/270° (ExifTags.Base.Orientation = 0x0112)
+            if obraz.getexif().get(0x0112) in (5, 6, 7, 8):
+                w, h = h, w
+    except (OSError, UnidentifiedImageError) as blad:
+        logger.warning("Branding: nie da się odczytać %s (%s)", sciezka, blad)
+    return w, h
+
+
 @cache
 def pliki():
     """{nazwa: [Plik, ...]} w kolejności pierwszeństwa; liczone raz na proces."""
@@ -122,7 +143,7 @@ def pliki():
                 lista = []
                 for p in znalezione:
                     dane = p.read_bytes()
-                    w, h = rozmiar(dane)
+                    w, h = _rozmiar_po_obrocie(p, dane)
                     skrot = hashlib.blake2b(dane, digest_size=5).hexdigest()
                     lista.append(Plik(p, nazwa, skrot, w, h))
                 wynik[nazwa] = lista
@@ -136,6 +157,22 @@ def logo():
 
 def baner():
     return (pliki().get("banner") or [None])[0]
+
+
+def podpis_banera():
+    """Podpis zdjęcia banera (``branding/banner-credit.html``, np. autor zdjęcia)
+    z tego samego katalogu co baner; HTML po nh3. Angular pokazuje w tym miejscu
+    podpis zdjęcia z DSpace'a (``small.credits``)."""
+    import nh3
+
+    b = baner()
+    if b is None:
+        return ""
+    sciezka = b.sciezka.parent / "banner-credit.html"
+    try:
+        return nh3.clean(sciezka.read_text(encoding="utf-8")).strip()
+    except FileNotFoundError:
+        return ""
 
 
 def favicony():
