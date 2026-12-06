@@ -5,7 +5,7 @@ from django.apps import AppConfig
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
-DOZWOLONE = re.compile(r"^(data-[a-z0-9-]+|id|integrity|crossorigin|referrerpolicy)$")
+DOZWOLONE = re.compile(r"^(data-[a-z0-9_.-]+|id|integrity|crossorigin|referrerpolicy)$")
 
 
 def atrybuty(tekst: str) -> dict[str, str]:

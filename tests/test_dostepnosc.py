@@ -64,3 +64,13 @@ def test_wymaga_zgody_albo_decyzji():
         {"TURBO_WTYCZKI": "dostepnosc", "TURBO_DOSTEPNOSC_SKRYPT": SKRYPT}
     )
     assert kod != 0 and "zgoda_cookies" in wyjscie
+
+
+def test_atrybuty_userway_jak_w_forku():
+    """data-widget_layout (podkreślnik) jak w userway.service.ts forka WSB-NLU."""
+    from wtyczki.dostepnosc.apps import atrybuty
+
+    dane = (
+        '{"data-widget_layout": "full", "data-account": "x", "data-color": "#2C3D68"}'
+    )
+    assert atrybuty(dane)["data-widget_layout"] == "full"
