@@ -50,6 +50,7 @@ Built-in plugins:
 | `kanaly` | Atom/RSS feeds of recent items, export of search results to BibTeX, RIS, CSV |
 | `dla_ai` | `/llms.txt` and every item in Markdown, public data only |
 | `orcid` | ORCID iD icon with a link next to authors who have an ORCID |
+| `dostepnosc` | An external accessibility widget from its provider's script (off by default) |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -448,6 +449,29 @@ ORCID iDs are checked with their checksum. A person whose record is not
 public shows no iD. People's records are read once per item page. On a Person
 page, the ORCID field gets the icon too. Authority keys of DSpace's Solr
 authority index (a random key, ORCID stored only in Solr) are not supported.
+
+## `dostepnosc`: accessibility widget
+
+```
+TURBO_WTYCZKI=zgoda_cookies,dostepnosc
+TURBO_DOSTEPNOSC_SKRYPT=https://cdn.provider.example/widget.js
+# optional: attributes of the <script> tag, as JSON
+TURBO_DOSTEPNOSC_ATRYBUTY={"data-account": "abc123", "data-position": "left"}
+```
+
+Adds the script of an external accessibility widget (contrast, text size,
+reading aids) from the provider's server; the provider's embed snippet gives
+the address and the `data-*` attributes. Allowed attributes: `data-*`, `id`,
+`integrity`, `crossorigin`, `referrerpolicy` (no event handlers). The address
+must be `https://`; a wrong setting stops Turbo at start.
+
+The script comes from another domain, so it loads after cookie consent, like
+analytics. To load it for everybody at once (better for the people who need
+it, if the widget sets no cookies and your data protection officer agrees):
+`TURBO_DOSTEPNOSC_BEZ_ZGODY=1`; then `zgoda_cookies` is not required.
+
+Turbo's own pages aim at WCAG 2.1 AA without any widget; a widget is an
+extra, not a replacement.
 
 ## `cytowania`: citation export
 
