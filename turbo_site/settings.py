@@ -180,6 +180,12 @@ DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip(
 DSPACE_ASSETSTORE_DIR = _env("DSPACE_ASSETSTORE_DIR", "")
 # Odsłony do statystyk DSpace'a (viewevents).
 TURBO_STATYSTYKI = _env("TURBO_STATYSTYKI", "1") == "1"
+# Speculation Rules (turbo/spekulacje.py): kiedy przeglądarka renderuje
+# następną stronę z wyprzedzeniem — "moderate" (najechanie na link),
+# "conservative" (wciśnięcie), "eager"; "0" wyłącza.
+TURBO_SPEKULACJE = _env("TURBO_SPEKULACJE", "moderate")
+if TURBO_SPEKULACJE == "0":
+    TURBO_SPEKULACJE = ""
 # Ufaj X-Forwarded-For (tylko za własnym proxy, np. Caddy).
 TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
 # Wygląd (turbo/wyglad, docs/appearance.md): "panel" = pole Site

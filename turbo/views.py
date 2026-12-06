@@ -1,18 +1,21 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.core import signing
 from django.db import connection
 from django.http import (
     FileResponse,
     Http404,
     HttpResponse,
+    HttpResponseBadRequest,
     HttpResponsePermanentRedirect,
     HttpResponseRedirect,
     JsonResponse,
 )
 from django.shortcuts import render
+from django.views.decorators.http import require_POST
 
-from turbo import rest
+from turbo import rest, spekulacje
 from turbo.baza import id_pola, wiersz
 from turbo.cache import cache_strony
 from turbo.metadane import jezyk_dspace
@@ -98,6 +101,7 @@ def _strona_rekordu(request, identyfikator, typ=None, pelny=False):
             "panel_url": settings.TURBO_PANEL_URL + rekord.sciezka,
             "sekcje": sekcje(rekord),
             "typ_rekordu": typ_encji(rekord.typ),
+            "znacznik_odslony": spekulacje.znacznik_odslony(rekord.uuid),
         },
     )
     if link := rest.naglowek_link(rekord.uuid):
@@ -110,7 +114,13 @@ def strona_rekordu(request, identyfikator, typ=None, pelny=False):
     odpowiedz = _strona_rekordu(request, identyfikator, typ=typ, pelny=pelny)
     # Odsłona także przy trafieniu w cache (atrybut przeżywa pickle odpowiedzi).
     cel = getattr(odpowiedz, "turbo_odslona", None)
-    if cel and odpowiedz.status_code in (200, 304) and request.method == "GET":
+    if (
+        cel
+        and odpowiedz.status_code in (200, 304)
+        and request.method == "GET"
+        # Z wyprzedzeniem (Speculation Rules): liczy skrypt po wejściu czytelnika.
+        and not spekulacje.z_wyprzedzeniem(request)
+    ):
         rest.zarejestruj_odslone(request, cel)
     return odpowiedz
 
@@ -365,3 +375,14 @@ def glowna(request):
             jezyk_dspace(jezyk), limit=settings.TURBO_HOME_RECENT
         )
     return render(request, "turbo/home.html", kontekst)
+
+
+@require_POST
+def odslona(request):
+    """Odsłona strony wyrenderowanej z wyprzedzeniem, wysłana po wejściu czytelnika."""
+    try:
+        cel, typ = spekulacje.odczytaj_znacznik(request.POST.get("z", ""))
+    except signing.BadSignature, ValueError:
+        return HttpResponseBadRequest()
+    rest.zarejestruj_odslone(request, cel, typ=typ, referer=request.POST.get("r", ""))
+    return HttpResponse(status=204)

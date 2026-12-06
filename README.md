@@ -145,6 +145,14 @@ system-wide alert banner.
 - **Cache:** Turbo caches whole pages. Each cache key goes stale by itself
   when an item changes or an embargo ends. In production, use Redis
   (`TURBO_CACHE_URL`), so that all workers share one cache.
+- **Instant navigation:** pages carry Speculation Rules, so Chrome and Edge
+  render the next page in the background as soon as the reader hovers over a
+  link (or presses on it). Links to files, the panel and htmx-swapped areas are
+  left out. A page rendered ahead of time does not count as a view until the
+  reader actually opens it: the server skips requests marked
+  `Sec-Purpose: prefetch`, and the page reports the view itself on opening.
+  `TURBO_SPEKULACJE` sets when to start (`moderate` by default,
+  `conservative`, `eager`, or `0` to turn it off).
 
 ## Getting started
 

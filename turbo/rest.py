@@ -111,7 +111,7 @@ def _wyslij_odslone(cel, typ, ip, agent, referer):
         _w_kolejce.release()
 
 
-def zarejestruj_odslone(request, cel, typ="item"):
+def zarejestruj_odslone(request, cel, typ="item", referer=None):
     """Odsłona do statystyk DSpace'a, w tle, bez spowalniania odpowiedzi."""
     if not settings.TURBO_STATYSTYKI:
         return
@@ -124,7 +124,7 @@ def zarejestruj_odslone(request, cel, typ="item"):
         typ,
         ip_klienta(request),
         request.headers.get("User-Agent"),
-        request.headers.get("Referer"),
+        referer if referer is not None else request.headers.get("Referer"),
     )
 
 

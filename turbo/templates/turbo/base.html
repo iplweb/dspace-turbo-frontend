@@ -33,7 +33,9 @@ document.addEventListener("click",function(e){document.querySelectorAll(".szukaj
 </script>
 <script>document.addEventListener("htmx:beforeSwap",function(e){var x=e.detail.xhr,t=e.detail.target;if(x&&t&&t.id&&x.responseText.indexOf('id="'+t.id+'"')<0){e.detail.shouldSwap=false;location.href=x.responseURL||e.detail.pathInfo.finalRequestPath;}});</script>
 {% include "turbo/_glowa.html" %}
-</head>
+{# Speculation Rules: następna strona renderuje się po najechaniu na link (turbo/spekulacje.py). #}
+{% if reguly_spekulacji %}<script type="speculationrules">{{ reguly_spekulacji|safe }}</script>
+{% endif %}</head>
 <body{% block glowna %}{% endblock %}>
 {# Komunikat systemowy nad nagłówkiem, jak w Angularze (ds-system-wide-alert-banner). #}
 {% include "turbo/_komunikat.html" %}
@@ -50,5 +52,13 @@ document.addEventListener("focusout",function(e){var d=e.target.closest&&e.targe
 function t(){var m=Math.floor((cel-Date.now())/6e4);if(!(m>0)){o.hidden=true;return;}var d=Math.floor(m/1440),g=Math.floor(m/60)%24;m%=60;
 [["d",d,d>0],["g",g,d>0||g>0],["m",m,true]].forEach(function(x){var s=o.querySelector('[data-czesc="'+x[0]+'"]');s.hidden=!x[2];s.firstChild.textContent=x[1];});setTimeout(t,1000);}t();})();
 </script>
-</body>
+{% if reguly_spekulacji %}<script>
+/* Odsłona strony wyrenderowanej z wyprzedzeniem: serwer jej nie policzył, liczymy po wejściu czytelnika. */
+(function(){var m=document.querySelector('meta[name="turbo-odslona"]');if(!m)return;
+function wyslij(){navigator.sendBeacon("/__turbo__/odslona",new URLSearchParams({z:m.content,r:document.referrer}));}
+if(document.prerendering){document.addEventListener("prerenderingchange",wyslij,{once:true});return;}
+var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+if(n&&n.deliveryType==="navigational-prefetch")wyslij();})();
+</script>
+{% endif %}</body>
 </html>
