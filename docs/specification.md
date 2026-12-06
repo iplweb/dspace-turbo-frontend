@@ -111,8 +111,7 @@ Source: `dspace-angular` `app-routes.ts` and the modules' `*-routes.ts`.
 | `/bitstream/:prefix/:suffix/:sequence_id/:filename` | legacy, as above |
 | `/search`, `/search/:configuration` | search (parameters in chapter 6) |
 | `/browse/:id` | indexes: `dateissued`, `author`, `title`, `subject` (from `webui.browse.index.*`) |
-| `/info/end-user-agreement`, `/info/privacy` | content from `dspace.agreements.end-user` / `cms.privacy-statement` |
-| `/info/accessibility`, `/info/coar-notify-support` | static content |
+| `/info/end-user-agreement`, `/info/privacy`, `/info/<name>` | the theme's page, otherwise `dc.rights` / `dspace.cms.privacy-statement` of the Site; which info pages go to the panel: [`docs/differences.md`](differences.md#info-pages-info) |
 | `/robots.txt` | our own; `nofollow` on search links (like Angular #6607) |
 | `/sitemap*` | unchanged, proxied to the backend (as today) |
 
@@ -124,6 +123,7 @@ Source: `dspace-angular` `app-routes.ts` and the modules' `*-routes.ts`.
 `/suggestions/*`, `/subscriptions`, `/auditlogs`, `/health`,
 `/edit-items/*`, `/external-login/*`, `/review-account/*`,
 `/email-confirmation`, `/request-a-copy/*`, `/info/feedback`,
+`/info/accessibility`, `/info/coar-notify-support`,
 `/statistics/*` (in phase 1), and every object sub-path other than those
 listed above: `/items/:id/edit`, `/items/:id/bitstreams/new`,
 `/items/:id/orcid`, `/items/:id/request-a-copy`, `/items/:id/access-by-token`,
@@ -147,14 +147,8 @@ on access.
 **An item is visible at its address** when:
 - `item.in_archive = true`,
 - `item.withdrawn = false`. A withdrawn item gets a tombstone page with
-  **HTTP 410**, without metadata except the handle. Decision: DSpace 10 REST
-  returns a withdrawn item to an anonymous user with 200 (`withdrawn: true`),
-  and dspace-angular shows only the alert "This item has been withdrawn"
-  without metadata (`item-page.component.html`: the item is rendered only when
-  `!item.isWithdrawn` or for admins). Turbo shows the same content, but with
-  410 instead of 200: search engines drop the page instead of keeping an
-  empty one. The parity test accepts this pair (REST 200 with
-  `withdrawn: true`, Turbo "withdrawn").
+  **HTTP 410** (Angular: 200), without metadata except the handle; why:
+  [`docs/differences.md`](differences.md#withdrawn-items-http-410).
 - there is a `resourcepolicy` with `dspace_object = item.uuid`, `action_id = 0`
   (READ), `epersongroup_id = <uuid of the Anonymous group>`,
   `start_date IS NULL OR start_date <= current_date`,
@@ -192,7 +186,8 @@ anonymous user only the bundles it may read (a common setup: `ORIGINAL`
 without READ, `THUMBNAIL` with READ), so a file in an unreadable bundle does
 not exist for Turbo: not listed, not downloadable (REST itself checks only the
 bitstream's policy on download; Turbo is stricter on purpose and never serves
-a file the visitor cannot see on the list). A future `start_date` = embargo: we show the file with an
+a file the visitor cannot see on the list, see
+[`docs/differences.md`](differences.md#files-in-bundles-an-anonymous-user-cannot-read)). A future `start_date` = embargo: we show the file with an
 "available from DATE" note and a link to request-a-copy in the panel. We show
 the `ORIGINAL` bundle. The thumbnail from `THUMBNAIL` only when the thumbnail
 itself has READ for Anonymous. `LICENSE`, `TEXT` and the rest are hidden. We
@@ -372,10 +367,8 @@ created by a script in `postgres/initdb`, plus once on existing databases.
 
 ## 12. Open questions
 
-- What an anonymous user sees for a withdrawn item. REST: 401 (READ policies
-  replaced with WITHDRAWN_READ), empty metadata. Angular shows a "withdrawn"
-  page via the STATUS permission; what exactly is still to be verified
-  (chapter 5).
+- What an anonymous user sees for a withdrawn item: settled, see
+  [`docs/differences.md`](differences.md#withdrawn-items-http-410).
 - The `bi_*` field names in Solr and the exact set of URL parameters
   (chapter 6).
 - Whether `latestVersion` filters search in DSpace 10.

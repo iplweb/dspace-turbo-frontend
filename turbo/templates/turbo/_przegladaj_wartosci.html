@@ -2,7 +2,7 @@
 {% if not kontener %}<h1>{% blocktranslate with nazwa=indeks.id|etykieta_indeksu %}Browse by {{ nazwa }}{% endblocktranslate %}</h1>{% endif %}
 {% include "turbo/_litery.html" %}
 <ul class="lista">
-{% for w, url in wartosci %}<li><a href="{{ url }}">{{ w.wartosc }}</a> <span class="cichy">{{ w.liczba }}</span></li>{% empty %}<li class="pusto">{% if prefiks %}{% blocktranslate %}No values starting with “{{ prefiks }}”.{% endblocktranslate %}{% else %}{% translate "No values." %}{% endif %}</li>{% endfor %}
+{% for w, url in wartosci %}<li><a href="{{ url }}">{{ w.wartosc }}</a> <span class="plakietka">{{ w.liczba }}</span></li>{% empty %}<li class="pusto">{% if prefiks %}{% blocktranslate %}No values starting with “{{ prefiks }}”.{% endblocktranslate %}{% else %}{% translate "No values." %}{% endif %}</li>{% endfor %}
 </ul>
 {% include "turbo/_paginacja.html" %}
 </div>

@@ -37,6 +37,8 @@ def test_kolory_jak_w_silniku_angulara(wektor):
         assert pary["header links (hover)"][1] == d["navHover"]
         assert pary["primary buttons"][1:3] == [d["fillText"], d["fill"]]
         assert pary["footer text"][1:3] == [d["footerTextFinal"], d["footerBgFinal"]]
+        # Plakietki z liczbą pozycji (bg-secondary).
+        assert pary["badges (secondary)"][1:3] == [d["secondaryText"], d["secondary"]]
 
 
 def test_wszystkie_zestawy_maja_kontrast_aa():

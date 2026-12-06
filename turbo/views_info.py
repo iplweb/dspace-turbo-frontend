@@ -1,20 +1,29 @@
-"""/info/privacy i /info/end-user-agreement — tekst jak w Angularze.
+"""Strony /info/* — tekst jak w Angularze.
 
-Regulamin: metadane ``dc.rights`` obiektu Site w języku czytelnika, potem
-``en`` (``EndUserAgreementContentComponent``), a bez nich tekst domyślny
-dspace-angulara. Polityka prywatności: ``dspace.cms.privacy-statement`` obiektu
-Site (edytor treści stosu dspace-iplweb), a bez niej tekst domyślny.
-Teksty domyślne są w ``turbo/info/*.html`` — motyw może je podmienić.
-/info/feedback (formularz) i reszta /info zostają w panelu.
+Strona z motywu: szablon ``turbo/info/strony/<nazwa>.html`` (rozszerza
+``turbo/info.html``) obsługuje ``/info/<nazwa>``. Tak motyw dodaje strony,
+które fork Angulara ma w swoim motywie (np. polityka cookies), i podmienia
+treść wbudowanych — jak szablon motywu Angulara, wygrywa z metadanymi Site.
+
+Bez strony z motywu: regulamin z metadanych ``dc.rights`` obiektu Site
+w języku czytelnika, potem ``en`` (``EndUserAgreementContentComponent``),
+a bez nich tekst domyślny dspace-angulara; polityka prywatności
+z ``dspace.cms.privacy-statement`` (edytor treści stosu dspace-iplweb), a bez
+niej tekst domyślny (``turbo/info/*_domysln*.html``). Pozostałe /info/*
+(formularz uwag, ustawienia dostępności) zostają w panelu.
+Różnice względem Angulara: docs/differences.md.
 """
 
 from django.shortcuts import render
+from django.template import TemplateDoesNotExist
+from django.template.loader import get_template
 from django.utils.html import linebreaks
 from django.utils.translation import gettext_lazy as _
 
 from turbo.baza import id_pola, wiersz, wiersze
 from turbo.cache import cache_strony
 from turbo.kontenery import bezpieczny_html
+from turbo.views import do_panelu
 
 SQL_TEKST_SITE = """
     select v.text_lang, v.text_value from metadatavalue v
@@ -47,8 +56,26 @@ def _odcisk(request, *args, **kwargs):
     return wiersz(SQL_ODCISK)[0]
 
 
+def strona_motywu(nazwa):
+    """Szablon strony /info/<nazwa> z motywu albo None."""
+    try:
+        return get_template(f"turbo/info/strony/{nazwa}.html")
+    except TemplateDoesNotExist:
+        return None
+
+
+@cache_strony(_odcisk, ttl=3600, max_age=300)
+def strona(request, nazwa):
+    """/info/<nazwa> z motywu; bez szablonu ta sama ścieżka w panelu."""
+    if (szablon := strona_motywu(nazwa)) is None:
+        return do_panelu(request)
+    return render(request, szablon.template.name)
+
+
 @cache_strony(_odcisk, ttl=3600, max_age=300)
 def prywatnosc(request):
+    if strona_motywu("privacy"):
+        return render(request, "turbo/info/strony/privacy.html")
     return render(
         request,
         "turbo/info.html",
@@ -62,6 +89,8 @@ def prywatnosc(request):
 
 @cache_strony(_odcisk, ttl=3600, max_age=300)
 def regulamin(request):
+    if strona_motywu("end-user-agreement"):
+        return render(request, "turbo/info/strony/end-user-agreement.html")
     return render(
         request,
         "turbo/info.html",

@@ -118,9 +118,11 @@ urlpatterns = [
         views_statystyki.statystyki_kontenera,
         {"rodzaj": "collections"},
     ),
-    # Informacje (formularz /info/feedback zostaje w panelu)
+    # Informacje: wbudowane, strony z motywu, reszta (formularz uwag,
+    # ustawienia dostępności) w panelu (docs/differences.md).
     path("info/privacy", views_info.prywatnosc),
     path("info/end-user-agreement", views_info.regulamin),
+    path("info/<slug:nazwa>", views_info.strona),
     # Handle
     path("handle/<str:prefiks>/<str:sufiks>", views.handle),
     re_path(r"^handle/(?P<prefiks>[^/]+)/(?P<sufiks>[^/]+)/.*$", views.handle),

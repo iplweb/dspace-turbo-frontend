@@ -1,0 +1,110 @@
+# Deliberate differences from dspace-angular and the REST API
+
+Turbo aims to show an anonymous visitor the same thing dspace-angular does,
+at the same addresses. This page lists every place where it does not, on
+purpose, and why. Other documents link here instead of repeating the
+reasoning. A difference that is not on this list is a bug.
+
+## Responses
+
+### Withdrawn items: HTTP 410
+
+A withdrawn item (`item.withdrawn = true`) gets a tombstone page with
+**HTTP 410 Gone**, with no metadata except the handle.
+
+DSpace 10 REST returns a withdrawn item to an anonymous user with 200
+(`withdrawn: true`), and dspace-angular shows only the alert "This item has
+been withdrawn" without metadata (`item-page.component.html` renders the item
+only when `!item.isWithdrawn`, or for administrators), also with 200. Turbo
+shows the same content, but with 410: search engines drop the page instead of
+keeping an empty one in their index. The parity test accepts this pair (REST
+200 with `withdrawn: true`, Turbo "withdrawn").
+
+### Unknown addresses: a real 404
+
+Where Angular answers 200 with a "page not found" message, Turbo answers
+**404**. Of the 59 test URLs
+taken from Angular's routes, these are the 3 that end differently.
+
+## Visibility
+
+### Files in bundles an anonymous user cannot read
+
+A file is listed and downloadable only when the anonymous user has READ on
+the **bitstream and on its bundle**. REST lists to an anonymous user only the
+bundles it may read (a common setup: `ORIGINAL` without READ, `THUMBNAIL`
+with READ), but on download it checks only the bitstream's own policy. Turbo
+is stricter on purpose: it never serves a file the visitor cannot see on the
+list. Details: `docs/specification.md`, chapter 5.
+
+### Duplicated metadata positions
+
+When two values of one field share a `place`, REST shows one of them,
+arbitrarily (`MetadataConverter` keeps a `TreeSet` by `place`). Turbo shows
+the one with the lowest `metadata_value_id`, so the page is the same every
+time.
+
+## Info pages (`/info/*`)
+
+| Angular | Turbo |
+|---|---|
+| `/info/privacy` | served: the theme's page (`turbo/info/strony/privacy.html`), otherwise `dspace.cms.privacy-statement` of the Site object, otherwise dspace-angular's default text |
+| `/info/end-user-agreement` | served: the theme's page, otherwise `dc.rights` of the Site object, otherwise the default text; **without** the "I have read and I agree" form (below) |
+| other pages of an Angular theme (e.g. `/info/cookies` in the WSB-NLU fork) | served when the Turbo theme has `turbo/info/strony/<name>.html` with the same text (`docs/themes.md`) |
+| `/info/accessibility` | **redirect to the panel** (below) |
+| `/info/feedback` | **redirect to the panel** (below) |
+| `/info/coar-notify-support` | redirect to the panel |
+
+- **A theme page wins over the Site metadata.** In Angular a theme that
+  replaces an info page's template shows its own text whatever is in the
+  Site metadata (the WSB-NLU fork does this for the privacy policy and the
+  repository rules). A Turbo theme page does the same, so both frontends
+  show the same text.
+- **The end user agreement form.** Angular shows a checkbox and "Save" under
+  the agreement; it records the acceptance in the logged-in user's profile
+  Turbo has no accounts and writes
+  nothing, so it shows only the text. Acceptance happens in the panel, where
+  DSpace asks for it on login and submission anyway.
+- **Accessibility settings** (`/info/accessibility`) save preferences (a
+  cookie, or the profile of a logged-in user) that only Angular reads. Turbo
+  sends the visitor to the same page in the panel. For an accessibility
+  widget on Turbo's own pages see the `dostepnosc` plugin
+  (`docs/plugins.md`).
+- **The feedback form** (`/info/feedback`) writes data (it sends an e-mail
+  through the REST API), so it stays in the panel, like every other form.
+
+## Cookie consent
+
+Angular uses its own consent dialog (Orejime/Klaro) with its own cookie.
+Turbo uses the `zgoda_cookies` plugin (`docs/plugins.md`): a banner with
+"Accept" and "Only necessary" and the `turbo_zgoda` cookie. The footer's
+"Cookie settings" link opens Turbo's banner again (Angular's opens its
+dialog); without the plugin the link is not shown. The two choices are
+separate: Turbo and the panel are different domains and cannot read each
+other's cookies.
+
+## Look
+
+- **No Bootstrap.** Turbo has its own small stylesheet driven by the same
+  appearance settings as Angular (`docs/appearance.md`). Custom CSS written
+  for Angular's markup (the panel's `customCss`, `site/css/`) is not applied;
+  a Turbo theme (`docs/themes.md`) restyles Turbo's own markup.
+- **Item count badges** (community list, sub-communities and collections,
+  facets, browse values) use the colour Angular gives `bg-secondary`: from
+  the appearance engine (`secondary` in `render.ts`) when the appearance
+  settings apply, otherwise Bootstrap's `#495057`. A theme sets
+  `--plakietka`/`--plakietka-tekst` in its `motyw.css` when its Angular theme
+  uses another colour.
+
+## Everything that writes data
+
+Logging in, submitting and editing, workflow, administration, request-a-copy
+and the feedback form are answered with a redirect to the same path on the
+panel (`docs/specification.md`, chapter 4). This is the split Turbo is built
+on, not a gap.
+
+## Elsewhere
+
+- Citation export (`cytowania` plugin) compared with the WSB-NLU fork's
+  citation-js export: `docs/plugins.md`, section `cytowania`.
+- Handle server compared with CNRI's: `docs/handle-server.md`.

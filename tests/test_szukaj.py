@@ -81,7 +81,7 @@ def test_przegladanie_autorow_jak_rest(klient, rest):
     oczekiwane = [(e["value"], e["count"]) for e in dane["_embedded"]["entries"]]
     html = klient.get("/browse/author").content.decode()
     znalezione = re.findall(
-        r'<a href="/browse/author\?value=[^"]*">([^<]*)</a> <span class="cichy">(\d+)',
+        r'<a href="/browse/author\?value=[^"]*">([^<]*)</a> <span class="plakietka">(\d+)',
         html,
     )
     import html as h

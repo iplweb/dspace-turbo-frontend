@@ -43,7 +43,26 @@ write a plugin instead (`docs/plugins.md`); both can be used together.
    `search`, `news`, `communities`, `recent`); their order comes from the
    appearance settings (`docs/appearance.md`).
 
-5. **Any page.** Every template in `turbo/templates/turbo/` can be replaced
+5. **Info pages: `turbo/info/strony/<name>.html`** serve `/info/<name>`.
+   This is how a theme adds the pages its Angular theme has (a cookie policy,
+   say) and replaces the text of the built-in ones (`privacy`,
+   `end-user-agreement`). A theme page wins over the Site metadata, as a
+   template in an Angular theme does. Without a theme page, `/info/<name>`
+   goes to the panel. The template extends `turbo/info.html` and fills two
+   blocks:
+
+   ```django
+   {% extends "turbo/info.html" %}{% load i18n %}
+   {% block tytul %}{% get_current_language as J %}{% if J == "pl" %}Polityka cookies{% else %}Cookie policy{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
+   {% block info %}<h1>…</h1><p>…</p>{% endblock %}
+   ```
+
+   A child template renders only its blocks, so a variable such as `J`
+   must be set inside each block that uses it.
+
+   See `docs/differences.md` for the info pages Turbo leaves to the panel.
+
+6. **Any page.** Every template in `turbo/templates/turbo/` can be replaced
    entirely, e.g. `rekord.html` (the item page), `_lista_wynikow.html` (one
    result in the search and browse lists), `szukaj.html`, `home.html`.
    Pieces starting with `_` are shared by many pages, so a change applies

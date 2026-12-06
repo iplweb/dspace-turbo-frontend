@@ -24,6 +24,9 @@ def turbo(request):
         atrybuty["data-bs-theme"] = tryb
     return {
         "nazwa_repozytorium": settings.TURBO_NAZWA,
+        # Nazwy włączonych wtyczek: szablon (np. stopka) pokazuje to, co od
+        # nich zależy, tylko gdy są.
+        "wtyczki_wlaczone": {w.nazwa for w in settings.TURBO_WTYCZKI},
         # Logo i favicon z site/branding/ (TURBO_SITE_DIR) albo z motywu.
         "logo": logo,
         # Rastrowe logo w rozmiarze 1× i 2× wysokości z header.logoHeight.

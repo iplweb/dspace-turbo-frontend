@@ -98,7 +98,8 @@ enough to audit:
   On a test set of 59 URLs taken from dspace-angular's routes, 56 end the same
   way as in Angular: Turbo either serves the page or redirects it to the
   panel. The other 3 differ on purpose. For example, Turbo returns a real 404
-  where Angular returns 200 with an error message.
+  where Angular returns 200 with an error message. Every deliberate
+  difference, with the reason: [`docs/differences.md`](docs/differences.md).
 - **Content.** Tests compare Turbo with the DSpace REST API. They cover:
   - metadata of every public item, its files, communities and collections;
   - search results, their order and facets;
@@ -254,6 +255,8 @@ server sends an empty 1 KB shell), so they are not in the throughput table.
 
 - `docs/specification.md`: the specification (URL map, visibility rules,
   cache, deployment, phases).
+- `docs/differences.md`: every deliberate difference from dspace-angular and
+  the REST API, with the reason.
 - `docs/themes.md`: themes.
 - `docs/plugins.md`: plugins, slots, and each built-in plugin.
 - `deploy/README.md`: installing with systemd or Docker Compose.

@@ -9,7 +9,7 @@
 <aside class="boczny fasety">
 {% for nazwa, wartosci, rozwin in fasety %}
 <h2>{{ nazwa|etykieta_fasety }}</h2>
-<ul>{% for w, url, wybrana in wartosci %}<li{% if wybrana %} class="wybrana"{% endif %}><a href="{{ url }}" rel="nofollow">{{ w.etykieta|wartosc_fasety:nazwa }}</a> <span class="cichy">{{ w.liczba }}</span></li>{% endfor %}</ul>
+<ul>{% for w, url, wybrana in wartosci %}<li{% if wybrana %} class="wybrana"{% endif %}><a href="{{ url }}" rel="nofollow">{{ w.etykieta|wartosc_fasety:nazwa }}</a> <span class="plakietka">{{ w.liczba }}</span></li>{% endfor %}</ul>
 {% if rozwin %}<a class="cichy" href="{{ rozwin }}" rel="nofollow">{% translate "more…" %}</a>{% endif %}
 {% endfor %}
 </aside>

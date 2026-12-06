@@ -222,9 +222,18 @@ TURBO_ZGODA_POLITYKA_URL=/info/privacy   # link in the banner
 TURBO_ZGODA_DNI=365                      # how long the choice is kept
 ```
 
-A banner with "Accept" and "Only necessary", and a "Cookie settings" link
-under the footer to change the choice. The choice is a first-party cookie,
-`turbo_zgoda=tak|nie`.
+A banner with "Accept" and "Only necessary". The footer
+(`turbo/_stopka.html`) gets a "Cookie settings" link that opens the banner
+again to change the choice; without the plugin the link is not there. A theme
+with its own footer adds it the same way, as an element with the
+`data-zgoda-pokaz` attribute:
+
+```django
+{% if "zgoda_cookies" in wtyczki_wlaczone %}<a href="#zgoda" data-zgoda-pokaz>…</a>{% endif %}
+```
+
+`wtyczki_wlaczone` (every template has it) is the set of enabled plugin names.
+The choice is a first-party cookie, `turbo_zgoda=tak|nie`.
 
 The page cache is not affected: the HTML is the same for everybody (the
 banner is in it, hidden), and a few lines of inline JavaScript read the cookie

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 22:22+0100\n"
+"POT-Creation-Date: 2026-12-06 22:38+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -46,14 +46,19 @@ msgid "Log in"
 msgstr "Zaloguj"
 
 #: motywy/przyklad/templates/turbo/_stopka.html:1
-#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:69
+#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:98
 msgid "End User Agreement"
 msgstr "Regulamin"
 
 #: motywy/przyklad/templates/turbo/_stopka.html:1
-#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:56
+#: turbo/templates/turbo/_stopka.html:2 turbo/views_info.py:83
 msgid "Privacy Statement"
 msgstr "Polityka prywatności"
+
+#: motywy/przyklad/templates/turbo/_stopka.html:1
+#: turbo/templates/turbo/_stopka.html:2
+msgid "Cookie settings"
+msgstr "Ustawienia plików cookies"
 
 #: templates/404.html:2
 msgid "Page not found"

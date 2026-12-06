@@ -3,6 +3,6 @@
 <h2>{% translate "Communities in DSpace" %}</h2>
 <p class="cichy">{% translate "Select a community to browse its collections." %}</p>
 {% if paginacja.ostatnia > 1 %}<p class="cichy pokazane">{% blocktranslate with od=paginacja.od do=paginacja.do razem=paginacja.razem %}Now showing {{ od }} - {{ do }} of {{ razem }}{% endblocktranslate %}</p>{% endif %}
-<ul class="lista-zbiorow-glowna">{% for z in zbiory %}<li><a href="{{ z.sciezka }}">{{ z.nazwa }}</a>{% if z.krotki_opis %}<p class="cichy">{{ z.krotki_opis }}</p>{% endif %}</li>{% endfor %}</ul>
+<ul class="lista-zbiorow-glowna">{% for z in zbiory %}<li><a href="{{ z.sciezka }}">{{ z.nazwa }}</a> <span class="plakietka">{{ z.liczba }}</span>{% if z.krotki_opis %}<p class="cichy">{{ z.krotki_opis }}</p>{% endif %}</li>{% endfor %}</ul>
 {% include "turbo/_paginacja.html" %}
 </section>{% endif %}

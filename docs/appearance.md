@@ -71,7 +71,9 @@ TypeScript engine (`make appearance-export`, `bin/appearance_export.mts`):
 Generated variables (use them in a theme's `motyw.css`): `--tlo` (page
 background), `--karta` (cards), `--powierzchnia` (surfaces), `--tekst`,
 `--cichy` (muted), `--linia` (borders), `--link`, `--link-hover`, `--akcent`,
-`--wypelnienie`/`--wypelnienie-tekst` (buttons, badges), `--pole-tlo` (form
+`--wypelnienie`/`--wypelnienie-tekst` (buttons, badges),
+`--plakietka`/`--plakietka-tekst` (item count badges, Angular's
+`bg-secondary`: `secondary` in `render.ts`), `--pole-tlo` (form
 fields), `--naglowek-tlo`/`--naglowek-tekst`/`--naglowek-hover`,
 `--menu-tlo`/`--menu-tekst`, `--stopka-tlo`/`--stopka-tekst`/`--stopka-link`,
 `--zaznaczenie`, `--akcent-tlo`, and the mode-independent `--czcionka`,

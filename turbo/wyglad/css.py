@@ -86,6 +86,8 @@ def kolory_pochodne(motyw, tryb):
     wariant = motyw["footer"]["variant"]
     karta = lighten(c["background"], 0.05) if dark else c["background"]
     fill = solid_fill(c["primary"])
+    # Plakietki z liczbą pozycji (bg-secondary w Angularze).
+    secondary = solid_fill(mix(c["muted"], c["text"], 0.3))
     if wariant == "light":
         stopka_tlo, stopka_tekst = c["surface"], c["text"]
     elif wariant == "dark" and not ciemny(c["footerBg"]):
@@ -106,6 +108,8 @@ def kolory_pochodne(motyw, tryb):
         "cardBg": karta,
         "fill": fill,
         "fillText": tekst_na(fill),
+        "secondary": secondary,
+        "secondaryText": tekst_na(secondary),
         "linkHover": away(c["link"], c["background"], 0.18),
         "navHover": nav_hover,
         "inputBg": lighten(c["background"], 0.06) if dark else c["background"],
@@ -170,6 +174,7 @@ def pary_kontrastu(motyw, tryb):
         ("footer text", d["footerTextFinal"], d["footerBgFinal"]),
         ("footer links", d["footerLink"], d["footerBgFinal"]),
         ("buttons, badges, current page", d["fillText"], d["fill"]),
+        ("item count badges", d["secondaryText"], d["secondary"]),
         ("banner text", d["bannerText"], d["bannerFlat"]),
         ("banner links", d["bannerLink"], d["bannerFlat"]),
         ("plain banner text", d["fillText"], d["fill"]),
@@ -209,6 +214,8 @@ def _zmienne_trybu(motyw, tryb):
         "--akcent": d["accent"],
         "--wypelnienie": d["fill"],
         "--wypelnienie-tekst": d["fillText"],
+        "--plakietka": d["secondary"],
+        "--plakietka-tekst": d["secondaryText"],
         "--pole-tlo": d["inputBg"],
         "--naglowek-tlo": d["headerBg"],
         "--naglowek-tekst": d["headerText"],

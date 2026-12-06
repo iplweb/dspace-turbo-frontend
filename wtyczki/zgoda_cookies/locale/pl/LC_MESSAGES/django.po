@@ -41,7 +41,3 @@ msgstr "Akceptuję"
 #: templates/zgoda_cookies/_baner.html
 msgid "Only necessary"
 msgstr "Tylko niezbędne"
-
-#: templates/zgoda_cookies/_baner.html
-msgid "Cookie settings"
-msgstr "Ustawienia ciasteczek"
