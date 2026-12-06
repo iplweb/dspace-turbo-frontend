@@ -78,9 +78,13 @@ settings in `/etc/turbo/turbo.env`, the only writable directory
    create `~/.gunicorn` and does not start.
 
 6. **nginx**: `nginx/turbo.conf` (Turbo on the main domain, Angular SSR on
-   `panel.<domain>`, `/server` to Tomcat on both). In DSpace's `local.cfg`:
-   `dspace.ui.url` = the main domain, `rest.cors.allowed-origins` includes the
-   panel; Angular's `ui` settings point at the panel domain.
+   `panel.<domain>`, `/server` and DSpace's sitemaps to Tomcat on the main
+   domain). In DSpace's `local.cfg`: `dspace.ui.url` = the main domain,
+   `rest.cors.allowed-origins` includes the panel. Angular's `ui` settings
+   point at the panel domain, its `rest` settings stay at the main domain
+   (the backend builds REST links from `dspace.server.url`). With a wildcard
+   certificate for the parent domain, name the panel `<name>-panel.<parent>`
+   instead (see the comments in the file).
 
 Optional: Redis for a cache shared by all workers (`TURBO_CACHE_URL`), the
 assetstore mounted read-only for thumbnails (`DSPACE_ASSETSTORE_DIR`, add it
