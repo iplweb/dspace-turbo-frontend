@@ -145,3 +145,16 @@ def test_brak_pliku_wygladu_to_blad_startu(tmp_path):
         {"TURBO_APPEARANCE": "file", "TURBO_APPEARANCE_FILE": str(tmp_path / "x.json")}
     )
     assert kod != 0 and "nie ma pliku" in wyjscie, wyjscie
+
+
+def test_brak_katalogu_motywu_to_blad_startu(tmp_path):
+    kod, wyjscie = _wyglad_w_procesie({"TURBO_MOTYW": str(tmp_path / "nie-ma")})
+    assert kod != 0 and "nie ma katalogu" in wyjscie, wyjscie
+
+
+def test_wdroz_kopiuje_appearance_json_motywu():
+    """rsync w deploy/wdroz.sh pomijał każdy appearance.json, także motywu:
+    na serwerze był wtedy wygląd DSpace'a z przełącznikiem trybu."""
+    skrypt = (settings.BASE_DIR / "deploy" / "wdroz.sh").read_text()
+    assert "--exclude /appearance.json" in skrypt
+    assert "--exclude appearance.json" not in skrypt

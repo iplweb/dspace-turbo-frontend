@@ -10,6 +10,11 @@ class TurboConfig(AppConfig):
     verbose_name = "DSpace Turbo"
 
     def ready(self):
+        if settings.TURBO_MOTYW and not settings.TURBO_MOTYW.is_dir():
+            raise ImproperlyConfigured(
+                f"TURBO_MOTYW: nie ma katalogu {settings.TURBO_MOTYW} "
+                "(ścieżka względna liczy się od katalogu Turbo)"
+            )
         # Brak pliku wyglądu dawał po cichu wygląd DSpace'a (z przełącznikiem
         # trybu): lepiej błąd przy starcie.
         if (

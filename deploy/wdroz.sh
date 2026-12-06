@@ -19,7 +19,7 @@ cd "$REPO"
 echo "== $(git describe --always --dirty) → $HOST:$KATALOG"
 rsync -az --delete --rsync-path="sudo rsync" --chown=root:turbo --chmod=D755,F644 \
     --exclude .git --exclude .venv --exclude .env --exclude '.env.bak-*' \
-    --exclude staticroot --exclude media-cache --exclude appearance.json \
+    --exclude /staticroot --exclude /media-cache --exclude /appearance.json \
     --exclude __pycache__ --exclude bench --exclude tests \
     ./ "$HOST:$KATALOG/"
 
