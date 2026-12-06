@@ -8,7 +8,7 @@ import sys
 
 import pytest
 from django.conf import settings
-from django.template import Context, Template
+from django.template import engines
 from django.test import override_settings
 from django.utils import translation
 
@@ -37,17 +37,13 @@ def test_zbiory_maja_liczbe_rekordow_i_handle():
     ],
 )
 def test_czesc_nazwy(jezyk, argument, oczekiwane):
-    szablon = Template(
-        "{% load turbo %}{{ n|czesc_nazwy"
-        + (f':"{argument}"' if argument else "")
-        + " }}"
+    szablon = engines["jinja2"].from_string(
+        "{{ n|czesc_nazwy" + (f'("{argument}")' if argument else "") + " }}"
     )
     with override_settings(TURBO_LANGUAGES=["pl", "en"]), translation.override(jezyk):
-        wynik = szablon.render(
-            Context({"n": "Wydział Zarządzania / Faculty of Management"})
-        )
+        wynik = szablon.render({"n": "Wydział Zarządzania / Faculty of Management"})
         assert wynik == oczekiwane
-        assert szablon.render(Context({"n": "Bez podziału"})) == "Bez podziału"
+        assert szablon.render({"n": "Bez podziału"}) == "Bez podziału"
 
 
 def test_czcionki_z_ustawien_wygladu_mozna_wylaczyc():

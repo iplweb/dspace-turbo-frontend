@@ -1,7 +1,7 @@
-{% load i18n %}{# Jedna aktualność na liście (strona główna, /news): data, tytuł, pierwsze zdania, „Więcej”. #}
+{# Jedna aktualność na liście (strona główna, /news): data, tytuł, pierwsze zdania, „Więcej”. #}
 <article class="aktualnosc-wpis{% if w.a.pinned %} przypieta{% endif %}">
-<p class="aktualnosc-meta"><time datetime="{{ w.a.date }}">{{ w.data }}</time>{% if w.a.pinned %} <span class="znaczek">{% translate "Pinned" %}</span>{% endif %}</p>
+<p class="aktualnosc-meta"><time datetime="{{ w.a.date }}">{{ w.data }}</time>{% if w.a.pinned %} <span class="znaczek">{{ _("Pinned") }}</span>{% endif %}</p>
 {% if poziom == 2 %}<h2><a href="{{ w.a.sciezka }}">{{ w.a.title }}</a></h2>{% else %}<h3><a href="{{ w.a.sciezka }}">{{ w.a.title }}</a></h3>{% endif %}
 {% if w.zajawka %}<p>{{ w.zajawka }}</p>{% endif %}
-<a class="wiecej" href="{{ w.a.sciezka }}" tabindex="-1" aria-hidden="true">{% translate "Read more" %} ›</a>
+<a class="wiecej" href="{{ w.a.sciezka }}" tabindex="-1" aria-hidden="true">{{ _("Read more") }} ›</a>
 </article>

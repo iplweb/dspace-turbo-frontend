@@ -1,7 +1,7 @@
-{% load i18n static %}
+
 <header class="naglowek"><div>
-<a class="logo" href="/home"><img src="{% static 'motyw/logo.svg' %}" alt="">{{ nazwa_repozytorium }}</a>
+<a class="logo" href="/home"><img src="{{ static('motyw/logo.svg') }}" alt="">{{ nazwa_repozytorium }}</a>
 {% if request.path != "/search" and request.path != "/home" %}{% include "turbo/_szukajka.html" %}{% endif %}
-<nav><a href="/community-list">{% translate "Communities" %}</a><a href="/browse/author">{% translate "Authors" %}</a><a href="/browse/title">{% translate "Titles" %}</a><a href="/browse/dateissued">{% translate "Dates" %}</a><a href="https://www.example.edu">{% translate "University" %}</a><a href="/login">{% translate "Log in" %}</a></nav>
+<nav><a href="/community-list">{{ _("Communities") }}</a><a href="/browse/author">{{ _("Authors") }}</a><a href="/browse/title">{{ _("Titles") }}</a><a href="/browse/dateissued">{{ _("Dates") }}</a><a href="https://www.example.edu">{{ _("University") }}</a><a href="/login">{{ _("Log in") }}</a></nav>
 <div class="narzedzia">{% include "turbo/_jezyki.html" %}{% include "turbo/_tryb.html" %}</div>
 </div></header>

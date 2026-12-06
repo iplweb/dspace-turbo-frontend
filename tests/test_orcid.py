@@ -2,7 +2,7 @@
 DOPISEK_POWIAZANEGO)."""
 
 import pytest
-from django.template import Context, Template
+from django.template import engines
 from django.test import RequestFactory, override_settings
 
 from tests.test_cytowania import rekord
@@ -50,12 +50,10 @@ def _html_autorow(r):
     s = next(
         x for x in sekcje(r) if x.zrodla and x.zrodla[0][0] == "dc.contributor.author"
     )
-    szablon = Template(
-        "{% load turbo %}{% for w in s.wartosci %}<p>{{ w }}{% dopisek s forloop.counter0 %}</p>{% endfor %}"
+    szablon = engines["jinja2"].from_string(
+        "{% for w in s.wartosci %}<p>{{ w }}{{ dopisek(s, loop.index0) }}</p>{% endfor %}"
     )
-    return szablon.render(
-        Context({"s": s, "rekord": r, "request": RequestFactory().get("/")})
-    )
+    return szablon.render({"s": s, "rekord": r, "request": RequestFactory().get("/")})
 
 
 def test_ikony_przy_autorach(osoby):
@@ -83,16 +81,14 @@ def test_autor_encja(osoby):
             "Authors", [Powiazany(OSOBA, "Nowak, Anna", "Person", None, "/x")], 1
         )
     ]
-    szablon = Template("{% load turbo %}{% dopisek_powiazanego p %}")
+    szablon = engines["jinja2"].from_string("{{ dopisek_powiazanego(p) }}")
     with wlaczone("orcid"):
         html = szablon.render(
-            Context(
-                {
-                    "p": r.powiazania[0].rekordy[0],
-                    "rekord": r,
-                    "request": RequestFactory().get("/"),
-                }
-            )
+            {
+                "p": r.powiazania[0].rekordy[0],
+                "rekord": r,
+                "request": RequestFactory().get("/"),
+            }
         )
     assert f'href="https://orcid.org/{ORCID}"' in html and "Nowak, Anna" in html
 

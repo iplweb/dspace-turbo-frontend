@@ -1,11 +1,11 @@
-{% load i18n turbo %}{# Ostatnio dodane (home.recent: list, cards, scroller). #}
+{# Ostatnio dodane (home.recent: list, cards, scroller). #}
 {% if rekordy %}<section class="sekcja ostatnie">
-<h2>{% translate "Recent Submissions" %}</h2>
-{% with uklad=wyglad_atrybuty|klucz:"data-ap-recent" %}{% if uklad == "cards" or uklad == "scroller" %}<ul class="ostatnie-lista">{% for r in rekordy %}<li>
-<a class="okladka" href="{{ r.sciezka }}" tabindex="-1" aria-hidden="true">{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" loading="lazy">{% else %}<span>{% translate "No Thumbnail Available" %}</span>{% endif %}</a>
+<h2>{{ _("Recent Submissions") }}</h2>
+{% with uklad=wyglad_atrybuty|klucz("data-ap-recent") %}{% if uklad == "cards" or uklad == "scroller" %}<ul class="ostatnie-lista">{% for r in rekordy %}<li>
+<a class="okladka" href="{{ r.sciezka }}" tabindex="-1" aria-hidden="true">{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" loading="lazy">{% else %}<span>{{ _("No Thumbnail Available") }}</span>{% endif %}</a>
 <div>{% if r.typ %}<span class="typ">{{ r.typ|typ }}</span> {% endif %}<a class="tytul" href="{{ r.sciezka }}">{{ r.nazwa }}</a>
-{% if r.autorzy or r.data %}<p class="cichy">{{ r.autorzy|slice:":5"|join:"; " }}{% if r.autorzy and r.data %} · {% endif %}{{ r.data|default:"" }}</p>{% endif %}
-{% if r.abstrakt %}<p class="skrot">{{ r.abstrakt|truncatewords:30 }}</p>{% endif %}</div>
-</li>{% endfor %}</ul>{% else %}{# Lista jak ds-recent-item-list w Angularze: te same wiersze co wyniki wyszukiwania. #}{% include "turbo/_lista_wynikow.html" with wyniki=rekordy %}{% endif %}{% endwith %}
-<p><a href="/search?spc.sf=dc.date.accessioned&amp;spc.sd=DESC">{% translate "Load more" %} ›</a></p>
+{% if r.autorzy or r.data %}<p class="cichy">{{ r.autorzy[:5]|join("; ") }}{% if r.autorzy and r.data %} · {% endif %}{{ r.data or "" }}</p>{% endif %}
+{% if r.abstrakt %}<p class="skrot">{{ r.abstrakt|truncatewords(30) }}</p>{% endif %}</div>
+</li>{% endfor %}</ul>{% else %}{# Lista jak ds-recent-item-list w Angularze: te same wiersze co wyniki wyszukiwania. #}{% with wyniki=rekordy %}{% include "turbo/_lista_wynikow.html" %}{% endwith %}{% endif %}{% endwith %}
+<p><a href="/search?spc.sf=dc.date.accessioned&amp;spc.sd=DESC">{{ _("Load more") }} ›</a></p>
 </section>{% endif %}

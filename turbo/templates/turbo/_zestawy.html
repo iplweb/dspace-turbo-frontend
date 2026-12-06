@@ -1,8 +1,8 @@
-{% load i18n %}{# Wybór zestawu kolorów przez odwiedzających (TURBO_THEME_PICKER=1, do pokazów). Bez JS: wybór + przycisk; z JS wysyła się sam. #}
+{# Wybór zestawu kolorów przez odwiedzających (TURBO_THEME_PICKER=1, do pokazów). Bez JS: wybór + przycisk; z JS wysyła się sam. #}
 {% if zestawy %}<form class="zestawy" method="post" action="/__turbo__/zestaw">
-<input type="hidden" name="next" value="{{ request.get_full_path }}">
-<label>{% translate "Colour theme" %} <select name="zestaw" onchange="this.form.requestSubmit()">
-<option value="">{% translate "Repository settings" %}</option>
+<input type="hidden" name="next" value="{{ request.get_full_path() }}">
+<label>{{ _("Colour theme") }} <select name="zestaw" onchange="this.form.requestSubmit()">
+<option value="">{{ _("Repository settings") }}</option>
 {% for id, nazwa in zestawy %}<option value="{{ id }}"{% if id == zestaw_wybrany %} selected{% endif %}>{{ nazwa }}</option>{% endfor %}
-</select></label> <noscript><button>{% translate "Apply" %}</button></noscript>
+</select></label> <noscript><button>{{ _("Apply") }}</button></noscript>
 </form>{% endif %}

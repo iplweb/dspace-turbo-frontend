@@ -1,8 +1,8 @@
-{% load i18n %}{# Zbiory najwyższego poziomu (home.communities: list albo cards), po TURBO_HOME_COMMUNITIES (5) na stronę jak w Angularze (?tl.page=N). #}
+{# Zbiory najwyższego poziomu (home.communities: list albo cards), po TURBO_HOME_COMMUNITIES (5) na stronę jak w Angularze (?tl.page=N). #}
 {% if zbiory %}<section class="sekcja zbiory-glowne" id="zbiory-glowne">
-<h2>{% translate "Communities in DSpace" %}</h2>
-<p class="cichy">{% translate "Select a community to browse its collections." %}</p>
-{% if paginacja.ostatnia > 1 %}<p class="cichy pokazane">{% blocktranslate with od=paginacja.od do=paginacja.do razem=paginacja.razem %}Now showing {{ od }} - {{ do }} of {{ razem }}{% endblocktranslate %}</p>{% endif %}
+<h2>{{ _("Communities in DSpace") }}</h2>
+<p class="cichy">{{ _("Select a community to browse its collections.") }}</p>
+{% if paginacja.ostatnia > 1 %}<p class="cichy pokazane">{% trans od=paginacja.od, do=paginacja.do, razem=paginacja.razem %}Now showing {{ od }} - {{ do }} of {{ razem }}{% endtrans %}</p>{% endif %}
 <ul class="lista-zbiorow-glowna">{% for z in zbiory %}<li><a href="{{ z.sciezka }}">{{ z.nazwa }}</a> <span class="plakietka">{{ z.liczba }}</span>{% if z.krotki_opis %}<p class="cichy">{{ z.krotki_opis }}</p>{% endif %}</li>{% endfor %}</ul>
 {% include "turbo/_paginacja.html" %}
 </section>{% endif %}
