@@ -11,6 +11,21 @@ Turbo calls the **panel**.
 > **Status: experimental.** Built and tested against DSpace 10.1 with the
 > official demo data. It does not run in production anywhere yet.
 
+## Screenshots
+
+The same Turbo instance with three of the 16 appearance presets, on the DSpace
+demo data scaled to 48,700 items. Colours, fonts, header and home page layout
+come from the same appearance settings as the Angular frontend.
+
+| | |
+|---|---|
+| ![Home page, the original DSpace look](docs/images/home-dspace.webp) | ![Home page, the "avantgarde" preset with side navigation and a split banner](docs/images/home-avantgarde.webp) |
+| Home page, the original DSpace look (`dspace`) | Home page, `avantgarde`: side navigation, split banner, cards |
+| ![Search results with facets, "university" preset](docs/images/search-university.webp) | ![Item page, the original DSpace look](docs/images/item-dspace.webp) |
+| Search with facets, `university` | Item page, `dspace` |
+
+The banner photo is the default one shipped with dspace-angular.
+
 ## Why
 
 When a visitor opens an item page in dspace-angular, the browser downloads
