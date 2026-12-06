@@ -15,7 +15,7 @@ from django.http import (
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from turbo import rest, spekulacje
+from turbo import rest, signposting, spekulacje
 from turbo.baza import id_pola, wiersz
 from turbo.cache import cache_strony
 from turbo.metadane import jezyk_dspace
@@ -104,7 +104,7 @@ def _strona_rekordu(request, identyfikator, typ=None, pelny=False):
             "znacznik_odslony": spekulacje.znacznik_odslony(rekord.uuid),
         },
     )
-    if link := rest.naglowek_link(rekord.uuid):
+    if link := signposting.naglowek_link(rekord.uuid):
         odpowiedz["Link"] = link
     odpowiedz.turbo_odslona = rekord.uuid
     return odpowiedz

@@ -8,6 +8,8 @@ migracji.
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -293,3 +295,26 @@ DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
 # versioning.item.history.view.admin: True = historia wersji tylko dla
 # administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
 DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
+
+# --- Signposting ---------------------------------------------------------------
+# Nagłówek Link stron rekordów (turbo/signposting.py): "baza" (domyślnie, bez
+# REST-a), "rest" (GET /server/signposting/links/<uuid>, do porównań i gdy
+# signposting.xml DSpace'a jest zmieniony) albo "0" (signposting.enabled=false).
+TURBO_SIGNPOSTING = _env("TURBO_SIGNPOSTING", "baza")
+if TURBO_SIGNPOSTING not in ("baza", "rest", "0"):
+    raise ImproperlyConfigured("TURBO_SIGNPOSTING: baza, rest albo 0")
+# signposting.cfg DSpace'a
+DSPACE_SIGNPOSTING_PATH = _env("DSPACE_SIGNPOSTING_PATH", "signposting")
+DSPACE_SIGNPOSTING_LIMIT_PLIKOW = int(
+    _env("DSPACE_SIGNPOSTING_ITEM_BITSTREAMS_LIMIT", "10")
+)
+DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME = _env(
+    "DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME_TYPE", "application/vnd.datacite.datacite+xml"
+)
+DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE = _env(
+    "DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE", ""
+)
+# Własna mapa dc.type → schema.org (plik .properties jak
+# config/crosswalks/signposting/mapConverter-dspace-to-schema-org-uri.properties);
+# pusto = mapa z DSpace'a 10 wbudowana w Turbo.
+DSPACE_SIGNPOSTING_TYPE_MAP = _env("DSPACE_SIGNPOSTING_TYPE_MAP", "")

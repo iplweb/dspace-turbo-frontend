@@ -34,8 +34,12 @@ def klient():
 # --- Signposting -------------------------------------------------------------
 
 
-def naglowek_link(uuid):
-    """Nagłówek ``Link`` (Signposting) dla rekordu albo None, gdy REST milczy."""
+def linki_signpostingu(uuid):
+    """Linki Signpostingu rekordu z REST: lista (href, rel, type, profile).
+
+    None, gdy REST milczy albo odmawia (rekord nieodkrywalny, brak dostępu).
+    Ścieżka zapasowa i wzorzec dla ``turbo.signposting`` (TURBO_SIGNPOSTING=rest).
+    """
     try:
         odp = klient().get(f"/signposting/links/{uuid}")
     except httpx.HTTPError as blad:
@@ -43,15 +47,10 @@ def naglowek_link(uuid):
         return None
     if odp.status_code != 200:
         return None
-    linki = []
-    for link in odp.json():
-        czesci = [f"<{link['href']}>", f'rel="{link["rel"]}"']
-        if link.get("type"):
-            czesci.append(f'type="{link["type"]}"')
-        if link.get("profile"):
-            czesci.append(f'profile="{link["profile"]}"')
-        linki.append("; ".join(czesci))
-    return ", ".join(linki) or None
+    return [
+        (link["href"], link["rel"], link.get("type"), link.get("profile"))
+        for link in odp.json()
+    ]
 
 
 # --- statystyki odsłon -------------------------------------------------------
