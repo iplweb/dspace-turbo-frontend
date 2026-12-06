@@ -135,9 +135,12 @@ Angular's, at the same addresses (`spc.sf`, `spc.sd`, `spc.rpp`, `f.<facet>`,
   it sets the same `scope` parameter.
 - **Result rows** follow `ds-item-search-result-list-element` (thumbnail or
   placeholder, type badge, title, "(publisher, date) authors", three-line
-  abstract with "Show more"). Turbo lists all authors in one clamped line;
-  Angular shows a fixed number. Without JavaScript the abstract is shown in
-  full. The same rows are used for browse lists and, in the `list` layout,
+  abstract with "Show more"). People come from the same fields in the same
+  order as Angular's `searchResult.authorMetadata` (`dc.contributor.author`,
+  `dc.creator`, then the other `dc.contributor.*` alphabetically), joined
+  with "; " in one line: the first five until "Show more", then all (the grid
+  view lists all, after the date, joined with ", "). Without JavaScript the
+  abstract and all people are shown in full. The same rows are used for browse lists and, in the `list` layout,
   for "Recent submissions".
 - **RSS button** links to the same DSpace OpenSearch Atom feed as Angular.
   With the `kanaly` plugin, its "Export" menu (BibTeX, RIS, CSV, Atom) sits
@@ -151,6 +154,10 @@ The plugin loads the same provider script with the same attributes as the
 WSB-NLU fork's `UserWayService` (`docs/plugins.md`). The fork also adds a
 `<noscript>` sentence in English; Turbo does not, since the widget cannot
 work without JavaScript anyway.
+
+On WSB-NLU the widget loads at once, without waiting for cookie consent
+(`TURBO_DOSTEPNOSC_BEZ_ZGODY=1`), as in Angular: the user's decision of
+07.12.2026, for the test server and production.
 
 ## Everything that writes data
 

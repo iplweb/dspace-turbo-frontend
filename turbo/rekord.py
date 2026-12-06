@@ -357,7 +357,8 @@ SQL_METADANE_WIELU = SQL_METADANE.replace(
     "where v.dspace_object_id = %(uuid)s",
     "where v.dspace_object_id = any(%(uuidy)s)"
     " and s.short_id || '.' || f.element || coalesce('.' || f.qualifier, '')"
-    " = any(%(pola)s)",
+    # LIKE: pola mogą mieć wzorzec (dc.contributor.% jak dc.contributor.* w Angularze).
+    " like any(%(pola)s)",
 )
 
 SQL_STANY_WIELU = f"""
@@ -393,9 +394,14 @@ ETYKIETY_RELACJI = {
 LIMIT_W_GRUPIE = 25
 
 
+# Autorzy w wierszu wyniku jak searchResult.authorMetadata Angulara
+# (default-app-config.ts): dc.contributor.author, dc.creator, dc.contributor.*.
+POLA_AUTOROW = ("dc.contributor.author", "dc.creator", "dc.contributor.%")
+# Wartość zastępcza relacji, którą Angular pomija (PLACEHOLDER_VALUE).
+ZASTEPCZA = "#PLACEHOLDER_PARENT_METADATA_VALUE#"
+
 POLA_OPISU = (
-    "dc.contributor.author",
-    "dc.creator",
+    *POLA_AUTOROW,
     "dc.description.abstract",
     "dc.publisher",
 )
@@ -412,6 +418,19 @@ SQL_MINIATURY_WIELU = f"""
        and {stan_pliku_sql("b")} = '{StanPliku.PUBLICZNY}'
      order by ib.item_id, bb.bitstream_order
 """
+
+
+def autorzy_wyniku(md) -> list[str]:
+    """Osoby w wierszu wyniku w kolejności Angulara (Metadata.all z kluczami
+    searchResult.authorMetadata): najpierw dc.contributor.author, potem
+    dc.creator, potem pozostałe dc.contributor.* w kolejności kluczy z REST
+    (alfabetycznej); w polu po kolei (place), bez wartości zastępczej."""
+    klucze = ["dc.contributor.author", "dc.creator"] + sorted(
+        k
+        for k in md
+        if k.startswith("dc.contributor.") and k != "dc.contributor.author"
+    )
+    return [w.wartosc for k in klucze for w in md.get(k, []) if w.wartosc != ZASTEPCZA]
 
 
 def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
@@ -453,11 +472,7 @@ def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
             typ,
             pierwsza("dc.date.issued"),
             sciezka_rekordu(u, typ, url),
-            autorzy=[
-                w.wartosc
-                for p in ("dc.contributor.author", "dc.creator")
-                for w in md.get(p, [])
-            ],
+            autorzy=autorzy_wyniku(md),
             abstrakt=pierwsza("dc.description.abstract"),
             miniatura=miniatury.get(u),
             wydawca=pierwsza("dc.publisher") if z_opisem else None,

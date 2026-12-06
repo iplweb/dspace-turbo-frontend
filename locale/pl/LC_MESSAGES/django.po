@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:42+0100\n"
+"POT-Creation-Date: 2026-12-06 23:55+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -1045,97 +1045,97 @@ msgstr "Bez tytułu"
 msgid "file"
 msgstr "plik"
 
-#: turbo/rekord.py:369
+#: turbo/rekord.py:370
 msgctxt "relation"
 msgid "Authors"
 msgstr "Autorzy"
 
-#: turbo/rekord.py:370
+#: turbo/rekord.py:371
 msgctxt "relation"
 msgid "Publications"
 msgstr "Publikacje"
 
-#: turbo/rekord.py:371 turbo/rekord.py:377 turbo/rekord.py:379
+#: turbo/rekord.py:372 turbo/rekord.py:378 turbo/rekord.py:380
 msgctxt "relation"
 msgid "Organizational units"
 msgstr "Jednostki"
 
-#: turbo/rekord.py:372
+#: turbo/rekord.py:373
 msgctxt "relation"
 msgid "Publications of the unit"
 msgstr "Publikacje jednostki"
 
-#: turbo/rekord.py:373 turbo/rekord.py:375 turbo/rekord.py:380
+#: turbo/rekord.py:374 turbo/rekord.py:376 turbo/rekord.py:381
 msgctxt "relation"
 msgid "Projects"
 msgstr "Projekty"
 
-#: turbo/rekord.py:374
+#: turbo/rekord.py:375
 msgctxt "relation"
 msgid "Publications of the project"
 msgstr "Publikacje projektu"
 
-#: turbo/rekord.py:376 turbo/rekord.py:378
+#: turbo/rekord.py:377 turbo/rekord.py:379
 msgctxt "relation"
 msgid "People"
 msgstr "Osoby"
 
-#: turbo/rekord.py:381
+#: turbo/rekord.py:382
 msgctxt "relation"
 msgid "Child units"
 msgstr "Jednostki podrzędne"
 
-#: turbo/rekord.py:382
+#: turbo/rekord.py:383
 msgctxt "relation"
 msgid "Parent unit"
 msgstr "Jednostka nadrzędna"
 
-#: turbo/rekord.py:383
+#: turbo/rekord.py:384
 msgctxt "relation"
 msgid "Journal issue"
 msgstr "Numer czasopisma"
 
-#: turbo/rekord.py:384
+#: turbo/rekord.py:385
 msgctxt "relation"
 msgid "Articles"
 msgstr "Artykuły"
 
-#: turbo/rekord.py:385
+#: turbo/rekord.py:386
 msgctxt "relation"
 msgid "Volume"
 msgstr "Tom"
 
-#: turbo/rekord.py:386
+#: turbo/rekord.py:387
 msgctxt "relation"
 msgid "Issues"
 msgstr "Numery"
 
-#: turbo/rekord.py:387
+#: turbo/rekord.py:388
 msgctxt "relation"
 msgid "Journal"
 msgstr "Czasopismo"
 
-#: turbo/rekord.py:388
+#: turbo/rekord.py:389
 msgctxt "relation"
 msgid "Volumes"
 msgstr "Tomy"
 
-#: turbo/rekord.py:389
+#: turbo/rekord.py:390
 msgctxt "relation"
 msgid "Funding agency"
 msgstr "Instytucja finansująca"
 
-#: turbo/rekord.py:390
+#: turbo/rekord.py:391
 msgctxt "relation"
 msgid "Funded projects"
 msgstr "Finansowane projekty"
 
-#: turbo/rekord.py:528 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+#: turbo/rekord.py:543 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
 #: turbo/templates/turbo/kontener.html:8
 msgid "Collection"
 msgstr "Kolekcja"
 
-#: turbo/rekord.py:534 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
+#: turbo/rekord.py:549 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
 #: turbo/templates/turbo/kontener.html:8
 msgid "Community"
 msgstr "Zbiór"
@@ -1450,10 +1450,6 @@ msgstr "Wyświetlanie %(od)s - %(do)s z %(razem)s"
 #: turbo/templates/turbo/glowna/_recent.html:3
 msgid "Recent Submissions"
 msgstr "Najnowsze publikacje"
-
-#: turbo/templates/turbo/glowna/_recent.html:7
-msgid "et al."
-msgstr "i in."
 
 #: turbo/templates/turbo/glowna/_recent.html:10
 msgid "Load more"

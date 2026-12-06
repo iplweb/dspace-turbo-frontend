@@ -165,3 +165,42 @@ def test_wybor_zakresu_przy_polu(klient):
     assert re.search(r'<option value="[0-9a-f-]{36}">', html)
     # W zakładce zbioru zakres jest stały (ukryte pole), bez listy.
     assert 'type="hidden" name="scope"' not in html
+
+
+def test_autorzy_wyniku_jak_angular():
+    """searchResult.authorMetadata: author, creator, potem dc.contributor.*
+    alfabetycznie; bez wartości zastępczej relacji."""
+    from turbo.metadane import Wartosc
+    from turbo.rekord import ZASTEPCZA, autorzy_wyniku
+
+    def w(*teksty):
+        return [Wartosc(t, None, None, -1, i, None) for i, t in enumerate(teksty)]
+
+    md = {
+        "dc.contributor.other": w("Inny"),
+        "dc.contributor.advisor": w("Promotor, P."),
+        "dc.creator": w("Twórca"),
+        "dc.contributor.author": w("Wańczyk, Karolina", ZASTEPCZA),
+        "dc.contributor": w("Bez kwalifikatora"),
+    }
+    assert autorzy_wyniku(md) == [
+        "Wańczyk, Karolina",
+        "Twórca",
+        "Promotor, P.",
+        "Inny",
+    ]
+
+
+def test_wiersz_wyniku_piec_osob_reszta_po_rozwinieciu():
+    from django.template.loader import render_to_string
+
+    osoby = [f"Osoba {i}" for i in range(1, 8)]
+    html = render_to_string(
+        "turbo/_lista_wynikow.html",
+        {"wyniki": [{"sciezka": "/items/x", "nazwa": "T", "autorzy": osoby}]},
+    )
+    meta = html.split('<div class="wynik-meta">')[1].split("</div>")[0]
+    assert meta == (
+        "Osoba 1; Osoba 2; Osoba 3; Osoba 4; Osoba 5"
+        '<span class="wynik-reszta">; Osoba 6; Osoba 7</span>'
+    )
