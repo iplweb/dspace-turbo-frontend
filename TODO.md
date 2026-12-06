@@ -24,8 +24,17 @@ Fixes 1 (fingerprint) and 2 (related items) from the report are deployed,
 - [ ] Create the indexes from `sql/turbo_indeksy.sql` on the target stack
       (NOT created on the local demo: the database is shared with another
       session).
-- [ ] Signposting from REST (~10 ms) is now the biggest cost of an uncached
-      page.
+- [x] Signposting from REST (~10 ms) is now the biggest cost of an uncached
+      page. Done 2026-12-06: built from the database (`turbo/signposting.py`,
+      one SQL query ~0.85 ms incl. planning), identical to REST on all 518
+      items of the demo (`tests/test_signposting.py`). Uncached item page
+      (Django test client, one process, 600 requests each, load ~3.6/32):
+      median **14.8 ms → 7.7 ms** (p90 16.9 → 8.5 ms).
+      `TURBO_SIGNPOSTING=rest` brings back the REST path.
+- [ ] Route `{dspace.ui.url}/signposting/*` (linksets, describedby) to the
+      backend in Caddy once Turbo serves the main domain: Angular's SSR proxies
+      it, Turbo answers 404, so the `linkset`/`describedby` links in the header
+      would be dead.
 
 We do this once there is an item page and search, i.e. once there is
 something to measure.
@@ -66,9 +75,9 @@ the template. Browser (headless Chromium, time to the header with content):
 Caveat: Angular via Caddy + TLS + Tailscale, Turbo locally without TLS —
 part of the difference is the network, but not an order of magnitude.
 
-- [ ] Signposting (~10 ms from REST on every miss): a separate cache
+- [x] Signposting (~10 ms from REST on every miss): a separate cache
       keyed by the fingerprint, or building the links ourselves from the
-      database.
+      database. Built from the database (see above).
 - [ ] Redis instead of LocMemCache (now each worker has its own cache, so
       the first visit hits a cold cache up to 4 times).
 
