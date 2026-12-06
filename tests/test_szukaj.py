@@ -140,8 +140,11 @@ def test_naglowek_ma_szukajke_z_podpowiedziami(klient):
 
 def test_glowna_ostatnio_dodane_jak_rest(klient, rest):
     """„Recent submissions” Angulara: discover posortowany po dc.date.accessioned."""
+    from django.conf import settings
+
+    ile = settings.TURBO_HOME_RECENT
     dane = rest.get(
-        "discover/search/objects?sort=dc.date.accessioned,DESC&dsoType=ITEM&size=20"
+        f"discover/search/objects?sort=dc.date.accessioned,DESC&dsoType=ITEM&size={ile}"
     ).json()
     oczekiwane = [
         o["_embedded"]["indexableObject"]["uuid"]
@@ -149,4 +152,5 @@ def test_glowna_ostatnio_dodane_jak_rest(klient, rest):
     ]
     html = klient.get("/home").content.decode()
     # Kolejność jak w REST; rekord bez skrótu (niepubliczny) by wypadł.
-    assert list(dict.fromkeys(_uuidy(html))) == oczekiwane
+    sekcja = html.split('class="sekcja ostatnie"')[1]
+    assert list(dict.fromkeys(_uuidy(sekcja)))[:ile] == oczekiwane
