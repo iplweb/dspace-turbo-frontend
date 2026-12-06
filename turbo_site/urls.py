@@ -7,6 +7,7 @@ from turbo import (
     views_kontenery,
     views_statystyki,
     views_szukaj,
+    views_wyglad,
 )
 
 # Ścieżki Angulara, które Turbo odsyła do panelu (ta sama ścieżka i query).
@@ -48,6 +49,8 @@ urlpatterns = [
     path("robots.txt", views.robots),
     path("__turbo__/zdrowie", views.zdrowie, name="zdrowie"),
     path("__turbo__/jezyk", jezyk.ustaw_jezyk, name="jezyk"),
+    path("__turbo__/tryb", views_wyglad.tryb, name="tryb"),
+    path("__turbo__/zestaw", views_wyglad.zestaw, name="zestaw"),
     path("__turbo__/miniatura/<str:uuid>", views.miniatura, name="miniatura"),
     # Rekordy
     path("items/<str:identyfikator>", views.strona_rekordu),

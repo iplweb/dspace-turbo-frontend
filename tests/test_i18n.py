@@ -56,7 +56,7 @@ def test_domyslny_to_pierwszy_z_listy():
 def test_html_lang_vary_i_przelacznik(klient):
     odp = klient.get("/home", HTTP_ACCEPT_LANGUAGE="pl")
     html = odp.content.decode()
-    assert '<html lang="pl">' in html
+    assert '<html lang="pl"' in html
     assert "Ostatnio dodane" in html
     assert {"Cookie", "Accept-Language"} <= {v.strip() for v in odp["Vary"].split(",")}
     assert odp["Content-Language"] == "pl"
@@ -64,7 +64,7 @@ def test_html_lang_vary_i_przelacznik(klient):
     assert 'value="en"' in html and 'value="pl"' in html
 
     html = klient.get("/home").content.decode()
-    assert '<html lang="en">' in html
+    assert '<html lang="en"' in html
     assert "Recently added" in html
 
 
@@ -109,7 +109,7 @@ def test_rekord_po_angielsku_i_po_polsku(klient, jezyk, teksty):
     klient.cookies["dsLanguage"] = jezyk
     odp = klient.get(f"/items/{_publiczny_rekord()}", follow=True)
     html = odp.content.decode()
-    assert f'<html lang="{jezyk}">' in html
+    assert f'<html lang="{jezyk}"' in html
     for tekst in teksty:
         if tekst == "Files" and 'class="pliki"' not in html:
             continue

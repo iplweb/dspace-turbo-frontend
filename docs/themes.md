@@ -16,17 +16,18 @@ name. Anything not in the theme stays the default. A ready example:
 
 ## From the simplest
 
-1. **Only colours and fonts: `turbo/motyw.css`.** Appended after the base CSS,
-   so overriding the variables is enough:
+1. **Only colours and fonts: `turbo/motyw.css`.** Usually you don't need a
+   theme for this: colours and fonts come from the appearance settings
+   (`docs/appearance.md`): the DSpace panel's appearance editor, a preset or
+   `make web-configure`. A theme's `motyw.css` is appended after them, so it
+   can still override the variables, per mode:
 
    ```css
-   :root{--akcent:#7a1f3d;--akcent-tlo:#f6e9ee}
-   @media (prefers-color-scheme:dark){:root{--akcent:#e59ab6}}
+   :root:where([data-bs-theme="light"]){--link:#7a1f3d;--wypelnienie:#7a1f3d}
+   :root:where([data-bs-theme="dark"]){--link:#e59ab6}
    ```
 
-   Variables: `--tlo` (page background), `--karta` (header, fields), `--tekst`,
-   `--cichy` (secondary text), `--linia` (borders), `--akcent` (links,
-   buttons), `--akcent-tlo` (labels, filters).
+   The variables are listed in `docs/appearance.md`.
 
 2. **Header and footer: `turbo/_naglowek.html`, `turbo/_stopka.html`.** Logo,
    menu, library address. Copy the default file from `turbo/templates/turbo/`

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:52+0100\n"
+"POT-Creation-Date: 2026-12-06 01:05+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -722,6 +722,10 @@ msgstr "Szukaj w repozytorium"
 msgid "Search"
 msgstr "Szukaj"
 
+#: turbo/templates/turbo/_tryb.html:4
+msgid "Switch between light and dark mode"
+msgstr "Przełącz tryb jasny i ciemny"
+
 #: turbo/templates/turbo/_wersja_uwaga.html:1
 msgid "This is not the latest version of this item."
 msgstr "To nie jest najnowsza wersja tego rekordu."
@@ -782,6 +786,18 @@ msgstr "Sortuj"
 #: turbo/templates/turbo/_zbiory_i_kolekcje.html:1
 msgid "This community has no subcommunities or collections."
 msgstr "Ten zbiór nie ma podzbiorów ani kolekcji."
+
+#: turbo/templates/turbo/_zestawy.html:4
+msgid "Colour theme"
+msgstr "Zestaw kolorów"
+
+#: turbo/templates/turbo/_zestawy.html:5
+msgid "Repository settings"
+msgstr "Ustawienia repozytorium"
+
+#: turbo/templates/turbo/_zestawy.html:7
+msgid "Apply"
+msgstr "Zastosuj"
 
 #: turbo/templates/turbo/home.html:6
 msgid "Browse:"
@@ -1039,3 +1055,83 @@ msgstr "Zbiory i kolekcje"
 #: turbo/views_statystyki.py:137
 msgid "(item not available)"
 msgstr "(rekord niedostępny)"
+
+#: turbo/wyglad/nazwy.py:6
+msgctxt "appearance.preset.dspace.name"
+msgid "Classic DSpace"
+msgstr "Klasyczny DSpace"
+
+#: turbo/wyglad/nazwy.py:7
+msgctxt "appearance.preset.avantgarde.name"
+msgid "Avant-garde"
+msgstr "Awangarda"
+
+#: turbo/wyglad/nazwy.py:8
+msgctxt "appearance.preset.gallery.name"
+msgid "Gallery / Museum"
+msgstr "Galeria / Muzeum"
+
+#: turbo/wyglad/nazwy.py:9
+msgctxt "appearance.preset.archive.name"
+msgid "Archive"
+msgstr "Archiwum"
+
+#: turbo/wyglad/nazwy.py:10
+msgctxt "appearance.preset.university.name"
+msgid "University"
+msgstr "Uczelnia"
+
+#: turbo/wyglad/nazwy.py:11
+msgctxt "appearance.preset.nordic.name"
+msgid "Scandinavian"
+msgstr "Skandynawski"
+
+#: turbo/wyglad/nazwy.py:12
+msgctxt "appearance.preset.night.name"
+msgid "Night"
+msgstr "Nocny"
+
+#: turbo/wyglad/nazwy.py:13
+msgctxt "appearance.preset.modern.name"
+msgid "Modern"
+msgstr "Nowoczesny"
+
+#: turbo/wyglad/nazwy.py:14
+msgctxt "appearance.preset.minimal.name"
+msgid "Minimal"
+msgstr "Minimalistyczny"
+
+#: turbo/wyglad/nazwy.py:15
+msgctxt "appearance.preset.library.name"
+msgid "Digital library"
+msgstr "Biblioteka cyfrowa"
+
+#: turbo/wyglad/nazwy.py:16
+msgctxt "appearance.preset.lab.name"
+msgid "Open science lab"
+msgstr "Laboratorium otwartej nauki"
+
+#: turbo/wyglad/nazwy.py:17
+msgctxt "appearance.preset.journal.name"
+msgid "Scientific journal"
+msgstr "Czasopismo naukowe"
+
+#: turbo/wyglad/nazwy.py:18
+msgctxt "appearance.preset.heritage.name"
+msgid "National heritage"
+msgstr "Dziedzictwo narodowe"
+
+#: turbo/wyglad/nazwy.py:19
+msgctxt "appearance.preset.editorial.name"
+msgid "Editorial"
+msgstr "Redakcyjny"
+
+#: turbo/wyglad/nazwy.py:20
+msgctxt "appearance.preset.brutalist.name"
+msgid "Brutalist"
+msgstr "Brutalistyczny"
+
+#: turbo/wyglad/nazwy.py:21
+msgctxt "appearance.preset.accessible.name"
+msgid "High contrast"
+msgstr "Wysoki kontrast"

@@ -1,12 +1,15 @@
 {% load static i18n %}<!DOCTYPE html>
-{% get_current_language as JEZYK %}<html lang="{{ JEZYK }}">
+{% get_current_language as JEZYK %}<html lang="{{ JEZYK }}"{% for k, v in wyglad_atrybuty.items %} {{ k }}{% if v %}="{{ v }}"{% endif %}{% endfor %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block tytul %}{{ nazwa_repozytorium }}{% endblock %}</title>
 {% block meta %}{% endblock %}
-{# CSS wbudowany w stronę: zero dodatkowych żądań. Motyw dopisuje swój po bazowym. #}
-<style>{% include "turbo/style.css" %}{% include "turbo/motyw.css" %}</style>
+{# Tryb przed pierwszym malowaniem: ciasteczko dsColorScheme, inaczej domyślny motywu ('system' = ustawienie urządzenia). Ten sam skrypt co w Angularze. #}
+<script>(function(){var d=document.documentElement,s=d.getAttribute('data-ap-scheme');if(!s)return;var m=d.hasAttribute('data-ap-toggle')&&/(?:^|;\s*)dsColorScheme=(light|dark)(?:;|$)/.exec(document.cookie);d.setAttribute('data-bs-theme',m?m[1]:s==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s);})();</script>
+{% for f in wyglad_czcionki %}<link rel="stylesheet" href="{% static f %}">
+{% endfor %}{# CSS wbudowany w stronę: zero dodatkowych żądań. Kolejność: baza, kolory i czcionki z ustawień wyglądu (turbo/wyglad), motyw. #}
+<style>{% include "turbo/style.css" %}{{ wyglad_css|safe }}{% include "turbo/motyw.css" %}</style>
 <script src="{% static 'turbo/htmx-2.0.11.min.js' %}" defer></script>
 {# Zabezpieczenie: gdy odpowiedź nie ma obszaru do podmiany, zwykła nawigacja zamiast pustej strony. #}
 <script>
@@ -22,6 +25,8 @@ document.addEventListener("keydown",function(e){
 });
 /* Przełącznik języka: wróć na bieżący adres (hx-boost mógł go zmienić bez przeładowania). */
 document.addEventListener("submit",function(e){var f=e.target;if(f.classList.contains("jezyki"))f.elements.next.value=location.pathname+location.search;});
+/* Tryb jasny/ciemny bez przeładowania (bez JS: formularz → ciasteczko → ta sama strona). */
+document.addEventListener("submit",function(e){var f=e.target;if(!f.classList.contains("tryb"))return;e.preventDefault();var d=document.documentElement,n=d.getAttribute("data-bs-theme")==="dark"?"light":"dark";d.setAttribute("data-bs-theme",n);document.cookie="dsColorScheme="+n+";path=/;max-age=31536000;samesite=lax";});
 document.addEventListener("click",function(e){document.querySelectorAll(".szukajka").forEach(function(f){if(!f.contains(e.target))f.querySelector(".podpowiedzi").innerHTML="";});});
 </script>
 <script>document.addEventListener("htmx:beforeSwap",function(e){var x=e.detail.xhr,t=e.detail.target;if(x&&t&&t.id&&x.responseText.indexOf('id="'+t.id+'"')<0){e.detail.shouldSwap=false;location.href=x.responseURL||e.detail.pathInfo.finalRequestPath;}});</script>

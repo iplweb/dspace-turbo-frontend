@@ -4,3 +4,5 @@ __pycache__/
 staticroot/
 *.pyc
 .env.bak-*
+turbo/static/turbo/fonty/
+appearance.json

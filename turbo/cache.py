@@ -13,6 +13,8 @@ from django.core.cache import cache
 from django.utils import timezone
 from django.utils.cache import get_conditional_response, patch_vary_headers
 
+from turbo import wyglad
+
 
 def cache_strony(odcisk, *, ttl, max_age=60):
     def dekorator(widok):
@@ -29,6 +31,9 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                     request.LANGUAGE_CODE,
                     request.headers.get("HX-Request", ""),
                     settings.TURBO_WERSJA_WYGLADU,
+                    # Kolory i czcionki z panelu (dspace.cms.theme), tryb
+                    # jasny/ciemny i zestaw wybrany przez odwiedzającego.
+                    wyglad.klucz_cache(request),
                     # Embargo mija o północy (strefa jak w widocznosc.DZIS),
                     # bez zmiany w bazie.
                     timezone.localdate().isoformat(),

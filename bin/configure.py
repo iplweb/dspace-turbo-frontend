@@ -34,6 +34,13 @@ import psycopg
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV = ROOT / ".env"
+sys.path.insert(0, str(ROOT))  # turbo.wyglad: the same CSS generator as Turbo
+
+import configure_appearance
+
+from turbo.wyglad import motyw as appearance
+
+PRESETS = tuple(appearance.zestawy())
 
 
 @dataclass
@@ -42,7 +49,7 @@ class Field:
     label: str
     help: str
     default: str = ""
-    kind: str = "text"  # text, password, bool, choice
+    kind: str = "text"  # text, password, bool, choice (UPPER), lower (choice)
     choices: tuple = ()
 
 
@@ -161,6 +168,30 @@ GROUPS = [
                 "Hidden metadata fields",
                 "metadata.hide.* in DSpace, comma-separated.",
                 "dc.description.provenance,person.email",
+            ),
+            Field(
+                "TURBO_APPEARANCE",
+                "Appearance",
+                "panel = the colour theme set in the DSpace panel (Site "
+                "dspace.cms.theme; classic DSpace when none), a preset name, or "
+                "file = TURBO_APPEARANCE_FILE (the Appearance page here writes "
+                "it). docs/appearance.md.",
+                "panel",
+                "lower",
+                ("panel", "file", *PRESETS),
+            ),
+            Field(
+                "TURBO_APPEARANCE_FILE",
+                "Appearance file",
+                "JSON like dspace.cms.theme: a preset and your changes.",
+                "appearance.json",
+            ),
+            Field(
+                "TURBO_THEME_PICKER",
+                "Let visitors pick a colour theme",
+                "A preset selector in the footer, for demos.",
+                "0",
+                "bool",
             ),
         ],
     ),
@@ -391,7 +422,12 @@ def tui():
                 continue
             if f.kind == "bool":
                 answer = "1" if answer.lower() in ("y", "yes", "1", "t", "tak") else "0"
-            if f.kind == "choice" and answer.upper() not in f.choices:
+            if f.kind == "lower":
+                answer = answer.lower()
+            if (
+                f.kind in ("choice", "lower")
+                and (answer if f.kind == "lower" else answer.upper()) not in f.choices
+            ):
                 print(f"   ! one of {', '.join(f.choices)}; kept {v[f.key]}")
                 continue
             if invalid({f.key: answer}):
@@ -434,7 +470,8 @@ button.main{{background:var(--ink);color:var(--bg)}}
 #out{{margin-top:14px}}.r{{padding:4px 0}}.r b{{display:inline-block;width:2.4em}}
 .ok b{{color:var(--ok)}}.err b{{color:var(--err)}}</style></head><body><main>
 <h1>Configure dspace-turbo-frontend</h1>
-<p class="intro">Edits <code>{env}</code>. The previous file is kept as .env.bak-&lt;date&gt;.</p>
+<p class="intro">Edits <code>{env}</code>. The previous file is kept as .env.bak-&lt;date&gt;.
+Colours and fonts: <a id="appearance" href="/appearance">Appearance</a>.</p>
 <form id="f">{fields}
 <div class="bar"><button type="button" id="check">Check connections</button>
 <button class="main" type="submit">Save</button></div><div id="out"></div></form>
@@ -447,6 +484,7 @@ d.className='r '+(ok?'ok':'err');d.innerHTML='<b>'+(ok?'ok':'error')+'</b> ';
 d.append(n+': '+m);out.append(d)}}if(extra){{const p=document.createElement('p');p.textContent=extra;out.append(p)}}}};
 const post=async(path)=>{{const r=await fetch(path+'?token='+T,{{method:'POST',
 headers:{{'Content-Type':'application/json'}},body:JSON.stringify(data())}});return r.json()}};
+document.getElementById('appearance').href='/appearance?token='+T;
 document.getElementById('check').onclick=async()=>{{out.textContent='Checking...';const j=await post('/check');show(j.checks)}};
 f.onsubmit=async e=>{{e.preventDefault();out.textContent='Saving...';const j=await post('/save');show(j.checks,j.message)}};
 }}</script></body></html>"""
@@ -467,7 +505,7 @@ def form_html(v):
                     f'<label class="bool"><input type="checkbox" id="{k}" '
                     f'name="{k}"{checked}>{html.escape(f.label)}</label>{hlp}'
                 )
-            elif f.kind == "choice":
+            elif f.kind in ("choice", "lower"):
                 opts = "".join(
                     f"<option{' selected' if c == v[k] else ''}>{c}</option>"
                     for c in f.choices
@@ -513,9 +551,25 @@ def web(port=None, open_browser=True):
             self.end_headers()
             self.wfile.write(data)
 
+        def _send_bytes(self, data, ctype):
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
         def do_GET(self):
+            path = urllib.parse.urlparse(self.path).path
+            if path.startswith("/fonty/"):
+                # Public font files for the preview (no token: the preview's
+                # stylesheets load them by relative URL).
+                if found := configure_appearance.font_file(path):
+                    return self._send_bytes(*found)
+                return self._send(404, "Not found.", "text/plain")
             if not self._token_ok():
                 return self._send(403, "Wrong or missing token.", "text/plain")
+            if path == "/appearance":
+                return self._send(200, configure_appearance.page(current(), token))
             page = PAGE.format(
                 env=html.escape(str(ENV)),
                 fields=form_html(current()),
@@ -528,6 +582,13 @@ def web(port=None, open_browser=True):
                 return self._send(403, "{}", "application/json")
             length = int(self.headers.get("Content-Length", 0))
             sent = json.loads(self.rfile.read(length) or b"{}")
+            path = urllib.parse.urlparse(self.path).path
+            if path == "/appearance/preview":
+                result = configure_appearance.preview(sent)
+                return self._send(200, json.dumps(result), "application/json")
+            if path == "/appearance/save":
+                msg = configure_appearance.save(sent, current(), write_env)
+                return self._send(200, json.dumps({"message": msg}), "application/json")
             v = current()
             v.update({k: str(sent[k]).strip() for k in FIELDS if k in sent})
             if bad := invalid(v):

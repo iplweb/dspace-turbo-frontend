@@ -91,6 +91,10 @@ enough to audit:
   theme that emits the markup and Bootstrap 5 classes the DSpace theme CSS
   expects, so that an existing dspace-angular theme can be partly reused.
   That theme does not exist yet.
+- **Appearance.** Colours, dark mode and fonts from the same settings as the
+  Angular frontend (the panel's appearance editor, `dspace.cms.theme`), one of
+  its 16 presets, or a file made in `make web-configure`. Fonts are
+  self-hosted. `docs/appearance.md`.
 - **Language.** English (default) and Polish, chosen like in dspace-angular
   (the `dsLanguage` cookie, then the browser's languages); facet, sort and
   browse labels match Angular's wording. More languages: `docs/i18n.md`.

@@ -182,6 +182,16 @@ DSPACE_ASSETSTORE_DIR = _env("DSPACE_ASSETSTORE_DIR", "")
 TURBO_STATYSTYKI = _env("TURBO_STATYSTYKI", "1") == "1"
 # Ufaj X-Forwarded-For (tylko za własnym proxy, np. Caddy).
 TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
+# Wygląd (turbo/wyglad, docs/appearance.md): "panel" = pole Site
+# dspace.cms.theme z edytora wyglądu w panelu, id gotowego zestawu (dspace,
+# night, minimal, ...) albo "file" = TURBO_APPEARANCE_FILE (JSON jak
+# dspace.cms.theme: preset + nadpisania; zapisuje go make web-configure).
+TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "panel")
+TURBO_APPEARANCE_FILE = str(
+    (BASE_DIR / _env("TURBO_APPEARANCE_FILE", "appearance.json")).resolve()
+)
+# Wybór zestawu przez odwiedzających (do pokazów), domyślnie wyłączony.
+TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).
 TURBO_CACHE = _env("TURBO_CACHE", "1") == "1"
 

@@ -1,6 +1,5 @@
-/* Przykładowy motyw: kolory uczelni i krój szeryfowy w tytułach. */
-:root{--akcent:#7a1f3d;--akcent-tlo:#f6e9ee;--tlo:#fdfcfb}
-@media (prefers-color-scheme:dark){:root{--akcent:#e59ab6;--akcent-tlo:#3a1f29}}
+/* Przykładowy motyw: kolory uczelni i krój szeryfowy w tytułach. Nadpisuje zmienne z ustawień wyglądu (docs/appearance.md), w obu trybach. */
+:root:where([data-bs-theme="light"]){--link:#7a1f3d;--link-hover:#5c172e;--wypelnienie:#7a1f3d;--akcent:#7a1f3d;--tlo:#fdfcfb}
+:root:where([data-bs-theme="dark"]){--link:#e59ab6;--link-hover:#f0bfd1;--wypelnienie:#e59ab6;--wypelnienie-tekst:#1b1014;--akcent:#e59ab6}
 h1,.naglowek .logo{font-family:Georgia,"Times New Roman",serif;font-weight:600}
-.naglowek{border-bottom:3px solid var(--akcent)}
 .naglowek .logo img{height:2rem;vertical-align:middle;margin-right:.5rem}

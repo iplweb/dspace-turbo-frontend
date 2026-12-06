@@ -2,7 +2,7 @@
 STOS ?= ../dspace-iplweb
 KONTENER_DB ?= dspace-iplweb-db-1
 
-.PHONY: rola test lint uruchom configure web-configure messages
+.PHONY: rola test lint uruchom configure web-configure messages fonts appearance-export
 
 # Hasło właściciela bazy czytamy z .env stosu w chwili uruchomienia,
 # nie kopiujemy go do repo Turbo.
@@ -44,3 +44,16 @@ messages:
 	uv run python manage.py makemessages --all --no-obsolete --add-location=file $(MAKEMESSAGES_IGNORE)
 	uv run python manage.py compilemessages --ignore=.venv
 	uv run pytest -q tests/test_tlumaczenia.py
+
+# Czcionki z ustawień wyglądu do turbo/static/turbo/fonty (gitignored; obraz
+# Dockera robi to sam przy budowaniu).
+fonts:
+	uv run python bin/fonts.py
+
+# Zestawy wyglądu i wektory testowe z silnika dspace-iplweb (TypeScript, tsx).
+# ENGINE: katalog engine/ silnika; APPEARANCE_BUILD: katalog z node_modules/.bin/tsx.
+COMBO ?= ../dspace-iplweb-demo-combo/images/frontend
+ENGINE ?= $(COMBO)/overlay/src/app/appearance/engine
+APPEARANCE_BUILD ?= $(COMBO)/appearance
+appearance-export:
+	$(APPEARANCE_BUILD)/node_modules/.bin/tsx bin/appearance_export.mts $(ENGINE) . "$(THEME_JSON)"

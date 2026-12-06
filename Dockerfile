@@ -9,6 +9,10 @@ COPY turbo ./turbo
 COPY templates ./templates
 # Skompilowane tłumaczenia (.mo) są w repo: obraz nie potrzebuje gettext.
 COPY locale ./locale
+# Czcionki z ustawień wyglądu (npm, jak frontend dspace-iplweb): serwowane
+# przez Turbo, przeglądarka nie sięga do żadnego CDN.
+COPY bin/fonts.py ./bin/fonts.py
+RUN uv run --no-sync python bin/fonts.py
 RUN DSPACE_DB_HOST=/nieistotne uv run --no-sync python manage.py collectstatic --noinput
 
 FROM python:3.14-slim-trixie
