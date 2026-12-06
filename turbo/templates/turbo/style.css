@@ -115,7 +115,7 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .wyszukiwanie .szukaj-glowne input{flex:1 1 0;min-width:0}
 .wyszukiwanie .szukaj-glowne .zakres+input{border-radius:0}
 @media (max-width:29.99rem){.wyszukiwanie .szukaj-glowne .zakres{flex-basis:7.5rem;width:7.5rem}}
-.pasek-akcje{display:flex;align-items:center;gap:.75rem}
+.pasek-akcje{display:flex;align-items:center;gap:.75rem;flex-shrink:0;white-space:nowrap}
 .wyszukiwanie .pasek{align-items:center}
 .rss{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.375rem;border-radius:var(--promien);background:#495057;color:#fff}
 .rss:hover{background:#3d4349;color:#fff}.rss .ikona{font-size:1rem}
