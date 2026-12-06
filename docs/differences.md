@@ -103,6 +103,23 @@ and the feedback form are answered with a redirect to the same path on the
 panel (`docs/specification.md`, chapter 4). This is the split Turbo is built
 on, not a gap.
 
+### Logging in from Turbo's header (`logowanie` plugin, prototype)
+
+With the `logowanie` plugin the "Log in" dropdown in Turbo's header logs in
+with a password directly against the REST API, and the panel takes over the
+session (`docs/plugins.md`, section `logowanie`). Everything after the login
+still happens in the panel.
+
+**Deliberate, temporary risk.** The hand-over relies on DSpace 10.1's
+`OidcLoginFilter` (`/server/api/authn/oidc`) not checking whether OIDC is
+enabled: an already authenticated request gets its token back in the
+`Authorization-cookie`, as after a Shibboleth or ORCID login. This is
+undocumented behaviour, not an API. If a later DSpace adds the check
+(`isEnabled()`), the hand-over stops working: the dropdown says "The login
+could not be completed" and links to the panel's login page; nothing else
+breaks. Check it on every DSpace upgrade, and replace the prototype with a
+supported hand-over before relying on it in production.
+
 ## Elsewhere
 
 - Citation export (`cytowania` plugin) compared with the WSB-NLU fork's
