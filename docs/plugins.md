@@ -48,6 +48,7 @@ Built-in plugins:
 | `podglad_pdf` | PDF preview in the item page, pdf.js loaded on click |
 | `metryki` | Dimensions, Altmetric and PlumX badges by DOI, after consent |
 | `kanaly` | Atom/RSS feeds of recent items, export of search results to BibTeX, RIS, CSV |
+| `dla_ai` | `/llms.txt` and every item in Markdown, public data only |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -121,6 +122,22 @@ theme.
 `urls.py` with `urlpatterns` is mounted under `/__turbo__/<plugin name>/`, in
 front of Turbo's own routes. That prefix never collides with dspace-angular
 routes.
+
+Two declarations in `__init__.py` reach outside that prefix, both checked at
+start (no clash with Turbo or with another plugin):
+
+```python
+# a file at the site root; the view is relative to the plugin package
+PLIKI_GLOWNE = {"llms.txt": "views.llms_txt"}
+# an item in another format: /items/<id>.md, /entities/<type>/<id>.md, and the
+# item page itself when the request's Accept header prefers text/markdown
+FORMATY_REKORDU = {"md": ("text/markdown", "views.rekord_md")}
+```
+
+A format view gets `(request, identyfikator)` and loads the item with
+`rekord_publiczny`. With any format declared, item pages send
+`Vary: Accept`. Page cache keys include the view, so the HTML page and a
+format at the same address never mix.
 
 ### Data, visibility and security
 
@@ -364,6 +381,32 @@ on); BibTeX keys are made unique (`Nowak2020`, `Nowak2020a`). The CSV has a
 BOM for Excel; cells starting with `=`, `+`, `-` or `@` get a leading `'` so a
 spreadsheet does not run them as formulas. Feeds and exports are cached
 until the repository changes.
+
+## `dla_ai`: llms.txt and items in Markdown
+
+```
+TURBO_WTYCZKI=dla_ai
+# optional:
+TURBO_DLA_AI_OPIS=Repozytorium Akademii WSB-NLU: prace dyplomowe i publikacje
+TURBO_DLA_AI_NAJNOWSZE=20
+```
+
+- `/llms.txt` ([llmstxt.org](https://llmstxt.org/)): repository name and
+  description, how to get items in Markdown, the search address, the Atom
+  feed (with `kanaly`), top-level communities with item counts, and the most
+  recent items as links to their Markdown versions.
+- Every item in Markdown: its address plus `.md`
+  (`/items/<uuid>.md`, `/entities/publication/<uuid>.md`), or the item address
+  with `Accept: text/markdown` (browsers keep getting HTML). The same fields
+  as the simple item page, abstract as text, collections, and the files an
+  anonymous visitor can download, with links. Item pages link it with
+  `<link rel="alternate" type="text/markdown">`.
+
+Only what the item page shows: `rekord_publiczny` drops hidden metadata
+fields and returns 404 for withdrawn, restricted or private items; embargoed
+and restricted files are left out. Metadata is escaped, so text in it cannot
+add links or HTML to the Markdown. Responses have `X-Robots-Tag: noindex`
+(the HTML page is the one for search engines) and are cached like the pages.
 
 ## `cytowania`: citation export
 
