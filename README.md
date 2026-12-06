@@ -132,6 +132,22 @@ privacy and end-user agreement pages, all five item page layouts (classic,
 wide, reversed, reading, hero), the menu with its mega menu variant and the
 system-wide alert banner.
 
+## Plugins
+
+Extra features are plugins, switched on with one line in `.env`; without
+them Turbo stays as described here. A plugin is a directory (a Django app):
+built-in ones live in `wtyczki/`, others can be dropped into any directory.
+
+```
+TURBO_WTYCZKI=cytowania                    # built-in "Cite" button
+TURBO_WTYCZKI=cytowania,/etc/turbo/wtyczki # plus everything in that directory
+```
+
+Plugins fill named slots in the pages (item page actions, `<head>`, home page,
+footer), add URLs under `/__turbo__/<name>/`, and read items only through
+Turbo's visibility rules. A theme changes the look; a plugin adds a function.
+`docs/plugins.md`.
+
 ## How it works
 
 - **Stack:** Django 5.2, gunicorn and psycopg 3. Turbo has no ORM migrations
@@ -224,6 +240,8 @@ server sends an empty 1 KB shell), so they are not in the throughput table.
 - `docs/specification.md`: the specification (URL map, visibility rules,
   cache, deployment, phases).
 - `docs/themes.md`: themes.
+- `docs/plugins.md`: plugins, slots, the `cytowania` citation export.
+- `deploy/README.md`: installing with systemd or Docker Compose.
 - `docs/handle-server.md`: the handle server.
 - `docs/postgresql-profile.md`: the PostgreSQL profile and the indexes in
   `sql/turbo_indeksy.sql`.

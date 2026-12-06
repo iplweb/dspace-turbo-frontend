@@ -1,0 +1,8 @@
+{% extends "turbo/base.html" %}{% load i18n %}
+{# Strona cytowań bez JavaScriptu (link z przycisku „Cite”). #}
+{% block tytul %}{% translate "Cite" %}: {{ rekord.nazwa }} · {{ nazwa_repozytorium }}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block tresc %}
+<h1>{% translate "Cite" %}: <a href="{{ rekord.sciezka }}">{{ rekord.nazwa }}</a></h1>
+<div class="cytuj-okno">{% include "cytowania/_okno.html" %}</div>
+{% endblock %}
