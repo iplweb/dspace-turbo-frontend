@@ -17,6 +17,7 @@ from functools import lru_cache
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.core.cache.backends.memcached import PyMemcacheCache
 
 logger = logging.getLogger(__name__)
 
@@ -154,3 +155,16 @@ def zapisz(klucz, wartosc, ttl):
         logger.info("Strona %s: %d B, za duża do cache", klucz, len(wartosc))
         return
     magazyn().zapisz(klucz, wartosc, ttl)
+
+
+class PyMemcacheTrwaly(PyMemcacheCache):
+    """Cache Django na memcached z połączeniami trwałymi między żądaniami.
+
+    ``BaseMemcachedCache.close`` (sygnał request_finished) rozłącza wszystko
+    po każdym żądaniu: przy 4000 req/s to tysiące nowych połączeń TCP na
+    sekundę, gniazda w TIME_WAIT i przepustowość spadająca o połowę
+    (bench/README.md). pymemcache sam łączy się ponownie po zerwaniu.
+    """
+
+    def close(self, **kwargs):
+        return  # połączenia zostają otwarte (patrz wyżej)

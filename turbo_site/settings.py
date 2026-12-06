@@ -294,8 +294,9 @@ TURBO_CACHE_BROTLI = min(_liczba("TURBO_CACHE_BROTLI", 8), 11)
 if TURBO_CACHE_URL.startswith("memcached://"):
     CACHES = {
         "default": {
-            "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
+            "BACKEND": "turbo.magazyn.PyMemcacheTrwaly",
             "LOCATION": TURBO_CACHE_URL.removeprefix("memcached://").split(","),
+            "OPTIONS": {"no_delay": True, "use_pooling": True},
         }
     }
 elif TURBO_CACHE_URL:

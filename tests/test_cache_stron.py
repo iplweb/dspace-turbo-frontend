@@ -373,3 +373,13 @@ def test_strona_rekordu_trafienie_jak_chybienie_i_jak_bez_cache(klient_ae, odslo
     assert nie_zm.status_code == 304 and nie_zm.content == b""
     # Odsłona przy chybieniu i trafieniu, nie przy HEAD ani 304 (jak dotąd).
     assert len(z_cache) == 2 and len(set(z_cache)) == 1
+
+
+def test_cache_django_na_memcached_nie_rozlacza_po_zadaniu(monkeypatch):
+    c = magazyn.PyMemcacheTrwaly(["127.0.0.1:1"], {})
+    rozlaczenia = []
+    monkeypatch.setattr(
+        type(c._cache), "disconnect_all", lambda self: rozlaczenia.append(1)
+    )
+    c.close()
+    assert rozlaczenia == []
