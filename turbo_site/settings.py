@@ -97,6 +97,12 @@ TEMPLATES = [
     }
 ]
 
+
+def _prog_przygotowania():
+    prog = _env("TURBO_DB_PREPARE_THRESHOLD", "5")
+    return None if prog in ("", "off") else int(prog)
+
+
 # Baza DSpace'a. DSPACE_DB_HOST może być katalogiem z Unix socketem
 # (np. /var/run/postgresql) — libpq rozpoznaje go po "/" na początku.
 DATABASES = {
@@ -113,11 +119,15 @@ DATABASES = {
             # Druga linia obrony obok ALTER ROLE ... default_transaction_read_only:
             # nawet gdyby rola miała prawa zapisu, sesja Turbo ich nie użyje.
             "options": "-c default_transaction_read_only=on",
-            # Parametry wiązane po stronie serwera: psycopg przygotowuje
-            # zapytanie po 5 wykonaniach na połączeniu i dalej go nie planuje
-            # (planowanie kosztowało tyle co wykonanie, docs/postgresql-profile.md).
-            # Wymaga trwałych połączeń; nie z PgBouncerem w trybie transakcji.
+            # Parametry wiązane po stronie serwera (warunek przygotowanych zapytań).
             "server_side_binding": True,
+            # Przygotowane zapytania: psycopg przygotowuje zapytanie po 5
+            # wykonaniach na połączeniu i baza dalej go nie planuje. Django
+            # domyślnie daje prepare_threshold=None (nic nie jest przygotowane),
+            # a planowanie strony rekordu kosztowało ~2,2 ms na ~1 ms wykonania
+            # (docs/postgresql-profile.md). Wymaga trwałych połączeń
+            # (CONN_MAX_AGE); "off" wyłącza (np. PgBouncer w trybie transakcji).
+            "prepare_threshold": _prog_przygotowania(),
         },
     }
 }
