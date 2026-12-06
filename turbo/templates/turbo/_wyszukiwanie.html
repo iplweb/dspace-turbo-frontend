@@ -28,7 +28,7 @@
 </div>
 </details>
 {% endfor %}
-{% if filtry %}<a class="przycisk" href="{{ bez_filtrow }}" rel="nofollow"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3.5 8A4.5 4.5 0 1 0 5 4.6M2.5 2v3.5H6"/></svg> {% tekst_angulara "search.filters.reset" domyslna="Reset filters" %}</a>{% endif %}
+<a class="przycisk" href="{{ bez_filtrow }}" rel="nofollow"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3.5 8A4.5 4.5 0 1 0 5 4.6M2.5 2v3.5H6"/></svg> {% tekst_angulara "search.filters.reset" domyslna="Reset filters" %}</a>
 <h2 class="boczny-naglowek">{% tekst_angulara "search.sidebar.settings.title" domyslna="Settings" %}</h2>
 <form class="ustawienie" action="{{ akcja }}" method="get">
 {% for k, v in ukryte_sortowania %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}

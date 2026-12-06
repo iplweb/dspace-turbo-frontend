@@ -130,6 +130,10 @@ Angular's, at the same addresses (`spc.sf`, `spc.sd`, `spc.rpp`, `f.<facet>`,
   and results are swapped in place (HTMX).
 - **Date facet**: "Start"/"End" fields and the year ranges, without
   Angular's slider.
+- **No scope selector** next to the search box ("Whole repository"):
+  Turbo searches a community or collection from its own search tab.
+- **Result rows** keep Turbo's list style (thumbnail, type, title, authors,
+  date, abstract); the grid view follows Angular's cards.
 - **Facet counts** are shown; the WSB-NLU panel renders its facet count
   badges empty (`dsShortNumber`).
 
