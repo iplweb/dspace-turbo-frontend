@@ -287,7 +287,9 @@ TURBO_CACHE = _env("TURBO_CACHE", "1") == "1"
 # (słowniki, komunikat, wygląd) przez cache Django.
 TURBO_CACHE_URL = _env("TURBO_CACHE_URL", "")
 # Jakość Brotli stron zapisywanych w cache (kompresja raz, przy chybieniu).
-TURBO_CACHE_BROTLI = _liczba("TURBO_CACHE_BROTLI", 11)
+# Strona rekordu 64 KB: 8 → 16,0 KB w 0,8 ms (gzip 17,2 KB, też 0,8 ms);
+# 11 → 14,8 KB, ale 36 ms przy każdym chybieniu (bench/README.md).
+TURBO_CACHE_BROTLI = min(_liczba("TURBO_CACHE_BROTLI", 8), 11)
 
 if TURBO_CACHE_URL.startswith("memcached://"):
     CACHES = {
