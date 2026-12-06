@@ -2,7 +2,7 @@
 STOS ?= ../dspace-iplweb
 KONTENER_DB ?= dspace-iplweb-db-1
 
-.PHONY: rola test lint uruchom configure web-configure messages fonts appearance-export
+.PHONY: rola test lint uruchom configure web-configure messages fonts pdfjs appearance-export
 
 # Hasło właściciela bazy czytamy z .env stosu w chwili uruchomienia,
 # nie kopiujemy go do repo Turbo.
@@ -51,6 +51,10 @@ messages:
 # Dockera robi to sam przy budowaniu).
 fonts:
 	uv run python bin/fonts.py
+
+# pdf.js dla wtyczki podglad_pdf (gitignored, jak czcionki).
+pdfjs:
+	uv run python wtyczki/podglad_pdf/pobierz.py
 
 # Zestawy wyglądu i wektory testowe z silnika dspace-iplweb (TypeScript, tsx).
 # ENGINE: katalog engine/ silnika; APPEARANCE_BUILD: katalog z node_modules/.bin/tsx.

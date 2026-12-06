@@ -15,6 +15,8 @@ COPY locale ./locale
 # przez Turbo, przeglądarka nie sięga do żadnego CDN.
 COPY bin/fonts.py ./bin/fonts.py
 RUN uv run --no-sync python bin/fonts.py
+# pdf.js dla wtyczki podglad_pdf (z npm, suma sprawdzana).
+RUN uv run --no-sync python wtyczki/podglad_pdf/pobierz.py
 RUN DSPACE_DB_HOST=/nieistotne uv run --no-sync python manage.py collectstatic --noinput
 
 FROM python:3.14-slim-trixie

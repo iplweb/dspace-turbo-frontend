@@ -15,6 +15,7 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO"
 
 [ -d turbo/static/turbo/fonty ] || uv run python bin/fonts.py
+[ -f wtyczki/podglad_pdf/static/podglad_pdf/pdfjs/pdf.min.mjs ] || uv run python wtyczki/podglad_pdf/pobierz.py
 
 echo "== $(git describe --always --dirty) → $HOST:$KATALOG"
 rsync -az --delete --rsync-path="sudo rsync" --chown=root:turbo --chmod=D755,F644 \

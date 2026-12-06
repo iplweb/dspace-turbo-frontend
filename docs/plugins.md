@@ -45,6 +45,7 @@ Built-in plugins:
 | `zgoda_cookies` | Cookie consent banner; other plugins load third-party scripts only after consent |
 | `analityka` | Matomo, Google Analytics 4 or Plausible, loaded after consent |
 | `dane_strukturalne` | schema.org JSON-LD on item pages (Google, Google Scholar, Bing) |
+| `podglad_pdf` | PDF preview in the item page, pdf.js loaded on click |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -264,6 +265,36 @@ The type mapping and bibliographic fields come from `cytowania/csl.py`; the
 [Schema Markup Validator](https://validator.schema.org/) (no errors or
 warnings for an article, a thesis, a dataset and a video). After going live,
 check a few items in Google's [Rich Results Test](https://search.google.com/test/rich-results).
+
+## `podglad_pdf`: PDF preview
+
+![PDF preview over an item page](images/plugin-podglad-pdf.webp)
+
+```
+TURBO_WTYCZKI=podglad_pdf
+# optional; the default (MB, 0 = no limit):
+TURBO_PODGLAD_PDF_MAKS_MB=100
+```
+
+pdf.js is not in the repository. `make pdfjs` (`wtyczki/podglad_pdf/pobierz.py`)
+downloads a pinned `pdfjs-dist` from npm, checks its sha512 and keeps what the
+preview needs (5.6 MB, Apache-2.0) in the plugin's `static/`. `deploy/wdroz.sh`
+and the Docker image do this themselves. Without it Turbo does not start and
+says so.
+
+A "Preview" block in the item page sidebar has one button per PDF that an
+anonymous visitor can download (embargoed and restricted files never get one)
+and that is not over the size limit. The page loads only a few lines of
+JavaScript. pdf.js (about 1.7 MB) is loaded on the first click, from Turbo,
+never from a CDN. The PDF opens in a dialog; pages are drawn when they come
+near the view, so long documents open fast. Without JavaScript the buttons
+stay hidden and the file links work as before.
+
+The preview reads the file through the usual download address, so DSpace
+counts it as a download. The address redirects to DSpace's REST API: this
+works when the REST API is on the same domain (`/server`, as in
+`deploy/nginx/turbo.conf`); on another domain it has to allow the Turbo domain
+in `rest.cors.allowed-origins`.
 
 ## `cytowania`: citation export
 
