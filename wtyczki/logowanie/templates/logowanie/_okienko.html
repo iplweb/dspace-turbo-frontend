@@ -1,0 +1,9 @@
+{% load i18n static turbo %}{# Ukryte w HTML (strona w cache jest jedna dla wszystkich); pokazuje je skrypt i chowa wtedy zwykły link „Log in”. Bez JS zostaje link do logowania w panelu. Hasło idzie z przeglądarki prosto do REST, nie do Turbo. #}<details class="zaloguj rozwijane logowanie" id="logowanie" data-rest="{% ustawienie "TURBO_LOGOWANIE_REST" %}" data-panel="{% url "logowanie_panel" %}" hidden><summary>{% translate "Log in" %}</summary>
+<div class="logowanie-panel"><form novalidate>
+<input type="email" name="user" autocomplete="username" required placeholder="{% translate "Email address" %}" aria-label="{% translate "Email address" %}">
+<input type="password" name="password" autocomplete="current-password" required placeholder="{% translate "Password" %}" aria-label="{% translate "Password" %}">
+<p class="logowanie-blad" role="alert" hidden data-zle="{% translate "Invalid email address or password." %}" data-inny="{% translate "The login could not be completed. Please log in on the login page." %}"></p>
+<button type="submit" data-czekaj="{% translate "Logging in…" %}">{% translate "Log in" context "button" %}</button>
+</form>{% ustawienie "TURBO_LOGOWANIE_REJESTRACJA" as rejestracja %}{% ustawienie "TURBO_LOGOWANIE_PRZYPOMNIENIE" as przypomnienie %}{% if rejestracja or przypomnienie %}
+<ul class="logowanie-linki">{% if rejestracja %}<li><a href="/register">{% translate "New user? Click here to register." %}</a></li>{% endif %}{% if przypomnienie %}<li><a href="/forgot">{% translate "Have you forgotten your password?" %}</a></li>{% endif %}</ul>{% endif %}
+</div></details><script src="{% static "logowanie/logowanie.js" %}" defer></script>

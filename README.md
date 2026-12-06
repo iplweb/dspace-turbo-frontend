@@ -144,7 +144,7 @@ TURBO_WTYCZKI=cytowania,/etc/turbo/wtyczki # plus everything in that directory
 ```
 
 Plugins fill named slots in the pages (item page actions, `<head>`, home page,
-search results, footer), add URLs under `/__turbo__/<name>/`, and read items
+search results, header, footer), add URLs under `/__turbo__/<name>/`, and read items
 only through Turbo's visibility rules. A theme changes the look; a plugin adds
 a function. All built-in plugins are off by default:
 
@@ -156,6 +156,7 @@ a function. All built-in plugins are off by default:
 | `kanaly` | Atom/RSS feeds, export of search results (BibTeX, RIS, CSV) |
 | `dla_ai` | `/llms.txt`, items in Markdown |
 | `orcid` | ORCID iD next to authors |
+| `logowanie` | "Log in" dropdown in the header; the password goes straight to DSpace's REST and the panel takes over the session |
 | `zgoda_cookies` | cookie consent; needed by the plugins below |
 | `analityka` | Matomo, GA4 or Plausible after consent |
 | `metryki` | Dimensions, Altmetric, PlumX badges after consent |

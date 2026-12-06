@@ -31,6 +31,7 @@ from django.core.exceptions import ImproperlyConfigured
 # istniejącej linii, żeby bez wtyczek HTML się nie zmienił).
 SLOTY = {
     "glowa": "koniec <head> na każdej stronie (CSS, meta, skrypty)",
+    "naglowek": "nagłówek każdej strony: w narzędziach, tuż przed „Log in”",
     "rekord_akcje": "strona rekordu (prosta i pełna): pod metadanymi, w kolumnie treści",
     "rekord_boczny": "strona rekordu: koniec lewej kolumny (pod „See also”)",
     "glowna": "strona główna: po sekcjach z ustawień wyglądu",
