@@ -20,6 +20,15 @@ django.setup()
 
 from django.conf import settings
 
+from turbo import magazyn
+
+
+@pytest.fixture(autouse=True)
+def _pusty_magazyn_stron():
+    """Cache stron w procesie (bez TURBO_CACHE_URL) pusty na start każdego testu."""
+    if isinstance(m := magazyn.magazyn(), magazyn.Lokalny):
+        m.wyczysc()
+
 
 @pytest.fixture
 def kursor_wlasciciela():
