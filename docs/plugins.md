@@ -47,6 +47,7 @@ Built-in plugins:
 | `dane_strukturalne` | schema.org JSON-LD on item pages (Google, Google Scholar, Bing) |
 | `podglad_pdf` | PDF preview in the item page, pdf.js loaded on click |
 | `metryki` | Dimensions, Altmetric and PlumX badges by DOI, after consent |
+| `kanaly` | Atom/RSS feeds of recent items, export of search results to BibTeX, RIS, CSV |
 | `przyklad` | Minimal example: a footer link and a page at `/__turbo__/przyklad/` |
 
 Plugin names are Python identifiers, so they use `_` (`zgoda_cookies`), not `-`.
@@ -102,6 +103,7 @@ item pages, `nazwa_repozytorium`, ...).
 | `rekord_akcje` | item page (simple and full): under the metadata, in the main column |
 | `rekord_boczny` | item page: end of the left column, under "See also" |
 | `glowna` | home page: after the sections from the appearance settings |
+| `wyniki` | search results (also inside a community or collection): the bar above the list, next to "Sort"; the context has `scope`, `zapytanie`, `paginacja` |
 | `stopka` | every page: right after the footer (wrapped in `<div class="wtyczki-stopka">` when not empty, so that the side-navigation layout puts it in the content column) |
 
 The list lives in `turbo/wtyczki.py` (`SLOTY`). A new slot is one line there
@@ -132,6 +134,10 @@ non-discoverable items, hidden metadata fields):
 - `turbo.cache.cache_strony(turbo.wtyczki.odcisk_rekordu, ttl=3600)`: a view
   decorator that caches the response like the item page. The key changes when
   the item, its policies, files or relations change.
+- `turbo.wtyczki.rekordy_publiczne(uuidy, request)`: many items at once (for
+  example from `turbo.solr.szukaj`, which applies the same visibility filter
+  as the search page), public only, with their visible metadata but without
+  files and relations; two queries whatever the number.
 - `rekord.wartosci("dc.title", ...)`, `rekord.pierwsza(...)`, `rekord.pliki`
   (each with `publiczny`), `rekord.powiazania`, `rekord.kolekcje`.
 
@@ -328,6 +334,36 @@ Terms of the providers (check them before switching a provider on):
 
 Checked in a browser: before consent no request to any provider; after it
 the badges load (Altmetric hides its badge when there are no mentions).
+
+## `kanaly`: feeds and export of search results
+
+```
+TURBO_WTYCZKI=kanaly
+# optional; the defaults:
+TURBO_KANALY_LICZBA=20           # items in a feed (1–100)
+TURBO_KANALY_EKSPORT_MAKS=500    # most items in one export (1–5000)
+```
+
+Feeds of the most recently added items (by `dc.date.accessioned`, as "Recent
+submissions"):
+
+| Address | What |
+|---|---|
+| `/__turbo__/kanaly/atom`, `/__turbo__/kanaly/rss` | the whole repository |
+| `…/atom?scope=<uuid>`, `…/rss?scope=<uuid>` | one community (with its sub-communities) or collection |
+
+Every page links the repository feed in `<head>` (feed readers find it
+themselves); community and collection pages also link their own.
+
+On the search page, and in a community's or collection's search, an "Export"
+menu next to "Sort" downloads the current results (same query, filters, scope
+and sort) as BibTeX, RIS or CSV, up to `TURBO_KANALY_EKSPORT_MAKS` items. The
+header `X-Turbo-Eksport: 500/1234` says when the limit cut the list. BibTeX and
+RIS are the same as the `cytowania` plugin's (that plugin does not have to be
+on); BibTeX keys are made unique (`Nowak2020`, `Nowak2020a`). The CSV has a
+BOM for Excel; cells starting with `=`, `+`, `-` or `@` get a leading `'` so a
+spreadsheet does not run them as formulas. Feeds and exports are cached
+until the repository changes.
 
 ## `cytowania`: citation export
 
