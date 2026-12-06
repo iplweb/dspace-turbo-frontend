@@ -541,6 +541,13 @@ analytics. To load it for everybody at once (better for the people who need
 it, if the widget sets no cookies and your data protection officer agrees):
 `TURBO_DOSTEPNOSC_BEZ_ZGODY=1`; then `zgoda_cookies` is not required.
 
+UserWay, configured as in the WSB-NLU Angular fork (`userway.service.ts`):
+
+```
+TURBO_DOSTEPNOSC_SKRYPT=https://cdn.userway.org/widget.js
+TURBO_DOSTEPNOSC_ATRYBUTY={"data-widget_layout": "full", "data-account": "<account id>", "data-color": "#2C3D68"}
+```
+
 A widget does not make pages accessible by itself; it only adds tools for
 the visitor.
 

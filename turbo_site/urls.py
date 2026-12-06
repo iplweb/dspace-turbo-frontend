@@ -96,6 +96,7 @@ urlpatterns = [
     path("search/<str:configuration>", views_szukaj.szukaj),
     path("browse/<str:id>", views_szukaj.przegladaj),
     path("__turbo__/podpowiedzi", views_szukaj.podpowiedzi),
+    path("__turbo__/faseta/<str:nazwa>", views_szukaj.podpowiedzi_fasety),
     re_path(r"^(search|browse)(/.*)?$", views.do_panelu),
     # Zbiory i kolekcje
     path("community-list", views_kontenery.lista_zbiorow),

@@ -1,25 +1,60 @@
-{% load i18n turbo %}{# hx-boost: linki i formularz w #wyniki podmieniają tylko ten obszar; bez JS działają zwykłe przeładowania. #}
-<div id="wyniki" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
-<form class="szukaj-glowne" action="{{ akcja }}" method="get">
-<input type="search" name="query" value="{{ zapytanie }}" placeholder="{% if scope %}{% translate "Search within this scope" %}{% else %}{% translate "Search" %}{% endif %}" aria-label="{% translate "Search" %}">
-{% for k, v in ukryte %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-<button>{% translate "Search" %}</button>
-</form>
-<div class="uklad">
-<aside class="boczny fasety">
-{% for nazwa, wartosci, rozwin in fasety %}
-<h2>{{ nazwa|etykieta_fasety }}</h2>
-<ul>{% for w, url, wybrana in wartosci %}<li{% if wybrana %} class="wybrana"{% endif %}><a href="{{ url }}" rel="nofollow">{{ w.etykieta|wartosc_fasety:nazwa }}</a> <span class="plakietka">{{ w.liczba }}</span></li>{% endfor %}</ul>
-{% if rozwin %}<a class="cichy" href="{{ rozwin }}" rel="nofollow">{% translate "more…" %}</a>{% endif %}
+{% load i18n turbo %}{# Wyszukiwanie jak ds-search w Angularze. Po lewej: przełącznik lista/siatka, filtry (zwijane, z polami zaznaczenia, „Pokaż więcej/mniej”, polem „Wyszukaj …” z podpowiedziami, zakresem dat) i ustawienia (sortowanie, wyników na stronie). Po prawej: pole wyszukiwania, nagłówek, liczba wyników, lista albo siatka. hx-boost: linki i formularze w #wyniki podmieniają tylko ten obszar; bez JS działają zwykłe przeładowania. #}
+<div id="wyniki" class="wyszukiwanie" hx-boost="true" hx-target="#wyniki" hx-select="#wyniki" hx-swap="outerHTML show:window:top">
+<div class="uklad uklad-szukaj">
+<aside class="boczny fasety" aria-label="{% tekst_angulara "search.filters.head" domyslna="Filters" %}">
+<div class="widoki" role="group">{% tekst_angulara "search.view-switch.show-list" domyslna="Show as list" as t_lista %}{% tekst_angulara "search.view-switch.show-grid" domyslna="Show as grid" as t_siatka %}
+<a href="{{ widoki.list }}" rel="nofollow" hx-swap="outerHTML show:none" title="{{ t_lista }}" aria-label="{{ t_lista }}"{% if widok == "list" %} aria-current="true"{% endif %}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M1 2h2v2H1zm4 0h10v2H5zM1 7h2v2H1zm4 0h10v2H5zm-4 5h2v2H1zm4 0h10v2H5z"/></svg></a><a href="{{ widoki.grid }}" rel="nofollow" hx-swap="outerHTML show:none" title="{{ t_siatka }}" aria-label="{{ t_siatka }}"{% if widok == "grid" %} aria-current="true"{% endif %}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg></a>
+</div>
+<h2 class="boczny-naglowek">{% tekst_angulara "search.filters.head" domyslna="Filters" %}</h2>
+{% for f in fasety %}
+<details class="faseta" data-faseta="{{ f.nazwa }}"{% if f.otwarta %} open{% endif %}>
+<summary>{{ f.nazwa|etykieta_fasety }}</summary>
+<div class="faseta-tresc">
+{% if f.zakres %}<form class="faseta-zakres" action="{{ akcja }}" method="get" hx-swap="outerHTML show:none">
+{% for k, v in f.zakres.ukryte %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<label><span>{% tekst_angulara "search.filters.filter." f.nazwa ".min.label" domyslna="Start" %}</span><input type="text" inputmode="numeric" name="f.{{ f.nazwa }}.min" value="{{ f.zakres.min }}" placeholder="{% tekst_angulara "search.filters.filter." f.nazwa ".min.placeholder" domyslna="Minimum Date" %}"></label>
+<label><span>{% tekst_angulara "search.filters.filter." f.nazwa ".max.label" domyslna="End" %}</span><input type="text" inputmode="numeric" name="f.{{ f.nazwa }}.max" value="{{ f.zakres.max }}" placeholder="{% tekst_angulara "search.filters.filter." f.nazwa ".max.placeholder" domyslna="Maximum Date" %}"></label>
+<button class="sr-only">{% tekst_angulara "search.filters.search.submit" domyslna="Submit" %}</button>
+</form>{% endif %}
+<ul>{% for w, url, wybrana in f.wartosci %}<li><a href="{{ url }}" rel="nofollow" hx-swap="outerHTML show:none" role="checkbox" aria-checked="{{ wybrana|yesno:"true,false" }}"><input type="checkbox" tabindex="-1" aria-hidden="true"{% if wybrana %} checked{% endif %}> <span>{{ w.etykieta|wartosc_fasety:f.nazwa }}</span></a>{% if w.liczba is not None %} <span class="plakietka">{{ w.liczba }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if f.wiecej or f.mniej %}<p class="faseta-wiecej">{% if f.wiecej %}<a href="{{ f.wiecej }}" rel="nofollow" hx-swap="outerHTML show:none">{% tekst_angulara "search.filters.filter.show-more" domyslna="Show more" %}</a>{% endif %}{% if f.mniej %}<a href="{{ f.mniej }}" rel="nofollow" hx-swap="outerHTML show:none">{% tekst_angulara "search.filters.filter.show-less" domyslna="Collapse" %}</a>{% endif %}</p>{% endif %}
+{% if f.wyszukiwanie %}<form class="faseta-szukaj" action="{{ akcja }}" method="get" hx-swap="outerHTML show:none">
+{% for k, v in ukryte_fasety %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<label for="fs-{{ f.nazwa }}">{% tekst_angulara "search.filters.filter." f.nazwa ".label" domyslna="" %}</label>
+<input id="fs-{{ f.nazwa }}" type="text" name="fs.{{ f.nazwa }}" autocomplete="off" placeholder="{% tekst_angulara "search.filters.filter." f.nazwa ".placeholder" domyslna="" %}" hx-get="/__turbo__/faseta/{{ f.nazwa }}" hx-trigger="input changed delay:300ms" hx-include="closest form" hx-vals='{"sciezka": "{{ akcja|escapejs }}"{% if scope %}, "scope": "{{ scope }}"{% endif %}}' hx-target="next .faseta-podpowiedzi" hx-select="unset" hx-swap="innerHTML" hx-push-url="false">
+<button class="sr-only">{% tekst_angulara "search.filters.search.submit" domyslna="Submit" %}</button>
+<div class="faseta-podpowiedzi"></div>
+</form>{% endif %}
+</div>
+</details>
 {% endfor %}
+{% if filtry %}<a class="przycisk" href="{{ bez_filtrow }}" rel="nofollow"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3.5 8A4.5 4.5 0 1 0 5 4.6M2.5 2v3.5H6"/></svg> {% tekst_angulara "search.filters.reset" domyslna="Reset filters" %}</a>{% endif %}
+<h2 class="boczny-naglowek">{% tekst_angulara "search.sidebar.settings.title" domyslna="Settings" %}</h2>
+<form class="ustawienie" action="{{ akcja }}" method="get">
+{% for k, v in ukryte_sortowania %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<label for="wyszukiwanie-sortowanie">{% tekst_angulara "search.sidebar.settings.sort-by" domyslna="Sort By" %}</label>
+<select id="wyszukiwanie-sortowanie" name="spc.sort">{% for wartosc, n, k, url, wybrane in sortowania %}<option value="{{ wartosc }}"{% if wybrane %} selected{% endif %}>{{ n|etykieta_sortowania:k }}</option>{% endfor %}</select>
+<button class="bez-js">{% tekst_angulara "search.filters.search.submit" domyslna="Submit" %}</button>
+</form>
+<form class="ustawienie" action="{{ akcja }}" method="get">
+{% for k, v in ukryte_na_stronie %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<label for="wyszukiwanie-na-stronie">{% tekst_angulara "search.sidebar.settings.rpp" domyslna="Results per page" %}</label>
+<select id="wyszukiwanie-na-stronie" name="spc.rpp">{% for n, url, wybrane in na_stronie %}<option value="{{ n }}"{% if wybrane %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+<button class="bez-js">{% tekst_angulara "search.filters.search.submit" domyslna="Submit" %}</button>
+</form>
 </aside>
 <div class="tresc">
+<form class="szukaj-glowne" action="{{ akcja }}" method="get">
+<input type="search" name="query" value="{{ zapytanie }}" placeholder="{% if scope %}{% translate "Search within this scope" %}{% else %}{% tekst_angulara "search.search-form.placeholder" domyslna="Search the repository ..." %}{% endif %}" aria-label="{% translate "Search" %}">
+{% for k, v in ukryte %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<button><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6.5 1a5.5 5.5 0 0 1 4.38 8.83l3.9 3.9-1.06 1.06-3.9-3.9A5.5 5.5 0 1 1 6.5 1zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg> {% tekst_angulara "search.form.search" domyslna="Search" %}</button>
+</form>
 {% if filtry %}<p class="filtry">{% for f, url in filtry %}<a class="filtr" href="{{ url }}" rel="nofollow" title="{% translate "Remove filter" %}">{{ f.nazwa|etykieta_filtra }}: {{ f.etykieta|wartosc_fasety:f.nazwa }} ×</a>{% endfor %}</p>{% endif %}
+{% if not kontener %}<h1 class="wyniki-naglowek">{% tekst_angulara "search.results.head" domyslna="Search Results" %}</h1>{% endif %}
 <div class="pasek">
-<span class="cichy">{% if paginacja.razem %}{% blocktranslate with od=paginacja.od do=paginacja.do razem=paginacja.razem %}{{ od }}–{{ do }} of {{ razem }}{% endblocktranslate %}{% else %}{% translate "No results" %}{% endif %}</span>
-<details class="sortowanie"><summary>{% translate "Sort" %}</summary>{% for n, k, url, wybrane in sortowania %}<a href="{{ url }}" rel="nofollow"{% if wybrane %} aria-current="true"{% endif %}>{{ n|etykieta_sortowania:k }}</a>{% endfor %}</details>{% slot "wyniki" %}
+<span>{% if paginacja.razem %}{{ pokazane }}{% else %}{% translate "No results" %}{% endif %}</span>{% slot "wyniki" %}
 </div>
-{% include "turbo/_lista_wynikow.html" %}
+{% if widok == "grid" %}{% include "turbo/_siatka_wynikow.html" %}{% else %}{% include "turbo/_lista_wynikow.html" %}{% endif %}
 {% include "turbo/_paginacja.html" %}
 </div>
 </div>

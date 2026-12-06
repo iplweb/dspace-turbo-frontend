@@ -127,7 +127,7 @@ def test_menu_jak_w_angularze(klient):
     mobilne = html.split('<details class="menu-mobilne">')[1].split(
         "</details>\n</div>"
     )[0]
-    assert 'href="/browse/author"' in mobilne and 'href="/login"' in mobilne
+    assert 'href="/browse/author"' in mobilne and 'href="/login"' not in mobilne
     assert "<summary" in mobilne and 'aria-label="Menu"' in mobilne
 
 
@@ -157,10 +157,7 @@ def test_mega_menu_atrybut_i_css():
 
 def test_menu_nie_lamie_pozycji_i_ma_wersje_na_telefon():
     assert "white-space:nowrap" in STYLE.split(".naglowek .menu-pozycja{")[1][:120]
-    assert (
-        "@media (max-width:47.99rem){\n.menu-glowne,.naglowek .zaloguj{display:none}"
-        in (STYLE)
-    )
+    assert "@media (max-width:61.99rem){\n.menu-glowne{display:none}" in (STYLE)
 
 
 # --- komunikat systemowy ----------------------------------------------------------

@@ -17,6 +17,20 @@ LABELS = {
     "browse.metadata.srsc": pgettext_lazy("browse.metadata.srsc", "Subject Category"),
     "browse.metadata.subject": pgettext_lazy("browse.metadata.subject", "Subject"),
     "browse.metadata.title": pgettext_lazy("browse.metadata.title", "Title"),
+    "communityList.tabTitle": pgettext_lazy("communityList.tabTitle", "Community List"),
+    "communityList.title": pgettext_lazy("communityList.title", "List of Communities"),
+    "item.page.bitstreams.primary": pgettext_lazy(
+        "item.page.bitstreams.primary", "Primary"
+    ),
+    "nav.language": pgettext_lazy("nav.language", "Language switch"),
+    "nav.search": pgettext_lazy("nav.search", "Search"),
+    "nav.search.button": pgettext_lazy("nav.search.button", "Submit search"),
+    "pagination.showing.detail": pgettext_lazy(
+        "pagination.showing.detail", "{range} of {total}"
+    ),
+    "pagination.showing.label": pgettext_lazy(
+        "pagination.showing.label", "Now showing "
+    ),
     "search.filters.access_status.embargo": pgettext_lazy(
         "search.filters.access_status.embargo", "Embargoed access"
     ),
@@ -101,32 +115,107 @@ LABELS = {
     "search.filters.filter.access_status.head": pgettext_lazy(
         "search.filters.filter.access_status.head", "Access type"
     ),
+    "search.filters.filter.access_status.label": pgettext_lazy(
+        "search.filters.filter.access_status.label", "Search by access type"
+    ),
+    "search.filters.filter.access_status.placeholder": pgettext_lazy(
+        "search.filters.filter.access_status.placeholder", "Access type"
+    ),
     "search.filters.filter.author.head": pgettext_lazy(
         "search.filters.filter.author.head", "Author"
+    ),
+    "search.filters.filter.author.label": pgettext_lazy(
+        "search.filters.filter.author.label", "Search author name"
+    ),
+    "search.filters.filter.author.placeholder": pgettext_lazy(
+        "search.filters.filter.author.placeholder", "Author name"
     ),
     "search.filters.filter.birthDate.head": pgettext_lazy(
         "search.filters.filter.birthDate.head", "Birth Date"
     ),
+    "search.filters.filter.birthDate.label": pgettext_lazy(
+        "search.filters.filter.birthDate.label", "Search birth date"
+    ),
+    "search.filters.filter.birthDate.placeholder": pgettext_lazy(
+        "search.filters.filter.birthDate.placeholder", "Birth Date"
+    ),
+    "search.filters.filter.collapse": pgettext_lazy(
+        "search.filters.filter.collapse", "Collapse filter"
+    ),
     "search.filters.filter.creativeDatePublished.head": pgettext_lazy(
         "search.filters.filter.creativeDatePublished.head", "Date Published"
+    ),
+    "search.filters.filter.creativeDatePublished.label": pgettext_lazy(
+        "search.filters.filter.creativeDatePublished.label", "Search date published"
+    ),
+    "search.filters.filter.creativeDatePublished.max.label": pgettext_lazy(
+        "search.filters.filter.creativeDatePublished.max.label", "End"
+    ),
+    "search.filters.filter.creativeDatePublished.min.label": pgettext_lazy(
+        "search.filters.filter.creativeDatePublished.min.label", "Start"
+    ),
+    "search.filters.filter.creativeDatePublished.placeholder": pgettext_lazy(
+        "search.filters.filter.creativeDatePublished.placeholder", "Date Published"
     ),
     "search.filters.filter.creativeWorkEditor.head": pgettext_lazy(
         "search.filters.filter.creativeWorkEditor.head", "Editor"
     ),
+    "search.filters.filter.creativeWorkEditor.label": pgettext_lazy(
+        "search.filters.filter.creativeWorkEditor.label", "Search editor"
+    ),
+    "search.filters.filter.creativeWorkEditor.placeholder": pgettext_lazy(
+        "search.filters.filter.creativeWorkEditor.placeholder", "Editor"
+    ),
     "search.filters.filter.creativeWorkKeywords.head": pgettext_lazy(
         "search.filters.filter.creativeWorkKeywords.head", "Subject"
+    ),
+    "search.filters.filter.creativeWorkKeywords.label": pgettext_lazy(
+        "search.filters.filter.creativeWorkKeywords.label", "Search subject"
+    ),
+    "search.filters.filter.creativeWorkKeywords.placeholder": pgettext_lazy(
+        "search.filters.filter.creativeWorkKeywords.placeholder", "Subject"
     ),
     "search.filters.filter.creativeWorkPublisher.head": pgettext_lazy(
         "search.filters.filter.creativeWorkPublisher.head", "Publisher"
     ),
+    "search.filters.filter.creativeWorkPublisher.label": pgettext_lazy(
+        "search.filters.filter.creativeWorkPublisher.label", "Search publisher"
+    ),
+    "search.filters.filter.creativeWorkPublisher.placeholder": pgettext_lazy(
+        "search.filters.filter.creativeWorkPublisher.placeholder", "Publisher"
+    ),
     "search.filters.filter.dateIssued.head": pgettext_lazy(
         "search.filters.filter.dateIssued.head", "Date"
+    ),
+    "search.filters.filter.dateIssued.max.label": pgettext_lazy(
+        "search.filters.filter.dateIssued.max.label", "End"
+    ),
+    "search.filters.filter.dateIssued.max.placeholder": pgettext_lazy(
+        "search.filters.filter.dateIssued.max.placeholder", "Maximum Date"
+    ),
+    "search.filters.filter.dateIssued.min.label": pgettext_lazy(
+        "search.filters.filter.dateIssued.min.label", "Start"
+    ),
+    "search.filters.filter.dateIssued.min.placeholder": pgettext_lazy(
+        "search.filters.filter.dateIssued.min.placeholder", "Minimum Date"
     ),
     "search.filters.filter.entityType.head": pgettext_lazy(
         "search.filters.filter.entityType.head", "Item Type"
     ),
+    "search.filters.filter.entityType.label": pgettext_lazy(
+        "search.filters.filter.entityType.label", "Search item type"
+    ),
+    "search.filters.filter.entityType.placeholder": pgettext_lazy(
+        "search.filters.filter.entityType.placeholder", "Item Type"
+    ),
+    "search.filters.filter.expand": pgettext_lazy(
+        "search.filters.filter.expand", "Expand filter"
+    ),
     "search.filters.filter.funding.head": pgettext_lazy(
         "search.filters.filter.funding.head", "Funding"
+    ),
+    "search.filters.filter.funding.placeholder": pgettext_lazy(
+        "search.filters.filter.funding.placeholder", "Funding"
     ),
     "search.filters.filter.has_content_in_original_bundle.head": pgettext_lazy(
         "search.filters.filter.has_content_in_original_bundle.head", "Has files"
@@ -138,41 +227,147 @@ LABELS = {
     "search.filters.filter.itemtype.head": pgettext_lazy(
         "search.filters.filter.itemtype.head", "Type"
     ),
+    "search.filters.filter.itemtype.label": pgettext_lazy(
+        "search.filters.filter.itemtype.label", "Search type"
+    ),
+    "search.filters.filter.itemtype.placeholder": pgettext_lazy(
+        "search.filters.filter.itemtype.placeholder", "Type"
+    ),
     "search.filters.filter.jobTitle.head": pgettext_lazy(
         "search.filters.filter.jobTitle.head", "Job Title"
+    ),
+    "search.filters.filter.jobTitle.label": pgettext_lazy(
+        "search.filters.filter.jobTitle.label", "Search job title"
+    ),
+    "search.filters.filter.jobTitle.placeholder": pgettext_lazy(
+        "search.filters.filter.jobTitle.placeholder", "Job Title"
     ),
     "search.filters.filter.knowsLanguage.head": pgettext_lazy(
         "search.filters.filter.knowsLanguage.head", "Known language"
     ),
+    "search.filters.filter.knowsLanguage.label": pgettext_lazy(
+        "search.filters.filter.knowsLanguage.label", "Search known language"
+    ),
+    "search.filters.filter.knowsLanguage.placeholder": pgettext_lazy(
+        "search.filters.filter.knowsLanguage.placeholder", "Known language"
+    ),
     "search.filters.filter.objectpeople.head": pgettext_lazy(
         "search.filters.filter.objectpeople.head", "People"
+    ),
+    "search.filters.filter.objectpeople.label": pgettext_lazy(
+        "search.filters.filter.objectpeople.label", "Search people"
+    ),
+    "search.filters.filter.objectpeople.placeholder": pgettext_lazy(
+        "search.filters.filter.objectpeople.placeholder", "People"
     ),
     "search.filters.filter.organizationAddressCountry.head": pgettext_lazy(
         "search.filters.filter.organizationAddressCountry.head", "Country"
     ),
+    "search.filters.filter.organizationAddressCountry.label": pgettext_lazy(
+        "search.filters.filter.organizationAddressCountry.label", "Search country"
+    ),
+    "search.filters.filter.organizationAddressCountry.placeholder": pgettext_lazy(
+        "search.filters.filter.organizationAddressCountry.placeholder", "Country"
+    ),
     "search.filters.filter.organizationAddressLocality.head": pgettext_lazy(
         "search.filters.filter.organizationAddressLocality.head", "City"
+    ),
+    "search.filters.filter.organizationAddressLocality.label": pgettext_lazy(
+        "search.filters.filter.organizationAddressLocality.label", "Search city"
+    ),
+    "search.filters.filter.organizationAddressLocality.placeholder": pgettext_lazy(
+        "search.filters.filter.organizationAddressLocality.placeholder", "City"
     ),
     "search.filters.filter.organizationFoundingDate.head": pgettext_lazy(
         "search.filters.filter.organizationFoundingDate.head", "Date Founded"
     ),
+    "search.filters.filter.organizationFoundingDate.label": pgettext_lazy(
+        "search.filters.filter.organizationFoundingDate.label", "Search date founded"
+    ),
+    "search.filters.filter.organizationFoundingDate.max.label": pgettext_lazy(
+        "search.filters.filter.organizationFoundingDate.max.label", "End"
+    ),
+    "search.filters.filter.organizationFoundingDate.min.label": pgettext_lazy(
+        "search.filters.filter.organizationFoundingDate.min.label", "Start"
+    ),
+    "search.filters.filter.organizationFoundingDate.placeholder": pgettext_lazy(
+        "search.filters.filter.organizationFoundingDate.placeholder", "Date Founded"
+    ),
     "search.filters.filter.original_bundle_descriptions.head": pgettext_lazy(
         "search.filters.filter.original_bundle_descriptions.head", "File description"
+    ),
+    "search.filters.filter.original_bundle_descriptions.label": pgettext_lazy(
+        "search.filters.filter.original_bundle_descriptions.label",
+        "Search File description",
+    ),
+    "search.filters.filter.original_bundle_descriptions.placeholder": pgettext_lazy(
+        "search.filters.filter.original_bundle_descriptions.placeholder",
+        "File description",
     ),
     "search.filters.filter.original_bundle_filenames.head": pgettext_lazy(
         "search.filters.filter.original_bundle_filenames.head", "File name"
     ),
+    "search.filters.filter.original_bundle_filenames.label": pgettext_lazy(
+        "search.filters.filter.original_bundle_filenames.label", "Search File name"
+    ),
+    "search.filters.filter.original_bundle_filenames.placeholder": pgettext_lazy(
+        "search.filters.filter.original_bundle_filenames.placeholder", "File name"
+    ),
+    "search.filters.filter.show-less": pgettext_lazy(
+        "search.filters.filter.show-less", "Collapse"
+    ),
+    "search.filters.filter.show-more": pgettext_lazy(
+        "search.filters.filter.show-more", "Show more"
+    ),
     "search.filters.filter.subject.head": pgettext_lazy(
         "search.filters.filter.subject.head", "Subject"
     ),
+    "search.filters.filter.subject.label": pgettext_lazy(
+        "search.filters.filter.subject.label", "Search subject"
+    ),
+    "search.filters.filter.subject.placeholder": pgettext_lazy(
+        "search.filters.filter.subject.placeholder", "Subject"
+    ),
     "search.filters.filter.title.head": pgettext_lazy(
         "search.filters.filter.title.head", "Title"
+    ),
+    "search.filters.filter.title.label": pgettext_lazy(
+        "search.filters.filter.title.label", "Search Title"
+    ),
+    "search.filters.filter.title.placeholder": pgettext_lazy(
+        "search.filters.filter.title.placeholder", "Title"
     ),
     "search.filters.has_content_in_original_bundle.false": pgettext_lazy(
         "search.filters.has_content_in_original_bundle.false", "No"
     ),
     "search.filters.has_content_in_original_bundle.true": pgettext_lazy(
         "search.filters.has_content_in_original_bundle.true", "Yes"
+    ),
+    "search.filters.head": pgettext_lazy("search.filters.head", "Filters"),
+    "search.filters.reset": pgettext_lazy("search.filters.reset", "Reset filters"),
+    "search.filters.search.submit": pgettext_lazy(
+        "search.filters.search.submit", "Submit"
+    ),
+    "search.form.search": pgettext_lazy("search.form.search", "Search"),
+    "search.results.head": pgettext_lazy("search.results.head", "Search Results"),
+    "search.results.view-result": pgettext_lazy("search.results.view-result", "View"),
+    "search.search-form.placeholder": pgettext_lazy(
+        "search.search-form.placeholder", "Search the repository ..."
+    ),
+    "search.sidebar.settings.rpp": pgettext_lazy(
+        "search.sidebar.settings.rpp", "Results per page"
+    ),
+    "search.sidebar.settings.sort-by": pgettext_lazy(
+        "search.sidebar.settings.sort-by", "Sort By"
+    ),
+    "search.sidebar.settings.title": pgettext_lazy(
+        "search.sidebar.settings.title", "Settings"
+    ),
+    "search.view-switch.show-grid": pgettext_lazy(
+        "search.view-switch.show-grid", "Show as grid"
+    ),
+    "search.view-switch.show-list": pgettext_lazy(
+        "search.view-switch.show-list", "Show as list"
     ),
     "sorting.ASC": pgettext_lazy("sorting.ASC", "Ascending"),
     "sorting.DESC": pgettext_lazy("sorting.DESC", "Descending"),

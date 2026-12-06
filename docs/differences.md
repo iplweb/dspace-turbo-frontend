@@ -94,7 +94,51 @@ other's cookies.
   the appearance engine (`secondary` in `render.ts`) when the appearance
   settings apply, otherwise Bootstrap's `#495057`. A theme sets
   `--plakietka`/`--plakietka-tekst` in its `motyw.css` when its Angular theme
-  uses another colour.
+  uses another colour (the WSB-NLU theme: the university's navy `#0B335C`,
+  the same in its Angular theme).
+- **Icons** are the Font Awesome Free icons Angular shows (`turbo/ikony/`),
+  inlined as SVG; the icon font is not loaded.
+
+## Header
+
+- **Languages.** The globe lists only the languages Turbo is configured for
+  (`TURBO_LANGUAGES`); Angular lists every language it ships. Choosing one
+  sets the same `dsLanguage` cookie.
+- **No logged-in state.** Turbo has no sessions, so its header never shows a
+  user menu or "Log out": a logged-in user works in the panel. "Log in" is
+  the `logowanie` plugin's dropdown (below) or a link to the panel's login
+  page; on narrow screens it is always the link, as in Angular.
+- **Light/dark switch.** Shown only when the appearance settings allow it
+  (`scheme.toggle`), next to the language switch.
+
+## Search page
+
+The layout, labels, sort options (from the discovery configuration) and
+results-per-page choices (1, 5, 10, 20, 40, 60, 80, 100; 10 by default) are
+Angular's, at the same addresses (`spc.sf`, `spc.sd`, `spc.rpp`, `f.<facet>`,
+`f.<facet>.min/max`, `view=grid`). The differences:
+
+- **Only items.** Turbo searches items (`dsoType=ITEM`); Angular's default
+  search also lists communities and collections, so its total is higher by
+  their number (WSB-NLU test, 06.12.2026: 11171 in Angular, 11041 in Turbo,
+  the same as REST with `dsoType=ITEM`).
+- **Without JavaScript** everything still works: facets fold with
+  `<details>`, a checkbox is a link, "Show more" and "Collapse" are links
+  (`fp.<facet>=<pages>` in the address), the sort and per-page lists have a
+  "Submit" button, and a facet's search field submits the typed text as an
+  `f.<facet>=<text>,query` filter. With JavaScript the lists apply on change
+  and results are swapped in place (HTMX).
+- **Date facet**: "Start"/"End" fields and the year ranges, without
+  Angular's slider.
+- **Facet counts** are shown; the WSB-NLU panel renders its facet count
+  badges empty (`dsShortNumber`).
+
+## Accessibility widget (`dostepnosc` plugin)
+
+The plugin loads the same provider script with the same attributes as the
+WSB-NLU fork's `UserWayService` (`docs/plugins.md`). The fork also adds a
+`<noscript>` sentence in English; Turbo does not, since the widget cannot
+work without JavaScript anyway.
 
 ## Everything that writes data
 

@@ -24,6 +24,7 @@ from turbo.views_szukaj import (
     generacja,
     kontekst_przegladania,
     kontekst_wyszukiwania,
+    przekierowanie_formularzy,
 )
 
 SQL_ODCISK = """
@@ -115,6 +116,8 @@ def _kontener(request, rodzaj, uuid, sekcja="search", indeks=None):
 
 
 def kontener(request, rodzaj, uuid, sekcja="search", indeks=None):
+    if sekcja == "search" and (przekierowanie := przekierowanie_formularzy(request)):
+        return przekierowanie
     odpowiedz = _kontener(request, rodzaj, uuid, sekcja=sekcja, indeks=indeks)
     # Angular liczy odsłonę zbioru na każdej zakładce (viewTrackerResolver).
     cel = getattr(odpowiedz, "turbo_odslona", None)

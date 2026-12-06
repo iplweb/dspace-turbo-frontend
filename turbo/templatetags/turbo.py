@@ -1,5 +1,8 @@
 """Etykiety z tymi samymi kluczami i18n co dspace-angular (turbo/angular_labels.py)."""
 
+import functools
+from pathlib import Path
+
 from django import template
 from django.utils.safestring import mark_safe
 
@@ -105,6 +108,33 @@ def czesc_nazwy(nazwa, jezyki=""):
 def etykieta_fasety(nazwa):
     """Nagłówek fasety: search.filters.filter.<nazwa>.head."""
     return angular(f"search.filters.filter.{nazwa}.head", nazwa)
+
+
+IKONY = Path(__file__).resolve().parent.parent / "ikony"
+
+
+@functools.cache
+def _ikona(nazwa):
+    return (IKONY / f"{nazwa}.svg").read_text(encoding="utf-8")
+
+
+@register.simple_tag
+def ikona(nazwa, klasa=""):
+    """Ikona Font Awesome z turbo/ikony/ wstawiona w HTML (jak <i class="fas
+    fa-…"> w Angularze, bez czcionki): 1em wysokości, kolor tekstu."""
+    klasy = f"ikona {klasa}".strip()
+    return mark_safe(
+        _ikona(nazwa).replace(
+            "<svg ", f'<svg class="{klasy}" aria-hidden="true" focusable="false" ', 1
+        )
+    )
+
+
+@register.simple_tag
+def tekst_angulara(*czesci, domyslna=""):
+    """Tekst klucza i18n Angulara sklejonego z ``czesci``:
+    ``{% tekst_angulara "search.filters.filter." nazwa ".label" domyslna="…" %}``."""
+    return angular("".join(str(c) for c in czesci), domyslna)
 
 
 @register.filter

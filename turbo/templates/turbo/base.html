@@ -8,6 +8,7 @@
 {% for f in favicony %}{% if f.rozszerzenie == "svg" %}<link rel="icon" href="{{ f.url }}" type="image/svg+xml">{% elif f.rozszerzenie == "ico" %}<link rel="icon" href="{{ f.url }}" sizes="32x32">{% elif favicon_warianty %}<link rel="icon" href="{% if favicon_warianty.32 %}{{ favicon_warianty.32.url }}{% else %}{{ f.url }}{% endif %}" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="{% if favicon_warianty.180 %}{{ favicon_warianty.180.url }}{% else %}{{ f.url }}{% endif %}">{% else %}<link rel="icon" href="{{ f.url }}" type="image/png"><link rel="apple-touch-icon" href="{{ f.url }}">{% endif %}
 {% endfor %}
 {# Tryb przed pierwszym malowaniem: ciasteczko dsColorScheme, inaczej domyślny motywu ('system' = ustawienie urządzenia). Ten sam skrypt co w Angularze. #}
+<script>document.documentElement.classList.add("js");</script>
 <script>(function(){var d=document.documentElement,s=d.getAttribute('data-ap-scheme');if(!s)return;var m=d.hasAttribute('data-ap-toggle')&&/(?:^|;\s*)dsColorScheme=(light|dark)(?:;|$)/.exec(document.cookie);d.setAttribute('data-bs-theme',m?m[1]:s==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):s);})();</script>
 {% for f in wyglad_czcionki %}<link rel="stylesheet" href="{% static f %}">
 {% endfor %}{# CSS wbudowany w stronę: zero dodatkowych żądań. Kolejność: baza, kolory i czcionki z ustawień wyglądu (turbo/wyglad), motyw. #}
@@ -18,13 +19,18 @@
 /* "/" — do wyszukiwarki; Esc — zamknij podpowiedzi; strzałki — wybór podpowiedzi. */
 document.addEventListener("keydown",function(e){
  var a=document.activeElement,pole=document.querySelector(".szukajka input");
- if(e.key==="/"&&pole&&!/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.isContentEditable){e.preventDefault();pole.focus();pole.select();return;}
+ if(e.key==="/"&&pole&&!/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.isContentEditable){e.preventDefault();var l=pole.closest(".lupa");if(l)lupa(l,true);pole.focus();pole.select();return;}
  var f=a&&a.closest&&a.closest(".szukajka");if(!f)return;
  var opcje=[].slice.call(f.querySelectorAll(".podpowiedzi a")),i=opcje.indexOf(a);
  if(e.key==="Escape"){f.querySelector(".podpowiedzi").innerHTML="";f.querySelector("input").focus();}
  else if(e.key==="ArrowDown"&&opcje.length){e.preventDefault();(opcje[i+1]||opcje[0]).focus();}
  else if(e.key==="ArrowUp"&&opcje.length){e.preventDefault();(i>0?opcje[i-1]:f.querySelector("input")).focus();}
 });
+/* Lupa w nagłówku (jak ds-search-navbar): pierwsze kliknięcie rozwija pole, drugie (albo Enter) szuka; Esc i kliknięcie obok zwijają puste pole. */
+function lupa(f,otworz){f.classList.toggle("otwarta",otworz);var p=f.querySelector("input");p.tabIndex=otworz?0:-1;if(otworz)p.focus();}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lupa-przycisk");if(b){var f=b.form;if(!f.classList.contains("otwarta")){e.preventDefault();lupa(f,true);}return;}
+document.querySelectorAll(".lupa.otwarta").forEach(function(f){if(!f.contains(e.target)&&!f.querySelector("input").value)lupa(f,false);});});
+document.addEventListener("keydown",function(e){var f=e.key==="Escape"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".lupa.otwarta");if(f){lupa(f,false);f.querySelector(".lupa-przycisk").focus();}});
 /* Przełącznik języka: wróć na bieżący adres (hx-boost mógł go zmienić bez przeładowania). */
 document.addEventListener("submit",function(e){var f=e.target;if(f.classList.contains("jezyki"))f.elements.next.value=location.pathname+location.search;});
 /* Tryb jasny/ciemny bez przeładowania (bez JS: formularz → ciasteczko → ta sama strona). */
@@ -45,6 +51,10 @@ document.addEventListener("click",function(e){document.querySelectorAll(".szukaj
 document.addEventListener("click",function(e){document.querySelectorAll("details.rozwijane[open],details.menu-mobilne[open]").forEach(function(d){if(!d.contains(e.target))d.open=false;});});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var a=document.activeElement,d=a&&a.closest&&a.closest("details.rozwijane[open],details.menu-mobilne[open]");if(d){d.open=false;d.querySelector("summary").focus();}});
 document.addEventListener("focusout",function(e){var d=e.target.closest&&e.target.closest("details.rozwijane[open]");if(d&&e.relatedTarget&&!d.contains(e.relatedTarget))d.open=false;});
+/* Wyszukiwanie: listy wyboru (sortowanie, wyników na stronie) wysyłają się same; stan rozwinięcia filtrów przeżywa podmianę wyników. */
+document.addEventListener("change",function(e){var s=e.target;if(s.matches(".ustawienie select"))s.form.requestSubmit();});
+(function(){var stan={};document.addEventListener("toggle",function(e){var d=e.target;if(d.matches&&d.matches("details.faseta"))stan[d.dataset.faseta]=d.open;},true);
+document.addEventListener("htmx:afterSwap",function(){document.querySelectorAll("details.faseta").forEach(function(d){if(d.dataset.faseta in stan)d.open=stan[d.dataset.faseta];});});})();
 /* Odliczanie komunikatu systemowego (jak Angular: dni, godziny, minuty). */
 (function(){var o=document.querySelector(".odliczanie[data-do]");if(!o)return;var cel=Date.parse(o.getAttribute("data-do"));
 function t(){var m=Math.floor((cel-Date.now())/6e4);if(!(m>0)){o.hidden=true;return;}var d=Math.floor(m/1440),g=Math.floor(m/60)%24;m%=60;

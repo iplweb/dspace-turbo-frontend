@@ -311,10 +311,13 @@ def szukaj(
     strona=1,
     na_stronie=10,
     sortowanie=None,
-    rozwin=None,
+    strony_faset=None,
     konfiguracja_discovery="default",
 ) -> Wynik:
+    """``strony_faset``: {faseta: ile stron wartości pokazać} („Pokaż więcej”
+    w Angularze dokłada po ``facetLimit`` wartości)."""
     kfg = konfiguracja(konfiguracja_discovery)
+    strony_faset = strony_faset or {}
     parametry = [
         ("q", zapytanie.strip() or "*:*"),
         ("fl", "search.resourceid"),
@@ -337,7 +340,7 @@ def szukaj(
                 ("f.dateIssued.year.facet.limit", "-1"),
             ]
         else:
-            limit = 25 if rozwin == f.nazwa else f.limit
+            limit = f.limit * strony_faset.get(f.nazwa, 1)
             parametry += [
                 ("facet.field", f"{f.nazwa}_filter"),
                 (f"f.{f.nazwa}_filter.facet.limit", str(limit + 1)),
@@ -363,7 +366,7 @@ def szukaj(
             wartosci = [
                 _wartosc_fasety(w, n) for w, n in zip(surowe[::2], surowe[1::2])
             ]
-            limit = 25 if rozwin == f.nazwa else f.limit
+            limit = f.limit * strony_faset.get(f.nazwa, 1)
             wiecej = len(wartosci) > limit
             wartosci = wartosci[:limit]
         if wartosci:
@@ -373,6 +376,41 @@ def szukaj(
         dane["response"]["numFound"],
         fasety,
     )
+
+
+def podpowiedzi_fasety(
+    nazwa, prefiks, *, zapytanie="", filtry=(), scope=None, ile=10
+) -> list[WartoscFasety]:
+    """Wartości fasety zaczynające się od ``prefiks`` w bieżących wynikach.
+
+    Jak podpowiedzi pola „Wyszukaj autora” w Angularze
+    (``/discover/facets/<nazwa>?prefix=``): pole ``<nazwa>_prefix`` (małe
+    litery), liczby w zakresie bieżącego zapytania i filtrów.
+    """
+    parametry = [
+        ("q", zapytanie.strip() or "*:*"),
+        ("rows", "0"),
+        *filtry_stale(),
+        ("facet", "true"),
+        ("facet.mincount", "1"),
+        ("facet.field", f"{nazwa}_prefix"),
+        ("facet.prefix", prefiks.lower()),
+        ("facet.limit", str(ile)),
+        ("facet.sort", "count"),
+    ]
+    if scope:
+        parametry.append(("fq", fq_zakresu(scope)))
+    for f in filtry:
+        parametry.append(("fq", fq_filtra(f)))
+    try:
+        dane = zapytaj(parametry)
+    except BladSolr:
+        if not zapytanie.strip():
+            raise
+        parametry[0] = ("q", ucieknij(zapytanie.strip()))
+        dane = zapytaj(parametry)
+    surowe = dane["facet_counts"]["facet_fields"].get(f"{nazwa}_prefix", [])
+    return [_wartosc_fasety(w, n) for w, n in zip(surowe[::2], surowe[1::2])]
 
 
 def pole_sortowania(nazwa):
