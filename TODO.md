@@ -93,11 +93,8 @@ part of the difference is the network, but not an order of magnitude.
       (~0.10–0.13 ms with Redis/memcached). They are already allowed to be
       30 s stale; an in-process memo for a few seconds would remove both
       (staleness 30 s → 30 s + memo).
-- [ ] The item and container views count a view on 200 **or 304**, but a 304
-      from the page cache carries no view target (never did: the 304 is a
-      new response object), so a revalidating browser is not counted.
-      Decide whether a 304 should count (DSpace/Angular counts each page
-      load in the browser, which a 304 is).
+- [x] A 304 from the page cache counts a view, like Angular counting every
+      display (decided 7.12.2026).
 
 ### Phase 2 measurement (2026-12-05): search and browsing
 

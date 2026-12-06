@@ -137,6 +137,10 @@ def odpowiedz_z_wpisu(dane, request, etag, kodowanie, tresc=None):
     # Bez dopasowania warunku zwraca tę samą odpowiedź.
     warunkowa = get_conditional_response(request, etag=etag, response=odpowiedz)
     if warunkowa is not odpowiedz:
+        # 304: przeglądarka pokazuje stronę ze swojej pamięci, więc to też
+        # odsłona — Angular liczy każde wyświetlenie (viewTrackerResolver).
+        if cel is not None:
+            warunkowa.turbo_odslona = cel
         return warunkowa
     gz = dane[poczatek + d_br : poczatek + d_br + d_gz]
     if flagi & SUROWA:
