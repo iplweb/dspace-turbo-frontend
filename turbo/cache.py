@@ -7,14 +7,21 @@ daje nową stronę od razu, a TTL jest tylko zabezpieczeniem.
 Strona trafia do magazynu (``turbo.magazyn``) już skompresowana — Brotli
 i gzip, raz, przy chybieniu — jako jeden ciąg bajtów, bez pickle::
 
-    nagłówek  >BHIII: wersja formatu, status, długości: nagłówków, br, gzip
-    nagłówki  UTF-8, "Nazwa: wartość\\r\\n" (z X-Turbo-Odslona, patrz niżej)
+    nagłówek  >BBHIII: wersja formatu, flagi, status, długości: nagłówków,
+              br, gzip (flaga SUROWA: jedna treść bez kompresji w miejscu gzip)
+    nagłówki  UTF-8, "Nazwa: wartość\r\n" (z X-Turbo-Odslona, patrz niżej)
     br        treść skompresowana Brotli
     gzip      treść skompresowana gzip
 
 Trafienie to wycięcie kawałków i wybór kodowania z Accept-Encoding
 (br > gzip > bez kompresji: rozpakowany gzip, rzadkie). Odpowiedź ma
 Content-Encoding, więc GZipMiddleware jej nie rusza.
+
+Trafienie i chybienie dają tę samą odpowiedź co dotąd (strona bez cache
+przepuszczona przez GZipMiddleware), poza nowym kodowaniem br: ETag mocny
+bez kompresji, słaby z kompresją; ``Vary: Accept-Encoding`` przy treści od
+200 B; 304 jak dotąd z mocnym ETagiem i Vary widoku; treść poniżej 200 B
+albo taka, której gzip nie skraca, bez kompresji (jak w GZipMiddleware).
 """
 
 import functools
@@ -31,7 +38,11 @@ from django.utils.cache import get_conditional_response, patch_vary_headers
 from turbo import alert, magazyn, wyglad
 
 WERSJA = 1
-NAGLOWEK = struct.Struct(">BHIII")
+NAGLOWEK = struct.Struct(">BBHIII")
+# Flaga: treść zapisana bez kompresji (w miejscu gzip), br puste.
+SUROWA = 1
+# Krótszych odpowiedzi GZipMiddleware nie kompresuje (i nie dodaje Vary).
+MIN_KOMPRESJI = 200
 # Cel odsłony do statystyk (atrybut ``turbo_odslona`` odpowiedzi widoku),
 # zapisany jak nagłówek; nie idzie do klienta.
 ODSLONA = "X-Turbo-Odslona"
@@ -63,7 +74,7 @@ def akceptowane(naglowek):
 
 
 def zapakuj(odpowiedz):
-    """Odpowiedź widoku → (bajty do magazynu, treść bez kompresji)."""
+    """Odpowiedź widoku → bajty do magazynu."""
     tresc = odpowiedz.content
     naglowki = [
         f"{nazwa}: {wartosc}\r\n"
@@ -76,37 +87,40 @@ def zapakuj(odpowiedz):
         wartosc = " ".join(map(str, cel)) if isinstance(cel, tuple) else str(cel)
         naglowki.append(f"{ODSLONA}: {wartosc}\r\n")
     blok = "".join(naglowki).encode()
-    br = brotli.compress(
-        tresc, mode=brotli.MODE_TEXT, quality=settings.TURBO_CACHE_BROTLI
+    flagi, br, gz = SUROWA, b"", tresc
+    # Jak GZipMiddleware: od 200 B i tylko wtedy, gdy gzip skraca treść.
+    skompresowana = (
+        gzip.compress(tresc, compresslevel=6, mtime=0)
+        if len(tresc) >= MIN_KOMPRESJI
+        else tresc
     )
-    gz = gzip.compress(tresc, compresslevel=6, mtime=0)
-    dane = b"".join(
+    if len(skompresowana) < len(tresc):
+        flagi, gz = 0, skompresowana
+        br = brotli.compress(
+            tresc, mode=brotli.MODE_TEXT, quality=settings.TURBO_CACHE_BROTLI
+        )
+    return b"".join(
         (
-            NAGLOWEK.pack(WERSJA, odpowiedz.status_code, len(blok), len(br), len(gz)),
+            NAGLOWEK.pack(
+                WERSJA, flagi, odpowiedz.status_code, len(blok), len(br), len(gz)
+            ),
             blok,
             br,
             gz,
         )
     )
-    return dane, tresc
 
 
-def odpakuj(dane, kodowanie, tresc=None):
-    """Bajty z magazynu → HttpResponse w kodowaniu ``kodowanie``; None, gdy
-    format jest z innej wersji (strona wyrenderuje się od nowa)."""
+def odpowiedz_z_wpisu(dane, request, etag, kodowanie, tresc=None):
+    """Bajty z magazynu → odpowiedź (200 w kodowaniu ``kodowanie`` albo 304);
+    None, gdy wpis jest z innej wersji formatu (strona wyrenderuje się od nowa).
+
+    ``tresc``: treść bez kompresji, gdy jest pod ręką (chybienie)."""
     if len(dane) < NAGLOWEK.size or dane[0] != WERSJA:
         return None
-    _, status, d_nagl, d_br, d_gz = NAGLOWEK.unpack_from(dane)
+    _, flagi, status, d_nagl, d_br, d_gz = NAGLOWEK.unpack_from(dane)
     poczatek = NAGLOWEK.size + d_nagl
-    if kodowanie == "br":
-        cialo = dane[poczatek : poczatek + d_br]
-    elif kodowanie == "gzip":
-        cialo = dane[poczatek + d_br : poczatek + d_br + d_gz]
-    elif tresc is not None:
-        cialo = tresc
-    else:
-        cialo = gzip.decompress(dane[poczatek + d_br : poczatek + d_br + d_gz])
-    odpowiedz = HttpResponse(cialo, status=status)
+    odpowiedz = HttpResponse(status=status)
     cel = None
     for linia in dane[NAGLOWEK.size : poczatek].decode().split("\r\n"):
         if not linia:
@@ -116,10 +130,32 @@ def odpakuj(dane, kodowanie, tresc=None):
             cel = tuple(wartosc.split(" ")) if " " in wartosc else wartosc
         else:
             odpowiedz.headers[nazwa] = wartosc
-    if kodowanie:
-        odpowiedz.headers["Content-Encoding"] = kodowanie
     if cel is not None:
         odpowiedz.turbo_odslona = cel
+    # 304 z nagłówków jak bez kompresji (mocny ETag, Vary widoku) — jak dotąd,
+    # gdy get_conditional_response działał przed GZipMiddleware.
+    # Bez dopasowania warunku zwraca tę samą odpowiedź.
+    warunkowa = get_conditional_response(request, etag=etag, response=odpowiedz)
+    if warunkowa is not odpowiedz:
+        return warunkowa
+    gz = dane[poczatek + d_br : poczatek + d_br + d_gz]
+    if flagi & SUROWA:
+        kodowanie = ""
+    if kodowanie == "br":
+        odpowiedz.content = dane[poczatek : poczatek + d_br]
+    elif kodowanie == "gzip":
+        odpowiedz.content = gz
+    else:
+        if tresc is None:
+            tresc = gz if flagi & SUROWA else gzip.decompress(gz)
+        odpowiedz.content = tresc
+        # Bez kompresji resztę (Vary: Accept-Encoding od 200 B) robi
+        # GZipMiddleware, jak dla strony spoza cache.
+        return odpowiedz
+    # Jak GZipMiddleware dla skompresowanej odpowiedzi.
+    patch_vary_headers(odpowiedz, ("Accept-Encoding",))
+    odpowiedz.headers["ETag"] = "W/" + etag
+    odpowiedz.headers["Content-Encoding"] = kodowanie
     return odpowiedz
 
 
@@ -155,16 +191,14 @@ def cache_strony(odcisk, *, ttl, max_age=60):
             )
             skrot = hashlib.blake2b(surowy.encode(), digest_size=16).hexdigest()
             klucz = f"turbo:strona:{skrot}"
-            # Słaby: br, gzip i treść bez kompresji to ta sama strona.
-            etag = f'W/"{skrot}"'
+            etag = f'"{skrot}"'
             kodowanie = akceptowane(request.META.get("HTTP_ACCEPT_ENCODING"))
 
             odpowiedz = None
             if (dane := magazyn.pobierz(klucz)) is not None:
-                odpowiedz = odpakuj(dane, kodowanie)
-            if odpowiedz is not None:
-                odpowiedz["X-Turbo-Cache"] = "hit"
-            else:
+                odpowiedz = odpowiedz_z_wpisu(dane, request, etag, kodowanie)
+                wynik = "hit"
+            if odpowiedz is None:
                 odpowiedz = widok(request, *args, **kwargs)
                 if (
                     odpowiedz.status_code != 200
@@ -180,22 +214,17 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                 )
                 # Język (turbo/jezyk.py) pochodzi z ciasteczka albo Accept-Language.
                 patch_vary_headers(
-                    odpowiedz,
-                    ("Cookie", "Accept-Language", "HX-Request", "Accept-Encoding"),
+                    odpowiedz, ("Cookie", "Accept-Language", "HX-Request")
                 )
-                dane, tresc = zapakuj(odpowiedz)
+                dane = zapakuj(odpowiedz)
                 magazyn.zapisz(klucz, dane, ttl)
-                odpowiedz = odpakuj(dane, kodowanie, tresc)
-                odpowiedz["X-Turbo-Cache"] = "miss"
-            nie_zmieniona = get_conditional_response(
-                request, etag=etag, response=odpowiedz
-            )
-            if nie_zmieniona is None:
-                return odpowiedz
-            # 304 też jest odsłoną (widoki rekordu i kontenera liczą 200 i 304).
-            if cel := getattr(odpowiedz, "turbo_odslona", None):
-                nie_zmieniona.turbo_odslona = cel
-            return nie_zmieniona
+                odpowiedz = odpowiedz_z_wpisu(
+                    dane, request, etag, kodowanie, odpowiedz.content
+                )
+                wynik = "miss"
+            if odpowiedz.status_code != 304:
+                odpowiedz["X-Turbo-Cache"] = wynik
+            return odpowiedz
 
         return opakowanie
 

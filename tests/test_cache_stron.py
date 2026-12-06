@@ -71,6 +71,13 @@ def test_wybor_kodowania(naglowek, kodowanie):
     assert cache.akceptowane(naglowek) == kodowanie
 
 
+VARY = ["Cookie", "Accept-Language", "HX-Request"]
+
+
+def _vary(odp):
+    return [v.strip() for v in odp["Vary"].split(",")]
+
+
 @pytest.mark.parametrize(
     "kodowanie, oczekiwane",
     [("br, gzip", "br"), ("gzip", "gzip"), ("identity", None), ("", None)],
@@ -92,15 +99,17 @@ def test_chybienie_i_trafienie_w_kazdym_kodowaniu(kodowanie, oczekiwane):
         assert odp["Cache-Control"] == (
             "public, max-age=30, stale-while-revalidate=300"
         )
-        assert [v.strip() for v in odp["Vary"].split(",")] == [
-            "Cookie",
-            "Accept-Language",
-            "HX-Request",
-            "Accept-Encoding",
-        ]
         assert cache.ODSLONA not in odp
         assert odp.turbo_odslona == ("abc-uuid", "community")
-    assert pierwsza["ETag"] == druga["ETag"] and druga["ETag"].startswith('W/"')
+        # Jak GZipMiddleware: skompresowana ma słaby ETag i Vary: Accept-Encoding;
+        # bez kompresji Vary uzupełnia samo middleware (test przez stos niżej).
+        if oczekiwane:
+            assert _vary(odp) == [*VARY, "Accept-Encoding"]
+            assert odp["ETag"].startswith('W/"')
+        else:
+            assert _vary(odp) == VARY
+            assert odp["ETag"].startswith('"')
+    assert dict(pierwsza.items()) | {"X-Turbo-Cache": "hit"} == dict(druga.items())
 
 
 def test_inne_kodowanie_z_tego_samego_wpisu():
@@ -114,17 +123,43 @@ def test_inne_kodowanie_z_tego_samego_wpisu():
     assert [o["X-Turbo-Cache"] for o in (br, gz, bez)] == ["miss", "hit", "hit"]
     assert len(br.content) < len(gz.content) < len(bez.content)
     assert _rozpakuj(br) == _rozpakuj(gz) == bez.content == TRESC
+    assert br["ETag"] == gz["ETag"] == "W/" + bez["ETag"]
 
 
-def test_304_z_etagiem_przy_trafieniu_z_odslona():
+@pytest.mark.parametrize("trafienie", [False, True])
+def test_304_jak_dotad(trafienie):
     widok = _widok([])
     with override_settings(TURBO_CACHE=True):
-        etag = widok(_zadanie())["ETag"]
-        odp = widok(_zadanie(HTTP_IF_NONE_MATCH=etag))
+        etag = widok(_zadanie(kodowanie="identity"))["ETag"]
+        if not trafienie:
+            magazyn.magazyn().wyczysc()
+        odp = widok(_zadanie(HTTP_IF_NONE_MATCH="W/" + etag))
     assert odp.status_code == 304 and odp.content == b""
-    assert odp["ETag"] == etag
-    assert "Accept-Encoding" in odp["Vary"]
-    assert odp.turbo_odslona == ("abc-uuid", "community")
+    # Mocny ETag i Vary widoku, bez X-Turbo-Cache i bez odsłony — jak przed
+    # zmianą (get_conditional_response przed GZipMiddleware).
+    assert odp["ETag"] == etag and _vary(odp) == VARY
+    assert "X-Turbo-Cache" not in odp and not hasattr(odp, "turbo_odslona")
+
+
+@pytest.mark.parametrize(
+    "tresc",
+    [b"krotka", os.urandom(5000)],
+    ids=["ponizej-200-B", "nie-do-skompresowania"],
+)
+def test_bez_kompresji_gdy_gzip_middleware_by_nie_kompresowal(tresc):
+    licznik = []
+
+    def widok(request):
+        licznik.append(1)
+        return HttpResponse(tresc, content_type="application/octet-stream")
+
+    w = cache.cache_strony(lambda request: "stan", ttl=60)(widok)
+    with override_settings(TURBO_CACHE=True):
+        w(_zadanie())
+        odp = w(_zadanie())
+    assert len(licznik) == 1 and odp["X-Turbo-Cache"] == "hit"
+    assert odp.content == tresc and "Content-Encoding" not in odp
+    assert odp["ETag"].startswith('"') and _vary(odp) == VARY
 
 
 def test_head():
@@ -269,45 +304,72 @@ def _sciezka_rekordu(klient):
     return klient.get(f"/items/{uuid}", follow=True).request["PATH_INFO"]
 
 
-def test_strona_rekordu_z_cache_przez_middleware(monkeypatch):
-    odslony = []
+USTAWIENIA_STOSU = {
+    "ALLOWED_HOSTS": ["testserver"],
+    "TURBO_STATYSTYKI": True,
+    "TURBO_PANEL_URL": "https://panel.test",
+}
+
+
+@pytest.fixture
+def odslony(monkeypatch):
+    wyslane = []
     monkeypatch.setattr(
         rest,
         "zarejestruj_odslone",
-        lambda request, cel, typ="item", referer=None: odslony.append(str(cel)),
+        lambda request, cel, typ="item", referer=None: wyslane.append(str(cel)),
     )
-    with override_settings(
-        ALLOWED_HOSTS=["testserver"],
-        TURBO_CACHE=True,
-        TURBO_STATYSTYKI=True,
-        TURBO_PANEL_URL="https://panel.test",
-    ):
+    return wyslane
+
+
+KLIENCI = {
+    "br": "gzip, deflate, br, zstd",
+    "gzip": "gzip, deflate",
+    "bez": "identity",
+}
+
+
+@pytest.mark.parametrize("klient_ae", KLIENCI)
+def test_strona_rekordu_trafienie_jak_chybienie_i_jak_bez_cache(klient_ae, odslony):
+    ae = KLIENCI[klient_ae]
+    with override_settings(**USTAWIENIA_STOSU, TURBO_CACHE=True):
         klient = Client()
         sciezka = _sciezka_rekordu(klient)
         magazyn.magazyn().wyczysc()
         odslony.clear()
-        bez = klient.get(sciezka, HTTP_ACCEPT_ENCODING="identity")
-        br = klient.get(sciezka, HTTP_ACCEPT_ENCODING="gzip, deflate, br")
-        gz = klient.get(sciezka, HTTP_ACCEPT_ENCODING="gzip")
+        chyb = klient.get(sciezka, HTTP_ACCEPT_ENCODING=ae)
+        traf = klient.get(sciezka, HTTP_ACCEPT_ENCODING=ae)
+        glowa = klient.head(sciezka, HTTP_ACCEPT_ENCODING=ae)
         nie_zm = klient.get(
-            sciezka, HTTP_ACCEPT_ENCODING="br", HTTP_IF_NONE_MATCH=br["ETag"]
+            sciezka, HTTP_ACCEPT_ENCODING=ae, HTTP_IF_NONE_MATCH=traf["ETag"]
         )
-        glowa = klient.head(sciezka, HTTP_ACCEPT_ENCODING="br")
-    assert [o["X-Turbo-Cache"] for o in (bez, br, gz, glowa)] == [
-        "miss",
-        "hit",
-        "hit",
-        "hit",
-    ]
-    assert bez.get("Content-Encoding") is None
-    assert br["Content-Encoding"] == "br" and gz["Content-Encoding"] == "gzip"
-    assert _rozpakuj(br) == _rozpakuj(gz) == bez.content
-    assert int(br["Content-Length"]) == len(br.content)
-    # Nagłówki widoku i middleware także przy trafieniu.
-    for naglowek in ("Link", "Content-Language", "X-Content-Type-Options"):
-        assert br[naglowek] == bez[naglowek]
-    assert "Accept-Encoding" in br["Vary"] and "Cookie" in br["Vary"]
-    assert nie_zm.status_code == 304
-    assert glowa.content == b"" and glowa["Content-Encoding"] == "br"
-    # Odsłona przy chybieniu, trafieniach i 304, nie przy HEAD.
-    assert len(odslony) == 4 and len(set(odslony)) == 1
+    z_cache = list(odslony)
+    with override_settings(**USTAWIENIA_STOSU, TURBO_CACHE=False):
+        bez_cache = Client().get(sciezka, HTTP_ACCEPT_ENCODING=ae)
+    assert (chyb["X-Turbo-Cache"], traf["X-Turbo-Cache"]) == ("miss", "hit")
+    # Trafienie = chybienie, co do bajtu i nagłówka.
+    assert traf.content == chyb.content
+    assert dict(chyb.items()) | {"X-Turbo-Cache": "hit"} == dict(traf.items())
+    # HEAD: te same nagłówki, bez treści.
+    assert glowa.content == b"" and dict(glowa.items()) == dict(traf.items())
+    # Względem strony spoza cache: ta sama treść i nagłówki widoku/middleware;
+    # cache dokłada ETag, Cache-Control i Vary (jak dotąd), br zamiast gzip.
+    assert _rozpakuj(traf) == _rozpakuj(bez_cache)
+    dokladane = {"etag", "cache-control", "vary", "x-turbo-cache"}
+    for naglowek, wartosc in bez_cache.items():
+        if naglowek.lower() in dokladane | {"content-encoding", "content-length"}:
+            continue
+        assert traf[naglowek] == wartosc, naglowek
+    assert {n.lower() for n in traf.headers} - {
+        n.lower() for n in bez_cache.headers
+    } <= dokladane | {"content-encoding"}
+    assert "Link" in traf and int(traf["Content-Length"]) == len(traf.content)
+    assert _vary(traf) == [*VARY, "Accept-Encoding"]
+    if klient_ae == "bez":
+        assert "Content-Encoding" not in traf and traf["ETag"].startswith('"')
+    else:
+        assert traf["Content-Encoding"] == klient_ae
+        assert traf["ETag"].startswith('W/"')
+    assert nie_zm.status_code == 304 and nie_zm.content == b""
+    # Odsłona przy chybieniu i trafieniu, nie przy HEAD ani 304 (jak dotąd).
+    assert len(z_cache) == 2 and len(set(z_cache)) == 1
