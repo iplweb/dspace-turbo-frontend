@@ -158,3 +158,13 @@ def test_wdroz_kopiuje_appearance_json_motywu():
     skrypt = (settings.BASE_DIR / "deploy" / "wdroz.sh").read_text()
     assert "--exclude /appearance.json" in skrypt
     assert "--exclude appearance.json" not in skrypt
+
+
+def test_gitignore_nie_pomija_appearance_json_motywow():
+    """Bez kotwicy git pomijał appearance.json w każdym katalogu motywu."""
+    wynik = subprocess.run(
+        ["git", "check-ignore", "-q", "motywy/x/appearance.json"],
+        cwd=settings.BASE_DIR,
+        check=False,
+    )
+    assert wynik.returncode == 1  # 1 = nie jest ignorowany

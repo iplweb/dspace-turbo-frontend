@@ -419,3 +419,14 @@ def test_niepubliczny_rekord_to_404():
             odp = klient.get(f"/__turbo__/cytowania/{niepubliczne[0]}{koncowka}")
             assert odp.status_code == 404
         assert klient.get("/__turbo__/cytowania/nie-ma-takiego").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "jezyk, wielkie",
+    [("en", True), ("en_US", True), ("other", False), ("pl", False)],
+)
+def test_title_case_tylko_dla_angielskiego(jezyk, wielkie):
+    """Wartości dc.language.iso z WSB-NLU: en_US jak en, other jak nieangielski."""
+    r = rekord(dc_title="zarządzanie of the projektem", dc_language_iso=jezyk)
+    wynik = tekst(F.cytowanie(C.rekord_csl(r), styl("chicago"), "pl"))
+    assert ("Zarządzanie of the Projektem" in wynik) is wielkie
