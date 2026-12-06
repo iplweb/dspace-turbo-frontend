@@ -74,16 +74,21 @@ h1,h2,h3{color:var(--granat)}
 .glowna .ostatnie h2{color:#343a40;font-weight:500}
 .ostatnie .tytul,.wyniki a{text-decoration:none}
 /* Stopka jak w Angularze: granat #0B335C, logo białe, cztery kolumny. */
-.stopka.akademia-stopka{background:var(--granat);color:#fff;padding:1.5rem 0;font-size:.875rem}
+/* Stopka jak w Angularze (footer.component.scss, Bootstrap: p-4, container 1320 px, row z rynną 24 px, kolumny 2/3/3/4, li 16 px z mb-2 i linkiem 0,875em, mt-3 nad prawami). */
+.stopka.akademia-stopka{background:var(--granat);color:#fff;padding:1.5rem 0;font-size:.875rem;border-top:1px solid #ced4da}
+.stopka.akademia-stopka>div{padding-top:0;padding-bottom:0}
 .akademia-stopka a{color:#fff;text-decoration:none}
 .akademia-stopka a:hover,.akademia-stopka a:focus-visible{color:#fff;text-decoration:underline}
-.akademia-stopka .stopka-kolumny{display:grid;grid-template-columns:2fr 3fr 3fr 4fr;gap:1.5rem}
+.akademia-stopka .stopka-kolumny{display:grid;grid-template-columns:2fr 3fr 3fr 4fr;margin:0 -12px}
+.akademia-stopka .stopka-kolumny>*{padding:0 12px}
 .akademia-stopka .stopka-logo{border-right:1px solid rgba(255,255,255,.3)}
-.akademia-stopka .stopka-logo img{max-width:150px;height:auto}
-.akademia-stopka ul{list-style:none;margin:0;padding:0}
-.akademia-stopka li{margin-bottom:.5rem}
+.akademia-stopka .stopka-logo img{max-width:150px;height:auto;display:block}
+.akademia-stopka ul{list-style:none;margin:0 0 1rem;padding:0;min-height:120px}
+.akademia-stopka li{margin-bottom:.5rem;font-size:1rem;line-height:1.5}
+.akademia-stopka li a{font-size:.875em}
+.akademia-stopka [data-zgoda-pokaz]{display:inline-block;padding:3px 0 2px}
 .akademia-stopka p{margin:0 0 .25rem}
-.akademia-stopka .stopka-prawa{text-align:center;margin-top:1.5rem}
+.akademia-stopka .stopka-prawa{text-align:center;margin:1rem 0 0}
 @media (max-width:61.99rem){.akademia-stopka .stopka-kolumny{grid-template-columns:1fr 1fr}.akademia-stopka .stopka-logo{border-right:0}}
 @media (max-width:47.99rem){.akademia-stopka .stopka-kolumny{grid-template-columns:1fr}}
 /* Linki jak w Angularze: granat bez podkreślenia, złoty hover. */
@@ -102,4 +107,3 @@ main h1{font-weight:500;color:#343a40}
 .glowna main h1{font-weight:700;color:var(--granat)}
 /* Plakietki z liczbą pozycji: panel WSB-NLU maluje bg-secondary jako #495057 (Bootstrap $gray-700), nie z ustawień wyglądu. */
 :root:where([data-bs-theme="light"]){--plakietka:#495057;--plakietka-tekst:#fff}
-.akademia-stopka ul{min-height:120px}
