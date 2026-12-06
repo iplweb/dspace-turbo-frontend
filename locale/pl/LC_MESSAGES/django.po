@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:53+0100\n"
+"POT-Creation-Date: 2026-12-06 21:49+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -22,8 +22,8 @@ msgid "Communities"
 msgstr "Zbiory"
 
 #: motywy/przyklad/templates/turbo/_naglowek.html:5
-#: turbo/templates/turbo/_podpowiedzi.html:4 turbo/uklad.py:22
-#: turbo/uklad.py:29
+#: turbo/templates/turbo/_podpowiedzi.html:4 turbo/uklad.py:25
+#: turbo/uklad.py:33
 msgid "Authors"
 msgstr "Autorzy"
 
@@ -1003,123 +1003,127 @@ msgid ""
 "This item has been withdrawn from the repository and is no longer available."
 msgstr "Ten rekord został wycofany z repozytorium i nie jest już dostępny."
 
-#: turbo/uklad.py:15 turbo/uklad.py:80
+#: turbo/uklad.py:15
+msgid "Rights and licensing"
+msgstr "Prawa i licencje"
+
+#: turbo/uklad.py:18 turbo/uklad.py:85
 msgid "Keywords"
 msgstr "Słowa kluczowe"
 
-#: turbo/uklad.py:16 turbo/uklad.py:47 turbo/uklad.py:55 turbo/uklad.py:69
-#: turbo/uklad.py:75 turbo/uklad.py:82
+#: turbo/uklad.py:19 turbo/uklad.py:52 turbo/uklad.py:60 turbo/uklad.py:74
+#: turbo/uklad.py:80 turbo/uklad.py:87
 msgid "URI"
 msgstr "Identyfikator URI"
 
-#: turbo/uklad.py:21 turbo/uklad.py:28 turbo/uklad.py:73 turbo/uklad.py:79
+#: turbo/uklad.py:24 turbo/uklad.py:32 turbo/uklad.py:78 turbo/uklad.py:84
 msgid "Date issued"
 msgstr "Data wydania"
 
-#: turbo/uklad.py:23 turbo/uklad.py:36
+#: turbo/uklad.py:26 turbo/uklad.py:40
 msgid "Abstract"
 msgstr "Abstrakt"
 
-#: turbo/uklad.py:24 turbo/uklad.py:37 turbo/uklad.py:46 turbo/uklad.py:54
-#: turbo/uklad.py:61 turbo/uklad.py:68 turbo/uklad.py:74 turbo/uklad.py:81
+#: turbo/uklad.py:27 turbo/uklad.py:41 turbo/uklad.py:51 turbo/uklad.py:59
+#: turbo/uklad.py:66 turbo/uklad.py:73 turbo/uklad.py:79 turbo/uklad.py:86
 msgid "Description"
 msgstr "Opis"
 
-#: turbo/uklad.py:30
+#: turbo/uklad.py:34
 msgid "Type"
 msgstr "Typ"
 
-#: turbo/uklad.py:31 turbo/uklad.py:66
+#: turbo/uklad.py:35 turbo/uklad.py:71
 msgid "Publisher"
 msgstr "Wydawca"
 
-#: turbo/uklad.py:32
+#: turbo/uklad.py:36
 msgid "Part of"
 msgstr "Część"
 
-#: turbo/uklad.py:41
+#: turbo/uklad.py:46
 msgid "Job title"
 msgstr "Stanowisko"
 
-#: turbo/uklad.py:42
+#: turbo/uklad.py:47
 msgid "Affiliation"
 msgstr "Afiliacja"
 
-#: turbo/uklad.py:43
+#: turbo/uklad.py:48
 msgid "Birth date"
 msgstr "Data urodzenia"
 
-#: turbo/uklad.py:50
+#: turbo/uklad.py:55
 msgid "Date founded"
 msgstr "Data założenia"
 
-#: turbo/uklad.py:51
+#: turbo/uklad.py:56
 msgid "City"
 msgstr "Miejscowość"
 
-#: turbo/uklad.py:52
+#: turbo/uklad.py:57
 msgid "Country"
 msgstr "Kraj"
 
-#: turbo/uklad.py:53
+#: turbo/uklad.py:58
 msgid "Identifier"
 msgstr "Identyfikator"
 
-#: turbo/uklad.py:58
+#: turbo/uklad.py:63
 msgid "Project identifier"
 msgstr "Identyfikator projektu"
 
-#: turbo/uklad.py:59
+#: turbo/uklad.py:64
 msgid "Funding stream"
 msgstr "Program finansowania"
 
-#: turbo/uklad.py:60
+#: turbo/uklad.py:65
 msgid "Start date"
 msgstr "Data rozpoczęcia"
 
-#: turbo/uklad.py:67
+#: turbo/uklad.py:72
 msgid "Editor"
 msgstr "Redaktor"
 
-#: turbo/uklad.py:72
+#: turbo/uklad.py:77
 msgid "Volume"
 msgstr "Tom"
 
-#: turbo/uklad.py:78
+#: turbo/uklad.py:83
 msgid "Issue"
 msgstr "Numer"
 
-#: turbo/uklad.py:105
+#: turbo/uklad.py:132
 msgctxt "entity type"
 msgid "Publication"
 msgstr "Publikacja"
 
-#: turbo/uklad.py:106
+#: turbo/uklad.py:133
 msgctxt "entity type"
 msgid "Person"
 msgstr "Osoba"
 
-#: turbo/uklad.py:107
+#: turbo/uklad.py:134
 msgctxt "entity type"
 msgid "Organizational unit"
 msgstr "Jednostka"
 
-#: turbo/uklad.py:108
+#: turbo/uklad.py:135
 msgctxt "entity type"
 msgid "Project"
 msgstr "Projekt"
 
-#: turbo/uklad.py:109
+#: turbo/uklad.py:136
 msgctxt "entity type"
 msgid "Journal"
 msgstr "Czasopismo"
 
-#: turbo/uklad.py:110
+#: turbo/uklad.py:137
 msgctxt "entity type"
 msgid "Journal volume"
 msgstr "Tom czasopisma"
 
-#: turbo/uklad.py:111
+#: turbo/uklad.py:138
 msgctxt "entity type"
 msgid "Journal issue"
 msgstr "Numer czasopisma"

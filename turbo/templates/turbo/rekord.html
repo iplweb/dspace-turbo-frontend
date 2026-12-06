@@ -13,7 +13,7 @@
 <div class="tresc">
 {% for s in sekcje %}
 <h2>{{ s.etykieta }}</h2>
-{% for w in s.wartosci %}{% if s.rodzaj == "akapit" %}<p class="akapit">{{ w }}</p>{% elif s.rodzaj == "link" %}<p><a href="{{ w }}">{{ w }}</a></p>{% elif s.rodzaj == "doi" %}<p><a href="https://doi.org/{{ w }}">{{ w }}</a></p>{% else %}<p>{{ w }}</p>{% endif %}{% endfor %}
+{% for w in s.wartosci %}{% if s.rodzaj == "akapit" %}<p class="akapit">{{ w }}</p>{% elif s.rodzaj == "link" %}<p><a href="{{ w }}">{{ w }}</a></p>{% elif s.rodzaj == "licencja" %}<p>{% if w.1 %}<a href="{{ w.1 }}">{{ w.0 }}</a>{% else %}{{ w.0 }}{% endif %}</p>{% elif s.rodzaj == "doi" %}<p><a href="https://doi.org/{{ w }}">{{ w }}</a></p>{% else %}<p>{{ w }}</p>{% endif %}{% endfor %}
 {% endfor %}{% slot "rekord_akcje" %}
 {% for g in rekord.powiazania %}
 <h2>{{ g.etykieta }}{% if g.wszystkich > g.rekordy|length %} ({% blocktranslate with n=g.rekordy|length razem=g.wszystkich %}{{ n }} of {{ razem }}{% endblocktranslate %}){% endif %}</h2>

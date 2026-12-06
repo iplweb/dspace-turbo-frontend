@@ -10,6 +10,9 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 TEKST, AKAPIT, LINK, DOI = "tekst", "akapit", "link", "doi"
+# Wartości to pary (tekst, adres albo None), jak ds-item-page-license-field.
+LICENCJA = "licencja"
+PRAWA = (_("Rights and licensing"), ["dc.rights*"], LICENCJA)
 
 WSPOLNE_KONIEC = [
     (_("Keywords"), ["dc.subject"], TEKST),
@@ -22,6 +25,7 @@ UKLADY = {
         (_("Authors"), ["dc.contributor.author", "dc.creator"], TEKST),
         (_("Abstract"), ["dc.description.abstract"], AKAPIT),
         (_("Description"), ["dc.description"], AKAPIT),
+        PRAWA,
         *WSPOLNE_KONIEC,
     ],
     "Publication": [
@@ -35,6 +39,7 @@ UKLADY = {
         ("ISBN", ["dc.identifier.isbn"], TEKST),
         (_("Abstract"), ["dc.description.abstract"], AKAPIT),
         (_("Description"), ["dc.description"], AKAPIT),
+        PRAWA,
         *WSPOLNE_KONIEC,
     ],
     "Person": [
@@ -91,11 +96,33 @@ class Sekcja:
     rodzaj: str
 
 
+def _adres(tekst):
+    return tekst if tekst.startswith(("http://", "https://")) else None
+
+
+def licencje(rekord) -> list[tuple[str, str | None]]:
+    """dc.rights* (bez .uri) i dc.rights.uri jak ds-item-page-license-field:
+    tyle samo tekstów co adresów = teksty jako linki, inaczej teksty, potem adresy."""
+    teksty = [
+        w.wartosc
+        for pole, wartosci in rekord.metadane.items()
+        if pole.startswith("dc.rights") and pole != "dc.rights.uri"
+        for w in wartosci
+    ]
+    adresy = rekord.wartosci("dc.rights.uri")
+    if len(teksty) == len(adresy):
+        return [(t, _adres(a)) for t, a in zip(teksty, adresy, strict=True)]
+    return [(t, None) for t in teksty] + [(a, _adres(a)) for a in adresy]
+
+
 def sekcje(rekord) -> list[Sekcja]:
     uklad = UKLADY.get(rekord.typ, UKLADY[None])
     wynik = []
     for etykieta, pola, rodzaj in uklad:
-        if wartosci := rekord.wartosci(*pola):
+        if rodzaj == LICENCJA:
+            if wartosci := licencje(rekord):
+                wynik.append(Sekcja(etykieta, wartosci, rodzaj))
+        elif wartosci := rekord.wartosci(*pola):
             wynik.append(Sekcja(etykieta, wartosci, rodzaj))
     return wynik
 
