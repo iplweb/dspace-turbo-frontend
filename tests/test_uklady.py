@@ -431,10 +431,8 @@ def test_zaslepka_bez_miniatury_w_kartach_i_galerii():
             ]
         },
     )
-    assert (
-        '<span class="bez-miniatury" aria-hidden="true">No Thumbnail Available</span>'
-        in html
-    )
+    # Jak ds-thumbnail w Angularze: zastępnik w miejscu miniatury.
+    assert '<span class="bez-miniatury">No Thumbnail Available</span>' in html
     assert (
         ":is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .bez-miniatury{display:flex"
         in STYLE

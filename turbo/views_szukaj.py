@@ -2,12 +2,14 @@
 
 import re
 
+import httpx
+from django.conf import settings
 from django.core.cache import cache
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import render
 from django.utils.http import urlencode
 
-from turbo import slowniki, solr
+from turbo import kontenery, rest, slowniki, solr
 from turbo.angular_labels import LABELS
 from turbo.baza import wiersz
 from turbo.cache import cache_strony
@@ -146,7 +148,57 @@ def _strony_faset(get, fasety):
     }
 
 
-def kontekst_wyszukiwania(request, *, scope=None, konfiguracja="default"):
+def zakresy_wyszukiwania():
+    """Zbiory i kolekcje do listy „W całym Repozytorium…” przy polu wyszukiwania
+    (wybór zakresu w ds-search-form Angulara): (uuid, nazwa z wcięciem)."""
+    wynik = []
+
+    def dodaj(wezly, glebokosc):
+        for w in wezly:
+            nazwa = w.nazwa if len(w.nazwa) <= 80 else w.nazwa[:79] + "…"
+            wynik.append((w.uuid, "\u00a0\u00a0" * glebokosc + nazwa))
+            dodaj(w.dzieci, glebokosc + 1)
+
+    dodaj(kontenery.drzewo_zbiorow(), 0)
+    return wynik
+
+
+def opensearch_wlaczony():
+    """websvc.opensearch.enable z REST (jak Angular: bez niego nie ma przycisku RSS).
+    Pamiętane godzinę; gdy REST nie odpowiada, przycisku nie ma (i 5 minut przerwy)."""
+    klucz = "turbo:opensearch"
+    if (w := cache.get(klucz)) is not None:
+        return w
+    try:
+        odp = rest.klient().get("/api/config/properties/websvc.opensearch.enable")
+    except httpx.HTTPError:
+        cache.set(klucz, False, 300)
+        return False
+    w = odp.status_code == 200 and "true" in [
+        str(v).lower() for v in odp.json().get("values", [])
+    ]
+    cache.set(klucz, w, 3600)
+    return w
+
+
+def kanal_wyszukiwania(get, scope, pole_sort, kierunek, na_stronie):
+    """Adres kanału Atom OpenSearch DSpace'a dla bieżącego wyszukiwania, jak
+    przycisk RSS w Angularze (rss.component.ts: formulateRoute)."""
+    if not opensearch_wlaczony():
+        return None
+    parametry = [("format", "atom")]
+    if scope:
+        parametry.append(("scope", scope))
+    parametry += [("sort", pole_sort), ("sort_direction", kierunek.upper())]
+    parametry.append(("query", get.get("query") or "*"))
+    parametry += [(k, v) for k in get if k.startswith("f.") for v in get.getlist(k)]
+    parametry.append(("rpp", str(na_stronie)))
+    return f"{settings.DSPACE_REST_PUBLIC_URL}/opensearch/search?{urlencode(parametry)}"
+
+
+def kontekst_wyszukiwania(
+    request, *, scope=None, konfiguracja="default", wybor_zakresu=False
+):
     """Wyniki, fasety, filtry, ustawienia i paginacja jak w ds-search Angulara.
 
     ``scope``: UUID zbioru albo kolekcji (strony zbiorów podają go same, jak
@@ -295,7 +347,9 @@ def kontekst_wyszukiwania(request, *, scope=None, konfiguracja="default"):
             "list": _adres(request, view=None),
             "grid": _adres(request, view="grid"),
         },
-        "ukryte": _ukryte(request, "query"),
+        "ukryte": _ukryte(request, "query", *(("scope",) if wybor_zakresu else ())),
+        "zakresy": zakresy_wyszukiwania() if wybor_zakresu else None,
+        "kanal": kanal_wyszukiwania(get, scope, pole_sort, kierunek, na_stronie),
         "ukryte_sortowania": _ukryte(request, "spc.sf", "spc.sd", "spc.sort"),
         "ukryte_na_stronie": _ukryte(request, "spc.rpp"),
         "ukryte_fasety": _ukryte(request),
@@ -306,7 +360,9 @@ def kontekst_wyszukiwania(request, *, scope=None, konfiguracja="default"):
 def _szukaj(request, configuration=None):
     scope = jako_uuid(request.GET.get("scope", "")) or None
     return render(
-        request, "turbo/szukaj.html", kontekst_wyszukiwania(request, scope=scope)
+        request,
+        "turbo/szukaj.html",
+        kontekst_wyszukiwania(request, scope=scope, wybor_zakresu=True),
     )
 
 

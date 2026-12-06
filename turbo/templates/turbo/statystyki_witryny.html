@@ -1,7 +1,8 @@
-{% extends "turbo/base.html" %}{% load i18n %}
+{% extends "turbo/base.html" %}{% load i18n turbo %}
 {% block tytul %}{% translate "Statistics" %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block tresc %}
+{% tekst_angulara "statistics.breadcrumbs" domyslna="Statistics" as t %}{% include "turbo/_okruszki.html" with biezaca=t %}
 <h1>{% blocktranslate with nazwa=nazwa_repozytorium %}Statistics: {{ nazwa }}{% endblocktranslate %}</h1>
 {% if punkty %}<h2>{% translate "Total visits" %}</h2>
 <table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" context "statistics" %}</th></tr></thead>

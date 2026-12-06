@@ -16,9 +16,11 @@ main{padding-top:calc(1.5rem * var(--gestosc));padding-bottom:3rem}
 /* Stopka na dole okna także na krótkich stronach (jak Angular: flex, main rośnie). */
 body{display:flex;flex-direction:column;min-height:100vh}
 body>main{flex:1 0 auto;width:100%}
-.okruszki{font-size:.88rem;color:var(--cichy);margin:0 0 1rem;padding:0;list-style:none;display:flex;flex-wrap:wrap}
-.okruszki li+li:before{content:"›";margin:0 .45rem}
-.okruszki a{color:var(--cichy)}
+/* Okruszki jak ds-breadcrumbs w Angularze: szary pas pod nagłówkiem na całą szerokość okna, „•” między pozycjami. */
+.okruszki{font-size:1rem;color:var(--tekst);margin:calc(-1.5rem * var(--gestosc)) 0 1rem;padding:.5rem 0;list-style:none;display:flex;flex-wrap:wrap;background:var(--okruszki-tlo,#e9ecef);box-shadow:0 0 0 100vmax var(--okruszki-tlo,#e9ecef);clip-path:inset(0 -100vmax)}
+.okruszki li+li:before{content:"•";margin:0 .5rem;color:var(--cichy)}
+.okruszki a{color:var(--link);text-decoration:none}.okruszki a:hover{text-decoration:underline}
+[data-bs-theme="dark"]{--okruszki-tlo:var(--powierzchnia)}
 h1{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.25;margin:.2rem 0 1.5rem;font-family:var(--czcionka-naglowkow);font-weight:var(--waga-naglowkow);letter-spacing:var(--odstep-naglowkow);text-transform:var(--wielkie-naglowki);font-variant:var(--kapitaliki)}
 .typ{display:inline-block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--wypelnienie-tekst);background:var(--wypelnienie);padding:.15rem .55rem;border-radius:var(--promien-przycisku)}
 .uklad{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2.5rem}
@@ -72,6 +74,8 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .wyszukiwanie{font-size:1rem;line-height:1.5}
 .uklad-szukaj{grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:1.5rem}
 .uklad-szukaj>.boczny>*+*{margin-top:0}
+/* Wąski ekran: jedna kolumna, wyniki najpierw, filtry i ustawienia pod nimi (Angular chowa je pod „Narzędzia wyszukiwania”). */
+@media (max-width:47.99rem){.uklad-szukaj{grid-template-columns:minmax(0,1fr)}.uklad-szukaj>.boczny{order:2}}
 .widoki{display:inline-flex;margin-bottom:2rem}
 .widoki a{display:flex;align-items:center;justify-content:center;width:2.625rem;height:2.375rem;border:1px solid var(--wypelnienie);color:var(--wypelnienie);background:var(--tlo)}
 .widoki a:first-child{border-radius:var(--promien) 0 0 var(--promien)}.widoki a:last-child{border-radius:0 var(--promien) var(--promien) 0;margin-left:-1px}
@@ -107,6 +111,14 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .wyszukiwanie .szukaj-glowne{gap:0;margin-bottom:1.25rem}
 .wyszukiwanie .szukaj-glowne input{border-radius:var(--promien) 0 0 var(--promien);padding:.375rem .75rem}
 .wyszukiwanie .szukaj-glowne button{border-radius:0 var(--promien) var(--promien) 0;white-space:nowrap;display:inline-flex;align-items:center;gap:.35rem;padding:.375rem .75rem}
+.wyszukiwanie .szukaj-glowne .zakres{flex:0 0 150px;width:150px;min-width:0;font:inherit;padding:.375rem .75rem;border:1px solid #6c757d;border-right:0;border-radius:var(--promien) 0 0 var(--promien);background:var(--pole-tlo);color:#495057;text-overflow:ellipsis}
+.wyszukiwanie .szukaj-glowne input{flex:1 1 0;min-width:0}
+.wyszukiwanie .szukaj-glowne .zakres+input{border-radius:0}
+@media (max-width:29.99rem){.wyszukiwanie .szukaj-glowne .zakres{flex-basis:7.5rem;width:7.5rem}}
+.pasek-akcje{display:flex;align-items:center;gap:.75rem;flex-shrink:0;white-space:nowrap}
+.wyszukiwanie .pasek{align-items:center}
+.rss{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.375rem;border-radius:var(--promien);background:#495057;color:#fff}
+.rss:hover{background:#3d4349;color:#fff}.rss .ikona{font-size:1rem}
 .wyniki-naglowek{font-size:2.125rem;line-height:1.2;font-weight:500;margin:0 0 .5rem}
 .wyszukiwanie .pasek{font-size:1rem;margin:0 0 .75rem}
 /* Siatka (view=grid): karty jak ds-item-search-result-grid-element, 3 kolumny na szerokim ekranie. */
@@ -132,6 +144,27 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .wyniki .typ{font-size:.68rem;vertical-align:.15em}
 .wyniki p{margin:.2rem 0 0}
 .skrot{font-size:.92rem}
+/* Wiersz wyniku jak ds-item-search-result-list-element (row: col-3 col-md-2 miniatura, col-9 treść; li co 1,5rem). */
+.wyniki>li.wynik{display:grid;grid-template-columns:16.6667% 75%;padding:0;margin:0 0 1.5rem;border:0;font-size:1rem;line-height:1.5}
+@media (max-width:47.99rem){.wyniki>li.wynik{grid-template-columns:25% 75%}}
+.wynik-miniatura{display:block;padding-right:.75rem;text-decoration:none}
+.wyniki .wynik-miniatura img{display:block;width:100%;max-width:125px;height:auto;border:1px solid var(--linia);border-radius:0;background:var(--karta)}
+.wyniki .wynik-miniatura .bez-miniatury{display:flex;align-items:center;justify-content:center;width:100%;max-width:125px;aspect-ratio:210/297;padding:.5rem;text-align:center;font-weight:700;font-size:.875rem;color:#444c54;background:var(--powierzchnia);border:1px solid var(--linia);margin:0}
+.wynik-tresc{padding-left:.75rem;min-width:0}
+.wyniki .wynik-tresc .typ{display:inline-block;font-size:.75rem;font-weight:700;line-height:1;text-transform:none;letter-spacing:normal;padding:.25em .4em;border-radius:var(--promien);vertical-align:baseline;margin-bottom:.25rem}
+.wynik-tytul{display:block;font-size:1.25rem;font-weight:300;line-height:1.5;text-decoration:none}
+.wynik-tytul:hover{text-decoration:underline}
+.wynik-meta{color:var(--cichy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wyniki .skrot{font-size:1rem}
+/* Zwijanie jak ds-truncatable: tylko z JS (bez JS pełny tekst). */
+.js [data-zwin].zwiniete{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:var(--linie,3)}
+/* Karty i galeria z ustawień wyglądu: miniatura na całą szerokość karty. */
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .wynik-miniatura{padding:0}
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .wynik-miniatura :is(img,.bez-miniatury){max-width:none}
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wynik-tresc{padding-left:0}
+.pokaz-wiecej{display:inline-flex;align-items:center;gap:.25rem;padding:0;border:0;background:none;color:var(--link);font:inherit;cursor:pointer}
+.pokaz-wiecej::before{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.15em) rotate(45deg);margin:0 .2em}
+.pokaz-wiecej[aria-expanded=true]::before{transform:translateY(.1em) rotate(-135deg)}
 .pusto{display:block!important;color:var(--cichy)}
 .paginacja{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;align-items:center}
 .paginacja span{font-weight:700;background:var(--wypelnienie);color:var(--wypelnienie-tekst);padding:0 .45rem;border-radius:var(--promien)}
@@ -361,7 +394,7 @@ body.glowna main{max-width:none;padding:0 0 3rem}
 .aktualnosci-strona{max-width:50rem}
 .aktualnosci-archiwum{list-style:none;padding:0;display:flex;flex-direction:column;gap:1rem}
 /* Wyniki wyszukiwania (results): układ, kolumny, miniatury, filtry. */
-[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki li.z-miniatura{display:block}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(img,.bez-miniatury){display:none!important}
+[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(li.z-miniatura,li.wynik){display:block}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wynik-miniatura{display:none}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wynik-tresc{padding-left:0}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(img,.bez-miniatury){display:none!important}
 /* Karty i galeria bez miniatury: zaślepka jak „No Thumbnail Available” w Angularze (ds-thumbnail .thumbnail-placeholder). */
 .wyniki .bez-miniatury{display:none}
 :is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .bez-miniatury{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;margin-bottom:.75rem;padding:.5rem;text-align:center;font-size:.8rem;color:var(--cichy);background:var(--powierzchnia);border:1px solid var(--linia);border-radius:4px}

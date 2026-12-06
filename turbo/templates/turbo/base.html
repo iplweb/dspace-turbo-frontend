@@ -55,6 +55,9 @@ document.addEventListener("focusout",function(e){var d=e.target.closest&&e.targe
 document.addEventListener("change",function(e){var s=e.target;if(s.matches(".ustawienie select"))s.form.requestSubmit();});
 (function(){var stan={};document.addEventListener("toggle",function(e){var d=e.target;if(d.matches&&d.matches("details.faseta"))stan[d.dataset.faseta]=d.open;},true);
 document.addEventListener("htmx:afterSwap",function(){document.querySelectorAll("details.faseta").forEach(function(d){if(d.dataset.faseta in stan)d.open=stan[d.dataset.faseta];});});})();
+/* Zwijanie długich opisów jak ds-truncatable: [data-zwin=N] pokazuje N linii, „Pokaż więcej/mniej” tylko gdy tekst się nie mieści. */
+function zwin(k){(k||document).querySelectorAll("[data-zwin]:not([data-zwiniete])").forEach(function(e){e.setAttribute("data-zwiniete","");e.classList.add("zwiniete");if(e.scrollHeight<=e.clientHeight+1){e.classList.remove("zwiniete");return;}var b=document.createElement("button");b.type="button";b.className="pokaz-wiecej";b.setAttribute("aria-expanded","false");b.textContent=e.dataset.wiecej;b.addEventListener("click",function(){var z=e.classList.toggle("zwiniete");b.setAttribute("aria-expanded",z?"false":"true");b.textContent=z?e.dataset.wiecej:e.dataset.mniej;});e.after(b);});}
+zwin();document.addEventListener("htmx:afterSettle",function(e){zwin(e.target);});
 /* Odliczanie komunikatu systemowego (jak Angular: dni, godziny, minuty). */
 (function(){var o=document.querySelector(".odliczanie[data-do]");if(!o)return;var cel=Date.parse(o.getAttribute("data-do"));
 function t(){var m=Math.floor((cel-Date.now())/6e4);if(!(m>0)){o.hidden=true;return;}var d=Math.floor(m/1440),g=Math.floor(m/60)%24;m%=60;

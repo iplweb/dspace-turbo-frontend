@@ -92,10 +92,9 @@ def _razem(html):
 
 
 def _uuidy_html(html):
+    # Tytuł wiersza wyniku (miniatura prowadzi pod ten sam adres).
     return re.findall(
-        r'<li[^>]*>\s*(?:<img[^>]*>|<span class="bez-miniatury"[^>]*>[^<]*</span>)?'
-        r'\s*<div>\s*(?:<span class="typ">[^<]*</span> )?'
-        r'<a href="/(?:items|entities/[a-z]+)/([0-9a-f-]{36})"',
+        r'<a class="wynik-tytul" href="/(?:items|entities/[a-z]+)/([0-9a-f-]{36})"',
         html,
     )
 

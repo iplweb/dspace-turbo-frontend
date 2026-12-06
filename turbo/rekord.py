@@ -87,6 +87,7 @@ class Powiazany:
     autorzy: list[str] = field(default_factory=list)
     abstrakt: str | None = None
     miniatura: str | None = None
+    wydawca: str | None = None
 
 
 @dataclass
@@ -392,7 +393,12 @@ ETYKIETY_RELACJI = {
 LIMIT_W_GRUPIE = 25
 
 
-POLA_OPISU = ("dc.contributor.author", "dc.creator", "dc.description.abstract")
+POLA_OPISU = (
+    "dc.contributor.author",
+    "dc.creator",
+    "dc.description.abstract",
+    "dc.publisher",
+)
 
 SQL_MINIATURY_WIELU = f"""
     select distinct on (ib.item_id) ib.item_id, b.uuid
@@ -454,6 +460,7 @@ def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
             ],
             abstrakt=pierwsza("dc.description.abstract"),
             miniatura=miniatury.get(u),
+            wydawca=pierwsza("dc.publisher") if z_opisem else None,
         )
     return wynik
 

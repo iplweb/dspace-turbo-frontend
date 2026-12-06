@@ -130,12 +130,20 @@ Angular's, at the same addresses (`spc.sf`, `spc.sd`, `spc.rpp`, `f.<facet>`,
   and results are swapped in place (HTMX).
 - **Date facet**: "Start"/"End" fields and the year ranges, without
   Angular's slider.
-- **No scope selector** next to the search box ("Whole repository"):
-  Turbo searches a community or collection from its own search tab.
-- **Result rows** keep Turbo's list style (thumbnail, type, title, authors,
-  date, abstract); the grid view follows Angular's cards.
-- **Facet counts** are shown; the WSB-NLU panel renders its facet count
-  badges empty (`dsShortNumber`).
+- **Scope selector** is a plain `<select>` of all communities and
+  collections (indented by depth) instead of Angular's searchable dialog;
+  it sets the same `scope` parameter.
+- **Result rows** follow `ds-item-search-result-list-element` (thumbnail or
+  placeholder, type badge, title, "(publisher, date) authors", three-line
+  abstract with "Show more"). Turbo lists all authors in one clamped line;
+  Angular shows a fixed number. Without JavaScript the abstract is shown in
+  full. The same rows are used for browse lists and, in the `list` layout,
+  for "Recent submissions".
+- **RSS button** links to the same DSpace OpenSearch Atom feed as Angular.
+  With the `kanaly` plugin, its "Export" menu (BibTeX, RIS, CSV, Atom) sits
+  just left of it on the same line; Angular has no export there.
+- **Breadcrumbs** start with "Home" and end with the current page, as in
+  Angular; long names are cut at 24 characters (Angular cuts by width).
 
 ## Accessibility widget (`dostepnosc` plugin)
 
