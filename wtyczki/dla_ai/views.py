@@ -8,6 +8,7 @@ from django.conf import settings
 from django.http import HttpResponse
 from django.template.defaultfilters import filesizeformat
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from turbo import solr
 from turbo.cache import cache_strony
@@ -108,8 +109,8 @@ def llms_txt(request):
     if zbiory:
         linie += ["", f"## {_('Communities')}", ""]
         linie += [
-            f"- [{md(z.nazwa)}]({pelny(z.sciezka)}): {z.liczba} "
-            + _("items")
+            f"- [{md(z.nazwa)}]({pelny(z.sciezka)}): "
+            + ngettext("%(n)s item", "%(n)s items", z.liczba) % {"n": z.liczba}
             + (f". {md(z.krotki_opis)}" if z.krotki_opis else "")
             for z in zbiory
         ]

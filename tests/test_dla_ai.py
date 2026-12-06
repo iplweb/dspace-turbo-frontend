@@ -110,3 +110,15 @@ def test_dwie_wtyczki_z_tym_samym_plikiem(tmp_path):
     a = _wtyczka(tmp_path, "a", 'PLIKI_GLOWNE = {"llms.txt": "views.x"}')
     kod, wyjscie = _start({"TURBO_WTYCZKI": f"dla_ai,{a}"})
     assert kod != 0 and "ma już wtyczka dla_ai" in wyjscie, wyjscie
+
+
+@pytest.mark.parametrize(
+    "n, tekst",
+    [(1, "1 pozycja"), (3, "3 pozycje"), (5, "5 pozycji"), (22, "22 pozycje")],
+)
+def test_odmiana_liczby_pozycji(n, tekst):
+    from django.utils import translation
+    from django.utils.translation import ngettext
+
+    with wlaczone("dla_ai"), translation.override("pl"):
+        assert ngettext("%(n)s item", "%(n)s items", n) % {"n": n} == tekst

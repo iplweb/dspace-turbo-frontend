@@ -83,3 +83,15 @@ def test_klucze_bibtex_unikalne_i_csv_bez_formul():
 def test_zla_liczba_w_kanale(wartosc):
     kod, wyjscie = _start({"TURBO_WTYCZKI": "kanaly", "TURBO_KANALY_LICZBA": wartosc})
     assert kod != 0 and "TURBO_KANALY_LICZBA" in wyjscie
+
+
+@pytest.mark.parametrize(
+    "maks, tekst",
+    [(1, "pierwszy wynik"), (3, "pierwsze 3 wyniki"), (500, "pierwszych 500 wyników")],
+)
+def test_odmiana_limitu_eksportu(maks, tekst):
+    with wlaczone("kanaly", TURBO_KANALY_EKSPORT_MAKS=maks) as klient:
+        html = klient.get(
+            "/search?query=*", HTTP_COOKIE="dsLanguage=pl", HTTP_ACCEPT_LANGUAGE="pl"
+        ).content.decode()
+    assert tekst in html
