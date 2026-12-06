@@ -71,6 +71,14 @@ urlpatterns = [
     path("__turbo__/zestaw", views_wyglad.zestaw, name="zestaw"),
     path("__turbo__/miniatura/<str:uuid>", views.miniatura, name="miniatura"),
     # Rekordy
+    re_path(
+        r"^items/(?P<identyfikator>[^/]+)\.(?P<rozszerzenie>[a-z0-9]{1,8})$",
+        views.rekord_w_formacie,
+    ),
+    re_path(
+        r"^entities/(?P<typ>[^/]+)/(?P<identyfikator>[^/]+)\.(?P<rozszerzenie>[a-z0-9]{1,8})$",
+        views.rekord_w_formacie,
+    ),
     path("items/<str:identyfikator>", views.strona_rekordu),
     path("items/<str:identyfikator>/full", views.strona_rekordu, {"pelny": True}),
     path("entities/<str:typ>/<str:identyfikator>", views.strona_rekordu),

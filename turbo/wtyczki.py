@@ -42,6 +42,10 @@ KATALOG_WBUDOWANYCH = Path(__file__).resolve().parent.parent / "wtyczki"
 WZOR_NAZWY = re.compile(r"^[a-z][a-z0-9_]*$")
 # Nazwy, których wtyczka nie może mieć (aplikacje i moduły już w Turbo).
 ZAJETE = {"turbo", "turbo_site", "wtyczki", "staticfiles"}
+# PLIKI_GLOWNE: sama nazwa pliku z rozszerzeniem; tych Turbo serwuje sam.
+WZOR_PLIKU_GLOWNEGO = re.compile(r"^[a-z0-9][a-z0-9_.-]*\.[a-z0-9]+$")
+PLIKI_TURBO = {"robots.txt", "favicon.ico", "sitemap_index.xml"}
+WZOR_ROZSZERZENIA = re.compile(r"^[a-z0-9]{1,8}$")
 
 
 @dataclass
@@ -52,6 +56,10 @@ class Wtyczka:
     sloty: dict[str, str] = field(default_factory=dict)
     ustawienia: dict[str, object] = field(default_factory=dict)
     opis: str = ""
+    # "llms.txt" → "views.llms_txt": plik w katalogu głównym serwisu.
+    pliki_glowne: dict[str, str] = field(default_factory=dict)
+    # "md" → ("text/markdown", "views.markdown"): /items/<id>.md i Accept.
+    formaty_rekordu: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     @property
     def ma_adresy(self):
@@ -145,6 +153,8 @@ def wczytaj(wpisy, baza: Path) -> list[Wtyczka]:
             dict(getattr(pakiet, "SLOTY", {})),
             dict(getattr(pakiet, "USTAWIENIA", {})),
             (pakiet.__doc__ or "").strip().split("\n")[0],
+            dict(getattr(pakiet, "PLIKI_GLOWNE", {})),
+            dict(getattr(pakiet, "FORMATY_REKORDU", {})),
         )
         for slot, szablon in w.sloty.items():
             if slot not in SLOTY:
@@ -158,8 +168,38 @@ def wczytaj(wpisy, baza: Path) -> list[Wtyczka]:
                     f"ustawienie „{zmienna}” musi zaczynać się "
                     "od TURBO_ i mieć wielkie litery",
                 )
+        _sprawdz_adresy(w, wynik.values())
         wynik[nazwa] = w
     return list(wynik.values())
+
+
+def _sprawdz_adresy(w: Wtyczka, wczesniejsze):
+    """PLIKI_GLOWNE i FORMATY_REKORDU: poprawne i niczyje."""
+    for plik in w.pliki_glowne:
+        if not WZOR_PLIKU_GLOWNEGO.match(plik) or plik in PLIKI_TURBO:
+            raise _blad(
+                w.nazwa,
+                f"PLIKI_GLOWNE: „{plik}” to nie nazwa pliku (np. llms.txt) "
+                f"albo plik Turbo ({', '.join(sorted(PLIKI_TURBO))})",
+            )
+        for inna in wczesniejsze:
+            if plik in inna.pliki_glowne:
+                raise _blad(
+                    w.nazwa, f"PLIKI_GLOWNE: „{plik}” ma już wtyczka {inna.nazwa}"
+                )
+    for rozszerzenie, (typ, _widok) in w.formaty_rekordu.items():
+        if not WZOR_ROZSZERZENIA.match(rozszerzenie) or "/" not in typ:
+            raise _blad(
+                w.nazwa,
+                f"FORMATY_REKORDU: „{rozszerzenie}” → {typ!r}: rozszerzenie "
+                "[a-z0-9]{1,8} i typ MIME (text/markdown)",
+            )
+        for inna in wczesniejsze:
+            if rozszerzenie in inna.formaty_rekordu:
+                raise _blad(
+                    w.nazwa,
+                    f"FORMATY_REKORDU: „{rozszerzenie}” ma już wtyczka {inna.nazwa}",
+                )
 
 
 def _wartosc(zmienna, tekst, domyslna):
@@ -216,15 +256,30 @@ def szablony_slotu(nazwa) -> list[str]:
 
 
 def adresy():
-    """Wzorce URL wtyczek, każda pod ``__turbo__/<nazwa>/``."""
+    """Wzorce URL wtyczek, każda pod ``__turbo__/<nazwa>/``, i ich PLIKI_GLOWNE."""
     from django.conf import settings
     from django.urls import include, path
+    from django.utils.module_loading import import_string
 
     wynik = []
     for w in settings.TURBO_WTYCZKI:
         if w.ma_adresy:
             wynik.append(path(f"__turbo__/{w.nazwa}/", include(f"{w.modul}.urls")))
+        for plik, widok in w.pliki_glowne.items():
+            wynik.append(path(plik, import_string(f"{w.modul}.{widok}")))
     return wynik
+
+
+def formaty_rekordu() -> dict[str, tuple[str, object]]:
+    """Rozszerzenie → (typ MIME, widok(request, identyfikator)) z FORMATY_REKORDU."""
+    from django.conf import settings
+    from django.utils.module_loading import import_string
+
+    return {
+        rozszerzenie: (typ, import_string(f"{w.modul}.{widok}"))
+        for w in settings.TURBO_WTYCZKI
+        for rozszerzenie, (typ, widok) in w.formaty_rekordu.items()
+    }
 
 
 # --- API dla wtyczek ------------------------------------------------------------

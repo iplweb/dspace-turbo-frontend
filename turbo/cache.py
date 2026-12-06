@@ -27,6 +27,9 @@ def cache_strony(odcisk, *, ttl, max_age=60):
                 return widok(request, *args, **kwargs)
             surowy = "|".join(
                 (
+                    # Ten sam adres bywa obsłużony różnymi widokami (rekord
+                    # w HTML i w formacie wtyczki po nagłówku Accept).
+                    f"{widok.__module__}.{widok.__qualname__}",
                     request.get_full_path(),
                     request.LANGUAGE_CODE,
                     request.headers.get("HX-Request", ""),
