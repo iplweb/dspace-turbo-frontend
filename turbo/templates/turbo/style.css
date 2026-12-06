@@ -89,6 +89,11 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .naglowek .podpowiedzi{min-width:min(34rem,92vw)}
 /* Zbiory, kolekcje, słowniki, statystyki, wersje, strony informacyjne. */
 .tresc-html{max-width:46rem}.tresc-html img{max-width:100%;height:auto}
+/* Strony /info/*: typografia jak w Angularze (Bootstrap z _bootstrap_variables.scss DSpace'a: tekst 1rem/1,5, nagłówki 500, h1 2,125rem … h6 1rem), na całą szerokość treści. */
+.info.tresc-html{max-width:none;font-size:1rem;line-height:1.5}
+.info :is(h1,h2,h3,h4,h5,h6){font-family:var(--czcionka-naglowkow);font-weight:500;line-height:1.2;text-transform:none;letter-spacing:normal;color:inherit;margin:0 0 .5rem}
+.info h1{font-size:2.125rem}.info h2{font-size:1.75rem}.info h3{font-size:1.5rem}.info h4{font-size:1.25rem}.info h5{font-size:1.125rem}.info h6{font-size:1rem}
+.info :is(p,ol,ul,dl){margin:0 0 1rem}.info :is(ol,ul){padding-left:2rem}.info li :is(ol,ul){margin-bottom:0}
 .kontener-naglowek{border-bottom:1px solid var(--linia);padding-bottom:1rem;margin-bottom:1rem}
 .logo-kontenera{max-width:14rem;max-height:8rem;display:block;margin:.5rem 0}
 .zakladki{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:0 0 1.2rem;font-size:.95rem}
