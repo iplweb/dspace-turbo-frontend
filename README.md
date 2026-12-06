@@ -165,6 +165,58 @@ a function. All built-in plugins are off by default:
 
 `docs/plugins.md`.
 
+## Where Turbo differs, and what it does its own way
+
+Two lists to keep up to date. Add to them in the same commit as the change.
+
+**1. Deliberate differences.** What an anonymous visitor gets differently from
+dspace-angular, on purpose. The full list with reasons is
+[`docs/differences.md`](docs/differences.md); a difference that is not there
+is a bug. The main ones:
+
+- withdrawn items answer HTTP 410, unknown addresses a real 404;
+- a file is listed and served only when the anonymous user may read both the
+  bitstream and its bundle (REST checks only the bitstream on download);
+- no Bootstrap and no Angular custom CSS: Turbo's own stylesheet, driven by
+  the same appearance settings;
+- no accounts: forms (feedback, accessibility settings, the end-user
+  agreement checkbox), login and everything that writes stay in the panel;
+- Turbo's own cookie banner (`zgoda_cookies` plugin) instead of Angular's;
+- Speculation Rules: pages rendered ahead of time count as a view only when
+  the reader opens them.
+
+**2. DSpace logic Turbo reimplements.** Turbo reads DSpace's database and Solr
+directly, so in these places it repeats decisions that DSpace (or
+dspace-angular, or the dspace-iplweb frontend) makes in its own code. **When
+upgrading DSpace, check what changed in the right-hand column and update the
+Turbo module.** The test in the last column compares Turbo with the running
+DSpace and should catch most changes, but only on the demo data.
+
+| What | Turbo | Mirrors in DSpace / Angular | Safety net |
+|---|---|---|---|
+| Who may see an item, a file, a community | `turbo/widocznosc.py` | `AuthorizeServiceImpl`, resource policies, withdrawn and discoverable flags, embargo dates | `test_widocznosc_sql.py`, `test_parytet_rest.py` |
+| Metadata an anonymous user gets, and its order | `turbo/metadane.py` | `ItemConverter` → `MetadataSecurityServiceImpl` → `MetadataConverter`, language filter | `test_parytet_rest.py` |
+| Item page data, files, relations | `turbo/rekord.py` | REST item, bundles, bitstreams, relationships | `test_parytet_rest.py`, `test_widoki.py` |
+| Fields shown per entity type | `turbo/uklad.py` | Angular item type templates (publication, person, org-unit, project, journal…) | `test_uklady.py` |
+| Search, facets, sort, browse indexes | `turbo/solr.py`, `views_szukaj.py` | `SolrServiceImpl`, discovery configuration, `bi_*` browse fields | `test_szukaj.py` |
+| Community and collection tree | `turbo/kontenery.py` | `CommunityCollectionLinkRepository`, `findAllTop` | `test_kontenery.py` |
+| Usage statistics reports | `turbo/statystyki.py` | `UsageReportUtils`, `StatisticsDataVisits`, `SolrLoggerServiceImpl` | `test_statystyki.py` |
+| Controlled vocabulary browse | `turbo/slowniki.py` | vocabulary REST, Angular's filter format (`::`) | `test_slowniki_info.py` |
+| Handle server | `turbo/management/commands/serwer_handle.py` | CNRI handle server + DSpace handle plugin | `test_handle_parytet.py`, `test_handle_protokol.py` |
+| Google Scholar meta tags | `turbo/scholar.py` | Angular `HeadTagService` | `test_widoki.py` |
+| Interface language choice | `turbo/jezyk.py` | Angular `LocaleService`, `dsLanguage` cookie | `test_jezyk.py` |
+| Labels (facets, sort, browse, menus) | `turbo/angular_labels.py` (generated) | Angular `en.json5` / `<lang>.json5` | `test_tlumaczenia.py`, `test_i18n.py` |
+| Header menu | `turbo/menu.py` | Angular public menu (DSpace 10) | `test_uklady.py` |
+| Appearance: colours, presets, layouts | `turbo/wyglad/` | dspace-iplweb `engine/` (`render.ts`, `color.ts`, `palette.ts`, `theme.model.ts`, `validate.ts`) | `test_wyglad.py` (vectors exported from the engine) |
+| News | `turbo/aktualnosci.py` | dspace-iplweb `news.model.ts`, `dspace.cms.news` | `test_aktualnosci.py` |
+| Logo, favicon, banner | `turbo/branding.py` | dspace-iplweb site directory rules (`docs/site.md`) | `test_uklady.py` |
+| Page cache invalidation | `turbo/cache.py` | which DSpace columns change on edit (`last_modified` etc.) | `test_widoki.py` (`test_cache_strony`) |
+| Database schema as a whole | all SQL | DSpace's Flyway migrations: table and column names Turbo queries | the whole suite |
+
+Turbo still asks DSpace REST for file downloads, view events, the system-wide
+alert and (until it is built from the database) Signposting headers; those
+follow DSpace automatically.
+
 ## How it works
 
 - **Stack:** Django 5.2, gunicorn and psycopg 3. Turbo has no ORM migrations
