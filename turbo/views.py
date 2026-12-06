@@ -331,7 +331,8 @@ def robots(request):
 
 
 def strona_glowna(request):
-    return HttpResponseRedirect("/home")
+    # 301 jak w specyfikacji (rozdz. 4) i w Angularze.
+    return HttpResponsePermanentRedirect("/home")
 
 
 def _odcisk_glownej(request, *args, **kwargs):
