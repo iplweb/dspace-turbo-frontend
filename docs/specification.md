@@ -70,7 +70,11 @@ Angular moves to the `panel.<domain>` subdomain.
   on with a **302 to `panel.<domain>` with the same path and query string**.
   List in chapter 4.
 - Backend: `rest.cors.allowed-origins` must include `panel.<domain>`.
-  Angular gets `ui.url`/`rest.baseUrl` pointing at the new subdomain.
+  Angular gets `ui.url` pointing at the panel subdomain, but `rest.baseUrl`
+  stays at the main domain (`https://<domain>/server`): the backend builds its
+  HAL links from `dspace.server.url`, so the REST API cannot move with the
+  panel. CORS is all the panel needs (checked on a test server: a wrong
+  password at the panel's login gives 401, not a CSRF 403).
   **[to verify]**: whether anything else in the backend uses `dspace.ui.url`
   to send a logged-in user back (e.g. a Shibboleth/ORCID redirect after
   login). If so, we send those paths to the panel too.
