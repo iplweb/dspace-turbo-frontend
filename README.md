@@ -209,11 +209,16 @@ DSpace and should catch most changes, but only on the demo data.
 | News | `turbo/aktualnosci.py` | dspace-iplweb `news.model.ts`, `dspace.cms.news` | `test_aktualnosci.py` |
 | Logo, favicon, banner | `turbo/branding.py` | dspace-iplweb site directory rules (`docs/site.md`) | `test_uklady.py` |
 | Signposting `Link` header of item pages | `turbo/signposting.py` | DSpace's item signposting processors and `signposting.cfg` (`TURBO_SIGNPOSTING=rest` falls back to REST) | `test_signposting.py` (every item vs REST) |
+| Signposting linksets: `/signposting/links/<uuid>`, `/signposting/linksets/<uuid>`, `/signposting/linksets/<uuid>/json` | `turbo/signposting.py`, `turbo/views_signposting.py` | `LinksetRestController`, `LinksetServiceImpl`, item/bitstream/metadata processors, `LinksetRestMessageConverter`, `BitstreamMetadataReadPermissionEvaluatorPlugin`, `FrontendUrlService` | `test_signposting_trasy.py` (every item, all three endpoints vs REST) |
 | Page cache invalidation | `turbo/cache.py` | which DSpace columns change on edit (`last_modified` etc.) | `test_widoki.py` (`test_cache_strony`) |
 | Database schema as a whole | all SQL | DSpace's Flyway migrations: table and column names Turbo queries | the whole suite |
 
 Turbo still asks DSpace REST for file downloads, view events and the
-system-wide alert; those follow DSpace automatically.
+system-wide alert; those follow DSpace automatically. The rest of
+`/signposting/*` is forwarded to REST unchanged, as Angular's SSR proxy
+does: `describedby` (DataCite crosswalk), links of bitstreams, and every
+item Turbo does not build links for (non-public, withdrawn,
+non-discoverable), so the status is always DSpace's.
 
 ## How it works
 

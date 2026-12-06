@@ -1,3 +1,6 @@
+import re
+
+from django.conf import settings
 from django.urls import path, re_path
 
 from turbo import (
@@ -8,6 +11,7 @@ from turbo import (
     views_aktualnosci,
     views_info,
     views_kontenery,
+    views_signposting,
     views_statystyki,
     views_szukaj,
     views_wyglad,
@@ -24,6 +28,10 @@ DO_PANELU = (
     "|review-account|email-confirmation|request-a-copy|reload"
     "|communities|collections|community-list|info|statistics"
 )
+
+# Signposting pod adresem interfejsu (turbo/views_signposting.py).
+SIGNPOSTING = re.escape(settings.DSPACE_SIGNPOSTING_PATH)
+UUID = r"(?P<uuid>[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"
 
 
 def _kontenery(rodzaj):
@@ -140,5 +148,10 @@ urlpatterns = [
         "bitstream/<str:prefiks>/<str:sufiks>/<int:sekwencja>/<path:nazwa>",
         views.plik_stary_sekwencja,
     ),
+    # Signposting: zestawy linków z bazy, reszta (describedby, pliki) z REST-u.
+    re_path(rf"^{SIGNPOSTING}/links/{UUID}$", views_signposting.linki),
+    re_path(rf"^{SIGNPOSTING}/linksets/{UUID}$", views_signposting.zestaw),
+    re_path(rf"^{SIGNPOSTING}/linksets/{UUID}/json$", views_signposting.zestaw_json),
+    re_path(rf"^{SIGNPOSTING}(?:/.*)?$", views_signposting.do_rest),
     re_path(rf"^({DO_PANELU})(/.*)?$", views.do_panelu),
 ]

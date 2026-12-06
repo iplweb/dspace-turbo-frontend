@@ -55,7 +55,9 @@ server stay unchanged.
 - **DSpace REST** only for two things: the redirect to file content and
   registering views (`viewevents`). Never for rendering a page. Signposting
   used REST until 2026-12-06; it is now built from the database (below),
-  with REST kept as a fallback (`TURBO_SIGNPOSTING=rest`).
+  with REST kept as a fallback (`TURBO_SIGNPOSTING=rest`). Under
+  `/signposting/*` Turbo also acts as a proxy to REST for what it does not
+  build itself (`describedby`, bitstreams, non-public items; below).
 - **HTMX** (~14 KB gz) and one CSS file. No bundler, no Node at runtime.
 - Cache: Redis, or `LocMemCache` to start with (see chapter 9).
 
@@ -277,8 +279,9 @@ The `read` field is checked: values `g<group uuid>` and `e<person uuid>`.
   - metadata are read like `ItemService` does (all languages, no
     `metadata.hide`, no `security_level`), not from the reader's filtered
     metadata;
-  - a non-discoverable item gets no header (DSpace answers 403); withdrawn
-    and restricted items never reach this code.
+  - a non-discoverable item gets no header (DSpace answers 401 to an
+    anonymous reader, 403 to a logged-in one); withdrawn and restricted
+    items never reach this code.
 
   Settings: `TURBO_SIGNPOSTING` = `baza` (default), `rest` (ask DSpace, for
   comparison or a customised `signposting.xml`) or `0` (DSpace has
@@ -289,10 +292,50 @@ The `read` field is checked: values `g<group uuid>` and `e<person uuid>`.
   with REST: `tests/test_signposting.py` (every item in the database).
 
   The `linkset` and `describedby` links point to
-  `{dspace.ui.url}/signposting/...`. Angular's SSR server proxies these paths
-  to REST; Turbo has no such route yet (404), so when Turbo takes the main
-  domain, Caddy must send `/signposting/*` to the backend
-  (**[to do]**, see `TODO.md`).
+  `{dspace.ui.url}/signposting/...`. Angular's SSR server proxies every
+  `/signposting**` path unchanged to `/server/signposting/...` (`server.ts`,
+  `createProxyMiddleware`), so headers and status come from REST. Turbo
+  serves the same paths itself (`turbo/views_signposting.py`):
+  - **built from the database** (one SQL query, `signposting.SQL_ZESTAWU`),
+    only for an item that is public (`StanRekordu.PUBLICZNY`) and
+    discoverable, and only when `Accept` allows the type Turbo produces:
+    - `links/<uuid>` — `application/json`, the list of `TypedLinkRest`
+      (the same links as the header, plus `uniqueType`; empty values left
+      out as Jackson's `NON_EMPTY` does);
+    - `linksets/<uuid>` — `application/linkset` (`LinksetRestMessageConverter`);
+    - `linksets/<uuid>/json` — `application/linkset+json` (`LinksetRest`).
+    The linksets follow `createLinksetNodesForMultipleLinksets`: the item
+    set (all item processors, **without** the bitstream limit), one set per
+    ORIGINAL bitstream whose metadata the anonymous reader may see
+    (`metadataReadPermissionOnBitstream`: deleted, READ on the bitstream, or
+    READ on its bundle — embargoed files in a public bundle count; an item
+    with a bitstream in several bundles goes to REST, because DSpace checks
+    the "first" bundle in an order the database does not fix) with `linkset`,
+    `collection` (the item page, `text/html`) and `type` (bitstream
+    `dc.type`), and the metadata set (`describes`, anchored at the
+    describedby address). The anchor of the item is
+    `FrontendUrlService.generateUrl`: `/entities/<type>/<uuid>` from the
+    first `dspace.entity.type` (DSpace reads it from Solr), otherwise
+    `/items/<uuid>`; never a custom URL. Bodies, `Content-Type`
+    (`...;charset=UTF-8`) and `Cache-Control`/`Pragma`/`Expires` are the
+    same as REST's, byte for byte on the demo;
+  - **forwarded to REST** (anonymous `GET`/`HEAD`, the reader's `Accept`
+    and query string, no cookies; status, `Content-Type`, caching headers,
+    `Content-Language`, `Content-Disposition`, `ETag`, `Last-Modified` and
+    `Allow` streamed back, `Set-Cookie` dropped; REST unreachable = 502):
+    `describedby/<uuid>` (the DataCite crosswalk would have to be copied),
+    `links/<uuid of a bitstream>` (bitstream processors; rare), every item
+    Turbo does not build (non-public, withdrawn, non-discoverable, in
+    submission — DSpace decides the status, 401 for anonymous readers),
+    unknown UUIDs (404), malformed paths, `/signposting` itself (405) and
+    other `Accept` values (406, or `application/hal+json` for `links`).
+  `TURBO_SIGNPOSTING=rest` or `0` forwards everything. Other methods than
+  `GET`/`HEAD` are forwarded too, so DSpace answers them as before (403 for
+  `POST`, missing XSRF token). Requests with an `Origin` header (a browser on
+  another domain) go to REST as well, so CORS headers follow DSpace's
+  `rest.cors.allowed-origins`. Parity with REST: `tests/test_signposting_trasy.py` (every
+  item in the database, all three built endpoints; forwarding tests for
+  describedby, bitstreams and errors).
 - Thumbnails: a file from the assetstore mounted read-only in the turbo
   container (path from `internal_id`; **[to verify]** the assetstore directory
   layout in DSpace 10). With S3 (`assetstore.s3.enabled`), fall back to REST.

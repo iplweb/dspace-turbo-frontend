@@ -129,6 +129,30 @@ def stan_pliku_sql(b):
     """
 
 
+def metadane_pliku_sql(b):
+    """Warunek SQL: anonim widzi metadane pliku rekordu, który sam może czytać.
+
+    ``BitstreamMetadataReadPermissionEvaluatorPlugin
+    .metadataReadPermissionOnBitstream`` DSpace'a 10 (zestawy linków
+    Signpostingu): plik usunięty, READ na pliku albo — przy READ na rekordzie —
+    READ na pierwszym pakiecie pliku. Plik pod embargiem w publicznym pakiecie
+    przechodzi. Gdy plik leży w kilku pakietach, wymaga READ na każdym
+    (DSpace bierze „pierwszy”, którego kolejności baza nie wyznacza) — ale
+    widoki Signpostingu takie rekordy i tak oddają REST-owi
+    (``signposting.plik_w_kilku_pakietach``), więc odpowiedź jest z DSpace'a.
+    Wywołujący odpowiada za READ na rekordzie (StanRekordu.PUBLICZNY).
+    """
+    return f"""
+        ({b}.deleted
+         or {_polityka_read(f"{b}.uuid")}
+         or (exists (select 1 from bundle2bitstream bb
+                      where bb.bitstream_id = {b}.uuid)
+             and not exists (select 1 from bundle2bitstream bb
+                              where bb.bitstream_id = {b}.uuid
+                                and not {_polityka_read("bb.bundle_id")})))
+    """
+
+
 def embargo_pliku_sql(b):
     """Wyrażenie SQL: najwcześniejsza przyszła data READ dla anonima."""
     return f"""
