@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:11+0100\n"
+"POT-Creation-Date: 2026-12-06 23:21+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -1292,10 +1292,6 @@ msgstr "Aktualności"
 msgctxt "tabs"
 msgid "Views"
 msgstr "Widoki"
-
-#: turbo/templates/turbo/lista_zbiorow.html:5
-msgid "All communities in the repository and their collections."
-msgstr "Wszystkie zbiory w repozytorium i ich kolekcje."
 
 #: turbo/templates/turbo/rekord.html:19
 #, python-format

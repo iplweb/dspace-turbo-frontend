@@ -164,7 +164,10 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .zakladki a{text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
 .zakladki [aria-current]{color:var(--tekst);border-bottom-color:var(--wypelnienie);font-weight:650}
 .lista-zbiorow{list-style:none;padding-left:0}.lista-zbiorow .lista-zbiorow{padding-left:1.4rem}
-.lista-zbiorow li{padding:.3rem 0}.lista-zbiorow p{margin:.1rem 0 0}.lista-zbiorow summary p{margin-left:1.1rem}
+.lista-zbiorow li{padding:.3rem 0}
+/* Drzewo zbiorów jak community-list w Angularze: nazwy klasy .lead (1,25rem, 300), plakietka obok. */
+.lista-zbiorow :is(li>a,summary>a){font-size:1.25rem;font-weight:300;line-height:1.5}
+.lista-zbiorow .plakietka{margin-left:.375rem}.lista-zbiorow p{margin:.1rem 0 0}.lista-zbiorow summary p{margin-left:1.1rem}
 .lista-zbiorow summary,.drzewo summary{cursor:pointer}
 .drzewo ul{list-style:none;padding-left:1.4rem}.drzewo>ul{padding-left:0}.drzewo li{padding:.15rem 0}
 .drzewo button{margin-top:1rem}
