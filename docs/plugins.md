@@ -470,8 +470,8 @@ analytics. To load it for everybody at once (better for the people who need
 it, if the widget sets no cookies and your data protection officer agrees):
 `TURBO_DOSTEPNOSC_BEZ_ZGODY=1`; then `zgoda_cookies` is not required.
 
-Turbo's own pages aim at WCAG 2.1 AA without any widget; a widget is an
-extra, not a replacement.
+A widget does not make pages accessible by itself; it only adds tools for
+the visitor.
 
 ## `cytowania`: citation export
 

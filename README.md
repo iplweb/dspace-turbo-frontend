@@ -144,8 +144,23 @@ TURBO_WTYCZKI=cytowania,/etc/turbo/wtyczki # plus everything in that directory
 ```
 
 Plugins fill named slots in the pages (item page actions, `<head>`, home page,
-footer), add URLs under `/__turbo__/<name>/`, and read items only through
-Turbo's visibility rules. A theme changes the look; a plugin adds a function.
+search results, footer), add URLs under `/__turbo__/<name>/`, and read items
+only through Turbo's visibility rules. A theme changes the look; a plugin adds
+a function. All built-in plugins are off by default:
+
+| Plugin | What |
+|---|---|
+| `cytowania` | "Cite": APA, MLA, Chicago, Harvard, Vancouver, IEEE, BibTeX, RIS |
+| `dane_strukturalne` | schema.org JSON-LD on item pages |
+| `podglad_pdf` | PDF preview, pdf.js loaded on click |
+| `kanaly` | Atom/RSS feeds, export of search results (BibTeX, RIS, CSV) |
+| `dla_ai` | `/llms.txt`, items in Markdown |
+| `orcid` | ORCID iD next to authors |
+| `zgoda_cookies` | cookie consent; needed by the plugins below |
+| `analityka` | Matomo, GA4 or Plausible after consent |
+| `metryki` | Dimensions, Altmetric, PlumX badges after consent |
+| `dostepnosc` | an external accessibility widget after consent |
+
 `docs/plugins.md`.
 
 ## How it works
@@ -240,7 +255,7 @@ server sends an empty 1 KB shell), so they are not in the throughput table.
 - `docs/specification.md`: the specification (URL map, visibility rules,
   cache, deployment, phases).
 - `docs/themes.md`: themes.
-- `docs/plugins.md`: plugins, slots, the `cytowania` citation export.
+- `docs/plugins.md`: plugins, slots, and each built-in plugin.
 - `deploy/README.md`: installing with systemd or Docker Compose.
 - `docs/handle-server.md`: the handle server.
 - `docs/postgresql-profile.md`: the PostgreSQL profile and the indexes in
