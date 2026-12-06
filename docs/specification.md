@@ -52,9 +52,10 @@ server stay unchanged.
   UDS), so Solr listens on both. We do this after measuring (`TODO.md`): the
   gain is tens of microseconds per query, against a Solr query that takes
   milliseconds.
-- **DSpace REST** only for three things: the redirect to file content,
-  registering views (`viewevents`) and Signposting. Never for rendering a
-  page.
+- **DSpace REST** only for two things: the redirect to file content and
+  registering views (`viewevents`). Never for rendering a page. Signposting
+  used REST until 2026-12-06; it is now built from the database (below),
+  with REST kept as a fallback (`TURBO_SIGNPOSTING=rest`).
 - **HTMX** (~14 KB gz) and one CSS file. No bundler, no Node at runtime.
 - Cache: Redis, or `LocMemCache` to start with (see chapter 9).
 
@@ -240,8 +241,48 @@ The `read` field is checked: values `g<group uuid>` and `e<person uuid>`.
 - **Google Scholar:** `citation_title`, `citation_author`,
   `citation_publication_date`, `citation_pdf_url`, `citation_doi`, etc.,
   mapped as in Angular (`HeadTagService`).
-- **Signposting:** `Link` headers from `/server/signposting/links/<uuid>`,
-  cached together with the page.
+- **Signposting:** the `Link` header of item pages, cached together with
+  the page. `turbo/signposting.py` builds it from the database with one SQL
+  query, the same way DSpace 10 builds `/server/signposting/links/<uuid>`
+  (`LinksetServiceImpl`, the item processors from
+  `config/spring/rest/signposting.xml`):
+  - processors run in the order of their class names, so the order is fixed:
+    `author`, `item`, `describedby`, `cite-as`, `license`, `linkset`, `type`;
+  - `author`: ORCID (`person.identifier.orcid`, `http://orcid.org/{0}`) of
+    the *first* `relation.isAuthorOfPublication` only; DSpace does not check
+    whether that Person is public, and neither does Turbo;
+  - `item`: every bitstream in the ORIGINAL bundles with its MIME type,
+    **including embargoed and restricted ones** (DSpace does not check access
+    here; the download itself is still checked);
+  - `cite-as`: first `dc.identifier.uri` (a DOI only if it is in that field);
+  - `license`: first `dc.rights.uri` (`cc.license.uri`); the `license_url`
+    bitstream of the CC-LICENSE bundle is read by DSpace only when
+    `cc.license.uri` is empty, which Turbo does not support;
+  - `type`: `schema.org/AboutPage` plus `dc.type` mapped by
+    `mapConverter-dspace-to-schema-org-uri.properties` (built in;
+    `DSPACE_SIGNPOSTING_TYPE_MAP` for a custom file), unknown =
+    `CreativeWork`;
+  - with `signposting.item.bitstreams.limit` (10) or more ORIGINAL bitstreams
+    only the two `linkset` links are sent;
+  - metadata are read like `ItemService` does (all languages, no
+    `metadata.hide`, no `security_level`), not from the reader's filtered
+    metadata;
+  - a non-discoverable item gets no header (DSpace answers 403); withdrawn
+    and restricted items never reach this code.
+
+  Settings: `TURBO_SIGNPOSTING` = `baza` (default), `rest` (ask DSpace, for
+  comparison or a customised `signposting.xml`) or `0` (DSpace has
+  `signposting.enabled = false`); `DSPACE_SIGNPOSTING_PATH`,
+  `DSPACE_SIGNPOSTING_ITEM_BITSTREAMS_LIMIT`,
+  `DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME_TYPE`,
+  `DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE` mirror `signposting.cfg`. Parity
+  with REST: `tests/test_signposting.py` (every item in the database).
+
+  The `linkset` and `describedby` links point to
+  `{dspace.ui.url}/signposting/...`. Angular's SSR server proxies these paths
+  to REST; Turbo has no such route yet (404), so when Turbo takes the main
+  domain, Caddy must send `/signposting/*` to the backend
+  (**[to do]**, see `TODO.md`).
 - Thumbnails: a file from the assetstore mounted read-only in the turbo
   container (path from `internal_id`; **[to verify]** the assetstore directory
   layout in DSpace 10). With S3 (`assetstore.s3.enabled`), fall back to REST.

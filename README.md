@@ -141,7 +141,9 @@ system-wide alert banner.
   the compose overlay it connects over a Unix socket only.
 - **Search and browse:** Turbo queries DSpace's Solr `search` core with the
   same discovery configuration as DSpace. It uses the REST API only for file
-  downloads, view statistics and Signposting headers.
+  downloads and view statistics. Signposting `Link` headers are built from
+  the database, identical to DSpace's (`TURBO_SIGNPOSTING=rest` asks REST
+  instead).
 - **Cache:** Turbo caches whole pages. Each cache key goes stale by itself
   when an item changes or an embargo ends. In production, use Redis
   (`TURBO_CACHE_URL`), so that all workers share one cache.
