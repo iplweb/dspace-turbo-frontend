@@ -24,7 +24,16 @@ come from the same appearance settings as the Angular frontend.
 | ![Search results with facets, "university" preset](docs/images/search-university.webp) | ![Item page, the original DSpace look](docs/images/item-dspace.webp) |
 | Search with facets, `university` | Item page, `dspace` |
 
-The banner photo is the default one shipped with dspace-angular.
+On a phone, with the system-wide alert from the admin panel and the menu open:
+
+<p>
+<img src="docs/images/phone-home-university.webp" width="260" alt="Home page on a phone, university preset, with a system-wide alert">
+<img src="docs/images/phone-menu-university.webp" width="260" alt="The same page with the mobile menu open">
+</p>
+
+The banner photo is the default one shipped with dspace-angular. Turbo serves
+it in sizes from 640 to 2560 px (WebP and JPEG), so a phone downloads about
+230 KB instead of the 6 MB original.
 
 ## Why
 
@@ -119,8 +128,9 @@ enough to audit:
 
 Public pages Turbo serves itself also include community and collection pages,
 usage statistics, version history, hierarchical (vocabulary) browse and the
-privacy and end-user agreement pages. Not ported yet: the item page layouts
-other than the classic one, the mega menu and the system-wide alert banner.
+privacy and end-user agreement pages, all five item page layouts (classic,
+wide, reversed, reading, hero), the menu with its mega menu variant and the
+system-wide alert banner.
 
 ## How it works
 
