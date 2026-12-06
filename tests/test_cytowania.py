@@ -6,6 +6,7 @@ import re
 import pytest
 from django.conf import settings
 from django.test import Client, override_settings
+from django.utils import translation
 
 from tests.test_wtyczki import USTAWIENIA, _publiczny_rekord, wlaczone
 from turbo import wtyczki
@@ -157,6 +158,50 @@ def test_polskie_typy_i_prace_dyplomowe(dc_type, typ):
     assert C.typ_csl(rekord(dc_title="x", dc_type=dc_type)) == typ
 
 
+# Wszystkie wartości dc.type z zarchiwizowanych rekordów WSB-NLU (grudzień 2026).
+@pytest.mark.parametrize(
+    "dc_type, typ, rodzaj_pl",
+    [
+        ("masterThesis", "thesis", "Praca magisterska"),
+        ("masterTheses", "thesis", "Praca magisterska"),
+        ("MasterThesis", "thesis", "Praca magisterska"),
+        ("bachelorThesis", "thesis", "Praca licencjacka lub inżynierska"),
+        ("doctoralThesis", "thesis", "Rozprawa doktorska"),
+        ("praca dok.", "thesis", "Rozprawa doktorska"),
+        ("article", "article-journal", None),
+        ("Article", "article-journal", None),
+        ("bookPart", "chapter", None),
+        ("Book chapter", "chapter", None),
+        ("book", "book", None),
+        ("Book", "book", None),
+        ("presentation", "speech", None),
+        ("conferenceObject", "paper-conference", None),
+        ("contributionToPeriodical", "article-magazine", None),
+        ("review", "review", None),
+        ("report", "report", None),
+        ("video", "motion_picture", None),
+        ("other", "document", None),
+        ("Other", "document", None),
+        ("others", "document", None),
+    ],
+)
+def test_typy_wsb(dc_type, typ, rodzaj_pl):
+    r = rekord(dc_title="x", dc_type=dc_type)
+    assert C.typ_csl(r) == typ
+    from tests.test_wtyczki import wlaczone  # tłumaczenia wtyczki
+
+    with wlaczone("cytowania"), translation.override("pl"):
+        d = C.rekord_csl(r)
+        assert d.get("genre") == rodzaj_pl
+        for s in F.style():  # każdy typ daje cytowanie we wszystkich stylach
+            assert F.cytowanie(d, s, "pl"), (dc_type, s.klucz)
+
+
+def test_bibtex_rozprawa_doktorska_wsb():
+    d = C.rekord_csl(rekord(dc_title="x", dc_type="praca dok."))
+    assert F.bibtex(d, "praca dok.").startswith("@phdthesis")
+
+
 def test_praca_licencjacka_z_uczelnia_i_rodzajem():
     r = rekord(
         dc_title="Zarządzanie projektem",
@@ -263,7 +308,10 @@ def test_braki_jak_w_forku():
     ],
 )
 def test_style(rek, klucz, jezyk, oczekiwane):
-    assert tekst(F.cytowanie(C.rekord_csl(rek), styl(klucz), jezyk)) == oczekiwane
+    # Rodzaj pracy w rekord_csl jest w języku strony, jak w widoku.
+    with translation.override(jezyk):
+        wynik = tekst(F.cytowanie(C.rekord_csl(rek), styl(klucz), jezyk))
+    assert wynik == oczekiwane
 
 
 def test_wszystkie_style_daja_tekst_bez_numeru():

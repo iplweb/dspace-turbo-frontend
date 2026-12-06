@@ -146,6 +146,7 @@ TYPY_BIBTEX = {
     "paper-conference": "inproceedings",
     "report": "techreport",
     "thesis": "mastersthesis",
+    "article-magazine": "article",
 }
 
 
@@ -174,7 +175,7 @@ def _klucz(csl: dict) -> str:
 
 def bibtex(csl: dict, typ_dc: str = "") -> str:
     typ = TYPY_BIBTEX.get(csl["type"], "misc")
-    if typ == "mastersthesis" and re.search(r"doct|dokt|phd", typ_dc, re.IGNORECASE):
+    if typ == "mastersthesis" and re.search(r"doct|dok|phd", typ_dc, re.IGNORECASE):
         typ = "phdthesis"
     pola = []
 

@@ -9,6 +9,9 @@ z encji Person, gdy nie ma ich w dc.contributor.author.
 
 import re
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
+
 from turbo.rekord import ETYKIETY_RELACJI, Rekord
 
 # dc.type (małymi literami) → typ CSL. Etykiety jak w forku i w słowniku COAR
@@ -37,7 +40,28 @@ TYPY = {
     "conference proceedings": "book",
     "working paper": "article",
     "preprint": "article",
+    # Słownik DRIVER/OpenAIRE (info:eu-repo/semantics/...), camelCase;
+    # w TYPY małymi literami, bo wielkość liter w repozytoriach bywa różna.
+    "masterthesis": "thesis",
+    "mastertheses": "thesis",
+    "bachelorthesis": "thesis",
+    "doctoralthesis": "thesis",
+    "bookpart": "chapter",
+    "conferenceobject": "paper-conference",
+    "lecture": "speech",
+    "presentation": "speech",
+    "contributiontoperiodical": "article-magazine",
+    "review": "review",
+    "video": "motion_picture",
+    "other": "document",
+    "others": "document",
+    "annotation": "document",
+    "patent": "patent",
+    "workingpaper": "article",
+    "researchproposal": "report",
+    "studentthesis": "thesis",
     # Polskie etykiety (repozytoria uczelni, np. WSB-NLU).
+    "praca dok.": "thesis",
     "artykuł": "article-journal",
     "artykuł naukowy": "article-journal",
     "książka": "book",
@@ -110,12 +134,37 @@ def typ_csl(rekord: Rekord) -> str:
     return "article-journal" if rekord.typ == "Publication" else "document"
 
 
+# Rodzaj pracy dyplomowej po kodzie (DRIVER, COAR, etykiety angielskie):
+# nazwa w języku strony. Inne etykiety („praca licencjacka”) idą jak są.
+RODZAJE = {
+    k: v
+    for v, klucze in (
+        (
+            gettext_noop("Master's thesis"),
+            ("masterthesis", "mastertheses", "master thesis", "c_bdcc"),
+        ),
+        (
+            gettext_noop("Bachelor's thesis"),
+            ("bachelorthesis", "bachelor thesis", "c_7a1f"),
+        ),
+        (
+            gettext_noop("Doctoral thesis"),
+            ("doctoralthesis", "doctoral thesis", "praca dok.", "c_db06"),
+        ),
+    )
+    for k in klucze
+}
+
+
 def rodzaj_pracy(rekord: Rekord) -> str | None:
-    """Rodzaj pracy dyplomowej do CSL ``genre`` („Praca licencjacka”): etykieta
-    z dc.type, gdy mówi więcej niż samo „thesis”."""
+    """Rodzaj pracy dyplomowej do CSL ``genre`` („Praca magisterska”):
+    z kodu typu przetłumaczony, z innej etykiety ona sama; nic dla „thesis”."""
     for tekst in rekord.wartosci("dc.type"):
         tekst = tekst.strip()
-        if not WZOR_COAR.search(tekst) and tekst.lower() not in ("thesis", "praca"):
+        klucz = m.group(1) if (m := WZOR_COAR.search(tekst)) else tekst.lower()
+        if klucz in RODZAJE:
+            return _(RODZAJE[klucz])
+        if not m and klucz not in ("thesis", "praca", "studentthesis"):
             return tekst[:1].upper() + tekst[1:]
     return None
 

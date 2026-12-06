@@ -260,9 +260,12 @@ BibTeX, RIS. Differences:
   not in the browser; responses are cached like the item page;
 - terms in the page language (the fork always used English);
 - the item type also from COAR resource types (URI or label in `dc.type`),
+  from the DRIVER/OpenAIRE vocabulary in any letter case (`masterThesis`,
+  `bachelorThesis`, `bookPart`, `conferenceObject`, `contributionToPeriodical`...),
   from Polish labels, and theses recognised by name ("praca licencjacka",
   "Bachelor's thesis", "rozprawa doktorska"...), with that name as the thesis
-  kind (`genre`) and the university as publisher (like
+  kind (`genre`, translated for the codes: "Master's thesis" is "Praca
+  magisterska" on a Polish page) and the university as publisher (like
   `citation_dissertation_institution` in the fork);
 - an unknown type is a generic document, not an article (Chicago printed
   "Preprint" for it);
