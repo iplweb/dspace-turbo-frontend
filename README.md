@@ -170,18 +170,16 @@ a function. All built-in plugins are off by default:
 Two lists to keep up to date. Add to them in the same commit as the change.
 
 **1. Deliberate differences.** What an anonymous visitor gets differently from
-dspace-angular, on purpose. The full list with reasons is
+dspace-angular in behaviour, on purpose (not implementation choices such as
+the stylesheet or the cookie banner, which can be swapped). The full list with reasons is
 [`docs/differences.md`](docs/differences.md); a difference that is not there
 is a bug. The main ones:
 
 - withdrawn items answer HTTP 410, unknown addresses a real 404;
 - a file is listed and served only when the anonymous user may read both the
   bitstream and its bundle (REST checks only the bitstream on download);
-- no Bootstrap and no Angular custom CSS: Turbo's own stylesheet, driven by
-  the same appearance settings;
 - no accounts: forms (feedback, accessibility settings, the end-user
   agreement checkbox), login and everything that writes stay in the panel;
-- Turbo's own cookie banner (`zgoda_cookies` plugin) instead of Angular's;
 - Speculation Rules: pages rendered ahead of time count as a view only when
   the reader opens them.
 
