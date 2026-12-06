@@ -1,0 +1,34 @@
+{
+  "preset": "dspace",
+  "name": "Akademia WSB-NLU",
+  "mode": "light",
+  "colors": {
+    "primary": "#0B335C",
+    "accent": "#B68E55",
+    "link": "#0B335C",
+    "background": "#ffffff",
+    "surface": "#F4F5F7",
+    "text": "#1E2A38",
+    "muted": "#5A6878",
+    "border": "#DCE1E7",
+    "headerBg": "#ffffff",
+    "headerText": "#0B335C",
+    "navBg": "#ffffff",
+    "navText": "#0B335C",
+    "footerBg": "#0E1D34",
+    "footerText": "#ffffff"
+  },
+  "scheme": {"default": "light", "toggle": false},
+  "typography": {"body": "system", "headings": "system", "headingWeight": 700},
+  "shape": {"radius": 6},
+  "layout": {"width": "standard"},
+  "header": {"variant": "classic", "logoHeight": 50, "accentBar": true},
+  "home": {
+    "banner": "split",
+    "order": ["banner", "news", "communities", "recent"],
+    "communities": "cards",
+    "recent": "list"
+  },
+  "item": {"layout": "classic"},
+  "footer": {"variant": "default"}
+}
