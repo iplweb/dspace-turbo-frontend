@@ -9,7 +9,7 @@ h1,h2,h3{color:var(--granat)}
 /* Nagłówek jak w Angularze: 90 px, logo poziome 50 px, złota linia 3 px. */
 .naglowek{border-bottom:3px solid var(--zloto)}
 .naglowek>div{min-height:calc(90px - 3px)}
-.naglowek .menu-pozycja{font-weight:500}
+.naglowek .menu-pozycja{font-weight:400}
 /* Baner (propozycja 2): jasna karta na zdjęciu z zaokrąglonymi rogami. */
 .akademia-hero{position:relative;min-height:500px;width:calc(100% - 2.5rem);max-width:calc(var(--szerokosc) - 2.5rem);margin:2.5rem auto 0}
 .akademia-hero .hero-zdjecie{position:absolute;top:0;right:0;width:64%;height:100%;border-radius:8px;overflow:hidden}
@@ -105,5 +105,8 @@ main a:hover,main a:focus-visible{color:#8C6A3B;text-decoration:underline}
 .uklad-rekordu h2{font-size:1.25rem;font-weight:500;text-transform:none;letter-spacing:0;color:#343a40}
 main h1{font-weight:500;color:#343a40}
 .glowna main h1{font-weight:700;color:var(--granat)}
-/* Plakietki z liczbą pozycji: panel WSB-NLU maluje bg-secondary jako #495057 (Bootstrap $gray-700), nie z ustawień wyglądu. */
-:root:where([data-bs-theme="light"]){--plakietka:#495057;--plakietka-tekst:#fff}
+/* Plakietki z liczbą pozycji: granat Akademii #0B335C (decyzja 06.12.2026; panel WSB-NLU ma ten sam kolor w motywie Angulara, rdzeń DSpace: szary #495057). */
+:root:where([data-bs-theme="light"]){--plakietka:#0B335C;--plakietka-tekst:#fff}
+@media (max-width:61.99rem){.naglowek .logo img{height:32px;width:auto}}
+/* Nagłówki filtrów wyszukiwania: kolor jak .h4 w panelu (#43515f), nie granat przycisków. */
+.faseta>summary{color:#43515f}
