@@ -6,7 +6,7 @@
 <div class="wynik-tresc">
 <span class="typ">{{ r.typ|plakietka_typu }}</span>
 <a class="wynik-tytul" href="{{ r.sciezka }}">{{ r.nazwa }}</a>
-{% if r.wydawca or r.data or r.autorzy %}<div class="wynik-meta" data-zwin="1" data-wiecej="{{ t_wiecej }}" data-mniej="{{ t_mniej }}">{% if r.wydawca or r.data %}({% if r.wydawca %}<span class="wynik-wydawca">{{ r.wydawca }}</span>{% endif %}{% if r.wydawca and r.data %}, {% endif %}{% if r.data %}<span class="wynik-data">{{ r.data }}</span>{% endif %}) {% endif %}{{ r.autorzy|join:"; " }}</div>{% endif %}
+{% if r.wydawca or r.data or r.autorzy %}<div class="wynik-meta">{% if r.wydawca or r.data %}({% if r.wydawca %}<span class="wynik-wydawca">{{ r.wydawca }}</span>{% endif %}{% if r.wydawca and r.data %}, {% endif %}{% if r.data %}<span class="wynik-data">{{ r.data }}</span>{% endif %}) {% endif %}{{ r.autorzy|join:"; " }}</div>{% endif %}
 {% if r.abstrakt %}<div class="skrot" data-zwin="3" data-wiecej="{{ t_wiecej }}" data-mniej="{{ t_mniej }}">{{ r.abstrakt }}</div>{% endif %}
 </div>
 </li>{% empty %}<li class="pusto">{% translate "Nothing found." %}</li>{% endfor %}
