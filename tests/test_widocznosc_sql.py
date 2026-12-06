@@ -178,6 +178,19 @@ def test_plik_bez_read(kursor_wlasciciela, plik):
     assert widocznosc_pliku(plik, kursor_wlasciciela).stan == StanPliku.ZASTRZEZONY
 
 
+def test_plik_w_pakiecie_bez_read(kursor_wlasciciela, plik):
+    """Pakiet ORIGINAL bez READ dla anonima (dane WSB): REST nie pokazuje
+    pakietu ani plików, Turbo też nie — mimo READ na samym pliku."""
+    kursor_wlasciciela.execute(
+        """
+        delete from resourcepolicy where action_id = 0 and dspace_object in (
+            select bundle_id from bundle2bitstream where bitstream_id = %s)
+        """,
+        (plik,),
+    )
+    assert widocznosc_pliku(plik, kursor_wlasciciela).stan == StanPliku.BRAK
+
+
 def test_usuniety_plik(kursor_wlasciciela, plik):
     kursor_wlasciciela.execute(
         "update bitstream set deleted = true where uuid = %s", (plik,)

@@ -142,9 +142,15 @@ on access.
 
 **An item is visible at its address** when:
 - `item.in_archive = true`,
-- `item.withdrawn = false` (withdrawn: a "withdrawn item" page with code 410,
-  no metadata except the title and handle; **[to verify]** what exactly
-  DSpace 10 shows to an anonymous user),
+- `item.withdrawn = false`. A withdrawn item gets a tombstone page with
+  **HTTP 410**, without metadata except the handle. Decision: DSpace 10 REST
+  returns a withdrawn item to an anonymous user with 200 (`withdrawn: true`),
+  and dspace-angular shows only the alert "This item has been withdrawn"
+  without metadata (`item-page.component.html`: the item is rendered only when
+  `!item.isWithdrawn` or for admins). Turbo shows the same content, but with
+  410 instead of 200: search engines drop the page instead of keeping an
+  empty one. The parity test accepts this pair (REST 200 with
+  `withdrawn: true`, Turbo "withdrawn").
 - there is a `resourcepolicy` with `dspace_object = item.uuid`, `action_id = 0`
   (READ), `epersongroup_id = <uuid of the Anonymous group>`,
   `start_date IS NULL OR start_date <= current_date`,
@@ -177,7 +183,12 @@ steps, and Turbo does the same, in this order:
    **displaces** the value from the database (phase 1, `TODO.md`).
 
 **Files:** a separate READ policy for Anonymous on the bitstream, with the same
-date conditions. A future `start_date` = embargo: we show the file with an
+date conditions, **and** READ for Anonymous on its bundle. REST lists to an
+anonymous user only the bundles it may read (a common setup: `ORIGINAL`
+without READ, `THUMBNAIL` with READ), so a file in an unreadable bundle does
+not exist for Turbo: not listed, not downloadable (REST itself checks only the
+bitstream's policy on download; Turbo is stricter on purpose and never serves
+a file the visitor cannot see on the list). A future `start_date` = embargo: we show the file with an
 "available from DATE" note and a link to request-a-copy in the panel. We show
 the `ORIGINAL` bundle. The thumbnail from `THUMBNAIL` only when the thumbnail
 itself has READ for Anonymous. `LICENSE`, `TEXT` and the rest are hidden. We
