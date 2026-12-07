@@ -110,9 +110,16 @@ dlaczego żądanie poszło do Pythona); z `.env` Turbo: `DSPACE_DB_*`,
 `DSPACE_REST_URL`, `TURBO_CACHE_URL` (`redis://`, `memcached://` z jednym
 serwerem).
 
+### Wdrożenie
+
+Usługa systemd `turbo-silnik` obok `turbo`, nginx kieruje strony do silnika:
+`deploy/README.md` („Rust engine in front of gunicorn”),
+`deploy/systemd/turbo-silnik.service`, `deploy/wdroz-silnik.sh HOST`.
+
 ### Parytet
 
 ```bash
+docker run -d --rm --name silnik-rust-redis -p 127.0.0.1:8360:6379 redis:7-alpine
 silnik-rust/stanowisko.sh atrapy                      # atrapy REST-u :8362/:8363
 silnik-rust/stanowisko.sh python-sam redis://127.0.0.1:8360/0 4   # Turbo samo :8352
 silnik-rust/stanowisko.sh python-za  redis://127.0.0.1:8360/0 4   # Turbo za silnikiem :8351

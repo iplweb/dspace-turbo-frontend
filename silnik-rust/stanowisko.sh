@@ -9,7 +9,7 @@
 #   silnik-rust/stanowisko.sh stop [nazwa]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-KATALOG=${KATALOG:-/tmp/claude-1000/s/116220275854/scratchpad/silnik-rust}
+KATALOG=${KATALOG:-${TMPDIR:-/tmp}/silnik-rust}
 mkdir -p "$KATALOG"
 REST_PRAWDZIWY=${REST_PRAWDZIWY:-http://localhost:8088/server}
 set -a; . ./.env; set +a

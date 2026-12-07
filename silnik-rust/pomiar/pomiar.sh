@@ -22,9 +22,12 @@ REDIS=redis://127.0.0.1:8360/0
 MC=memcached://127.0.0.1:8361
 STRONA=/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e
 ZESTAW=/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json
-ROBOT=/tmp/claude-1000/s/116220275854/scratchpad/robot
+export KATALOG=${KATALOG:-${TMPDIR:-/tmp}/silnik-rust}
+# Adresy dla bench/robot.py (adresy.txt) i jego wyniki (wyniki.tsv).
+ROBOT=${ROBOT:-$KATALOG/robot}
 FLUSH_REDIS="docker exec silnik-rust-redis redis-cli FLUSHALL >/dev/null"
-BLOKADA=/tmp/claude-1000/s/116220275854/scratchpad/pomiar.lock
+# Blokada wspólna z innymi pomiarami na tej maszynie (ab.sh, inne sesje).
+export BLOKADA=${BLOKADA:-${TMPDIR:-/tmp}/pomiar.lock}
 # Silnik: mała pula bazy (zapytania po 0,2 ms), żeby zostawić połączenia Pythonowi.
 export TURBO_SILNIK_POLACZENIA=4
 
@@ -50,7 +53,7 @@ workery() {  # ile workerów zmieści baza teraz (najwyżej nproc)
 }
 
 rss() {  # rss <nazwa pid-file> <etykieta>: RSS procesu i jego dzieci (MB)
-    local pid; pid=$(cat "/tmp/claude-1000/s/116220275854/scratchpad/silnik-rust/$1.pid")
+    local pid; pid=$(cat "$KATALOG/$1.pid")
     local r=0 s=0
     for p in $pid $(pgrep -P "$pid"); do
         r=$(( r + $(awk '/^VmRSS/ {print $2}' "/proc/$p/status") ))
@@ -70,7 +73,7 @@ robot() {  # robot <etykieta> <port> <oproznij|"">
     for c in 1 8 32; do
         cisza
         echo "load przed robotem: $(cut -d' ' -f1 /proc/loadavg)"
-        .venv/bin/python -I "$ROBOT/robot.py" "http://127.0.0.1:$2" --adresy "$ROBOT/adresy.txt" \
+        .venv/bin/python -I bench/robot.py "http://127.0.0.1:$2" --adresy "$ROBOT/adresy.txt" \
             --wspolbieznosc "$c" --przebiegi "${PRZEBIEGI:-5}" ${3:+--oproznij "$3"} \
             --etykieta "$1" --wyniki "$ROBOT/wyniki.tsv" | tail -1
         sleep 30
