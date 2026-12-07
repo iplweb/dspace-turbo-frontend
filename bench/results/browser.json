@@ -3,256 +3,256 @@
   "label": "Home page",
   "path": "/home",
   "frontend": "turbo",
-  "ms": 27,
+  "ms": 43,
   "ms_all": [
-   32,
-   27,
-   30,
-   26,
-   27
+   37,
+   50,
+   43,
+   38,
+   47
   ],
-  "requests": 42,
-  "kb": 94,
+  "requests": 13,
+  "kb": 74,
   "failed": 0
  },
  {
   "label": "Home page",
   "path": "/home",
   "frontend": "angular",
-  "ms": 443,
+  "ms": 396,
   "ms_all": [
-   443,
-   456,
-   434,
-   420,
-   844
+   394,
+   401,
+   396,
+   368,
+   422
   ],
   "requests": 56,
-  "kb": 1426,
+  "kb": 1348,
   "failed": 0
  },
  {
   "label": "Item page",
   "path": "/items/c319e900-e1b2-6f0a-cab8-efae74727fb1",
   "frontend": "turbo",
-  "ms": 23,
+  "ms": 47,
   "ms_all": [
-   22,
-   25,
-   23,
-   36,
-   22
+   49,
+   51,
+   45,
+   41,
+   47
   ],
   "requests": 4,
-  "kb": 62,
+  "kb": 73,
   "failed": 0
  },
  {
   "label": "Item page",
   "path": "/items/c319e900-e1b2-6f0a-cab8-efae74727fb1",
   "frontend": "angular",
-  "ms": 436,
+  "ms": 399,
   "ms_all": [
-   288,
-   868,
-   289,
-   439,
-   436
+   399,
+   417,
+   398,
+   1143,
+   383
   ],
-  "requests": 57,
-  "kb": 1278,
+  "requests": 58,
+  "kb": 1169,
   "failed": 0
  },
  {
   "label": "Person (190 publications)",
   "path": "/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794",
   "frontend": "turbo",
-  "ms": 24,
+  "ms": 43,
   "ms_all": [
-   23,
-   21,
-   25,
-   24,
-   27
+   43,
+   44,
+   46,
+   42,
+   41
   ],
   "requests": 2,
-  "kb": 57,
+  "kb": 68,
   "failed": 0
  },
  {
   "label": "Person (190 publications)",
   "path": "/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794",
   "frontend": "angular",
-  "ms": 392,
+  "ms": 476,
   "ms_all": [
-   430,
-   392,
-   376,
-   407,
-   388
+   380,
+   860,
+   476,
+   830,
+   445
   ],
   "requests": 86,
-  "kb": 1204,
+  "kb": 1349,
   "failed": 0
  },
  {
   "label": "Search \"dengue\" (11,300 hits)",
   "path": "/search?query=dengue",
   "frontend": "turbo",
-  "ms": 26,
+  "ms": 52,
   "ms_all": [
-   24,
-   35,
-   26,
-   29,
-   21
+   53,
+   51,
+   50,
+   52,
+   55
   ],
   "requests": 2,
-  "kb": 56,
+  "kb": 70,
   "failed": 0
  },
  {
   "label": "Search \"dengue\" (11,300 hits)",
   "path": "/search?query=dengue",
   "frontend": "angular",
-  "ms": 1144,
+  "ms": 1042,
   "ms_all": [
-   1144,
-   1463,
-   1197,
-   1017,
-   1103
+   1014,
+   1041,
+   1093,
+   1078,
+   1042
   ],
   "requests": 85,
-  "kb": 1227,
+  "kb": 1392,
   "failed": 0
  },
  {
   "label": "Search, all items, page 40",
   "path": "/search?spc.page=40",
   "frontend": "turbo",
-  "ms": 24,
+  "ms": 52,
   "ms_all": [
-   25,
-   23,
-   26,
-   22,
-   24
+   52,
+   61,
+   53,
+   49,
+   52
   ],
   "requests": 8,
-  "kb": 59,
+  "kb": 73,
   "failed": 0
  },
  {
   "label": "Search, all items, page 40",
   "path": "/search?spc.page=40",
   "frontend": "angular",
-  "ms": 992,
+  "ms": 924,
   "ms_all": [
-   992,
-   977,
-   995,
-   963,
-   1015
+   985,
+   920,
+   924,
+   914,
+   1002
   ],
   "requests": 86,
-  "kb": 1420,
+  "kb": 1214,
   "failed": 0
  },
  {
   "label": "Search, subject facet (800 hits)",
   "path": "/search?f.subject=financial%20therapy,equals",
   "frontend": "turbo",
-  "ms": 27,
+  "ms": 56,
   "ms_all": [
-   96,
-   24,
-   27,
-   26,
-   28
+   59,
+   56,
+   55,
+   55,
+   57
   ],
   "requests": 22,
-  "kb": 64,
+  "kb": 76,
   "failed": 0
  },
  {
   "label": "Search, subject facet (800 hits)",
   "path": "/search?f.subject=financial%20therapy,equals",
   "frontend": "angular",
-  "ms": 1001,
+  "ms": 955,
   "ms_all": [
-   1001,
-   951,
-   1036,
-   983,
-   1029
+   994,
+   937,
+   991,
+   955,
+   901
   ],
   "requests": 84,
-  "kb": 1359,
+  "kb": 1408,
   "failed": 0
  },
  {
   "label": "Browse by title, page 50",
   "path": "/browse/title?bbm.page=50",
   "frontend": "turbo",
-  "ms": 22,
+  "ms": 47,
   "ms_all": [
-   22,
-   22,
-   23,
-   20,
-   21
+   56,
+   109,
+   46,
+   47,
+   46
   ],
   "requests": 2,
-  "kb": 56,
+  "kb": 67,
   "failed": 0
  },
  {
   "label": "Browse by title, page 50",
   "path": "/browse/title?bbm.page=50",
   "frontend": "angular",
-  "ms": 938,
+  "ms": 914,
   "ms_all": [
-   1045,
-   942,
-   929,
-   938,
-   917
+   912,
+   913,
+   979,
+   914,
+   927
   ],
   "requests": 55,
-  "kb": 1167,
+  "kb": 1124,
   "failed": 0
  },
  {
   "label": "Browse by author, page 20",
   "path": "/browse/author?bbm.page=20",
   "frontend": "turbo",
-  "ms": 23,
+  "ms": 43,
   "ms_all": [
-   22,
-   21,
-   24,
-   23,
-   26
+   42,
+   47,
+   82,
+   43,
+   43
   ],
   "requests": 2,
-  "kb": 55,
+  "kb": 67,
   "failed": 0
  },
  {
   "label": "Browse by author, page 20",
   "path": "/browse/author?bbm.page=20",
   "frontend": "angular",
-  "ms": 919,
+  "ms": 941,
   "ms_all": [
-   919,
-   911,
-   912,
-   973,
-   1018
+   944,
+   895,
+   910,
+   941,
+   1001
   ],
   "requests": 54,
-  "kb": 1267,
+  "kb": 1291,
   "failed": 0
  }
 ]

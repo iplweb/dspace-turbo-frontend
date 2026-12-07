@@ -13,7 +13,7 @@ from tests.test_dane_strukturalne import plik
 from tests.test_wtyczki import wlaczone
 from turbo.widocznosc import StanPliku
 from wtyczki.podglad_pdf import apps
-from wtyczki.podglad_pdf.templatetags.podglad_pdf import pdfy_do_podgladu
+from wtyczki.podglad_pdf.szablony import pdfy_do_podgladu
 
 if not (apps.PDFJS / "pdf.min.mjs").is_file():
     pytest.skip("brak pdf.js: make pdfjs", allow_module_level=True)

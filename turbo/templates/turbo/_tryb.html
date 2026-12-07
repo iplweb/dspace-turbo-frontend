@@ -1,5 +1,5 @@
-{% load i18n %}{# Przełącznik jasny/ciemny, gdy motyw na to pozwala (scheme.toggle). Z JS zmienia tryb od razu, bez JS wysyła formularz. #}
+{# Przełącznik jasny/ciemny, gdy motyw na to pozwala (scheme.toggle). Z JS zmienia tryb od razu, bez JS wysyła formularz. #}
 {% if wyglad_przelacznik %}<form class="tryb" method="post" action="/__turbo__/tryb">
-<input type="hidden" name="next" value="{{ request.get_full_path }}">
-<button name="tryb" value="{% if wyglad_tryb == "dark" %}light{% else %}dark{% endif %}" aria-label="{% translate "Switch between light and dark mode" %}" title="{% translate "Switch between light and dark mode" %}"><span class="ikona-ksiezyc" aria-hidden="true">☾</span><span class="ikona-slonce" aria-hidden="true">☀</span></button>
+<input type="hidden" name="next" value="{{ request.get_full_path() }}">
+<button name="tryb" value="{% if wyglad_tryb == "dark" %}light{% else %}dark{% endif %}" aria-label="{{ _("Switch between light and dark mode") }}" title="{{ _("Switch between light and dark mode") }}"><span class="ikona-ksiezyc" aria-hidden="true">☾</span><span class="ikona-slonce" aria-hidden="true">☀</span></button>
 </form>{% endif %}

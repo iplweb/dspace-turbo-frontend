@@ -18,6 +18,18 @@ indexes to be created by the database owner: `sql/turbo_indeksy.sql`.
 Fixes 1 (fingerprint) and 2 (related items) from the report are deployed,
 3 partially (`server_side_binding`).
 
+- [x] Prepared statements were never on: `server_side_binding` alone does not
+      prepare, Django sets `prepare_threshold=None`. Done 2026-12-07:
+      `prepare_threshold=5` (`TURBO_DB_PREPARE_THRESHOLD`), and the item page
+      loads with one SQL query returning JSON (`TURBO_REKORD_SQL=json`,
+      identical `Rekord` on all demo items, `tests/test_rekord_json.py`).
+      `wczytaj_rekord` 5.4 → 0.94 ms, uncached item request (4 workers, c=8)
+      425 → 1118 req/s; crawler pattern (487 different items, cache
+      misses, 32 workers, c=8) 447 → 769 req/s, almost all of it from prepared
+      statements; numbers in `docs/postgresql-profile.md`.
+- [ ] The same JSON approach for lists (`skroty_rekordow`: states, metadata
+      and thumbnails in one query) and for the fingerprint + custom URL lookup
+      done on every request, including cache hits.
 - [ ] Metadata field numbers and the UUID of the Anonymous group as constants
       in the SQL (report, fix 3): shorter plans, a prerequisite for the custom
       URL index.
@@ -97,11 +109,8 @@ part of the difference is the network, but not an order of magnitude.
       (~0.10–0.13 ms with Redis/memcached). They are already allowed to be
       30 s stale; an in-process memo for a few seconds would remove both
       (staleness 30 s → 30 s + memo).
-- [ ] The item and container views count a view on 200 **or 304**, but a 304
-      from the page cache carries no view target (never did: the 304 is a
-      new response object), so a revalidating browser is not counted.
-      Decide whether a 304 should count (DSpace/Angular counts each page
-      load in the browser, which a 304 is).
+- [x] A 304 from the page cache counts a view, like Angular counting every
+      display (decided 7.12.2026).
 
 ### Phase 2 measurement (2026-12-05): search and browsing
 

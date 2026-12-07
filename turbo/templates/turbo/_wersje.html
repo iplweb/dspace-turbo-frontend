@@ -1,7 +1,7 @@
-{% load i18n %}{% if rekord.wersje %}
-<h2>{% translate "Version History" %}</h2>
-<p class="cichy">{% blocktranslate with numer=rekord.numer_wersji %}You are viewing version {{ numer }} of this item.{% endblocktranslate %}</p>
-<table class="wersje"><thead><tr><th scope="col">{% translate "Version" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Summary" %}</th></tr></thead>
-<tbody>{% for w in rekord.wersje %}<tr><td>{% if w.w_archiwum %}<a href="/items/version/{{ w.id }}">{{ w.numer }}</a>{% else %}{{ w.numer }} <span class="cichy">({% translate "in progress" %})</span>{% endif %}{% if w.biezaca %} *{% endif %}</td><td>{{ w.data|date:"Y-m-d H:i:s" }}</td><td>{{ w.opis|default:"" }}</td></tr>{% endfor %}</tbody></table>
-<p class="cichy">* {% translate "the version you are viewing" %}</p>
+{% if rekord.wersje %}
+<h2>{{ _("Version History") }}</h2>
+<p class="cichy">{% trans numer=rekord.numer_wersji %}You are viewing version {{ numer }} of this item.{% endtrans %}</p>
+<table class="wersje"><thead><tr><th scope="col">{{ _("Version") }}</th><th scope="col">{{ _("Date") }}</th><th scope="col">{{ _("Summary") }}</th></tr></thead>
+<tbody>{% for w in rekord.wersje %}<tr><td>{% if w.w_archiwum %}<a href="/items/version/{{ w.id }}">{{ w.numer }}</a>{% else %}{{ w.numer }} <span class="cichy">({{ _("in progress") }})</span>{% endif %}{% if w.biezaca %} *{% endif %}</td><td>{{ w.data|date("Y-m-d H:i:s") }}</td><td>{{ w.opis or "" }}</td></tr>{% endfor %}</tbody></table>
+<p class="cichy">* {{ _("the version you are viewing") }}</p>
 {% endif %}

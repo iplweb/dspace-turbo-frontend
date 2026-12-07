@@ -7,7 +7,7 @@ from django.db import connection
 from tests.test_cytowania import rekord
 from tests.test_wtyczki import _start, wlaczone
 from tests.test_zgoda_analityka import _zasoby_zewnetrzne
-from wtyczki.metryki.templatetags.metryki import doi_rekordu
+from wtyczki.metryki.szablony import doi_rekordu
 
 
 @pytest.mark.parametrize(

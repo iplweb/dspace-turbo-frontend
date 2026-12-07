@@ -12,11 +12,12 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+import jinja2
 import polib
 import pytest
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.template import Context, Template, TemplateSyntaxError
+from django.template import engines
 from django.test import Client, override_settings
 from django.urls import clear_url_caches
 
@@ -178,8 +179,8 @@ def test_zewnetrzna_wtyczka_z_adresami_i_slotem(tmp_path):
 
 
 def test_nieznany_slot_w_szablonie_to_blad():
-    with pytest.raises(TemplateSyntaxError):
-        Template('{% load turbo %}{% slot "nie_ma" %}').render(Context())
+    with pytest.raises(jinja2.TemplateSyntaxError):
+        engines["jinja2"].from_string('{% slot "nie_ma" %}')
 
 
 def test_sloty_w_szablonach_rdzenia_sa_wszystkie_i_nie_zmieniaja_html():

@@ -1,5 +1,5 @@
-{% load i18n %}{# Najnowsze aktualności (dspace.cms.news) w języku interfejsu, przypięte najpierw. Bez aktualności sekcji nie ma. #}
+{# Najnowsze aktualności (dspace.cms.news) w języku interfejsu, przypięte najpierw. Bez aktualności sekcji nie ma. #}
 {% if aktualnosci %}<section class="sekcja aktualnosci-glowna" aria-labelledby="aktualnosci-naglowek">
-<div class="sekcja-glowka"><h2 id="aktualnosci-naglowek">{% translate "News" context "news" %}</h2><a href="/news">{% translate "All news" %} ›</a></div>
-<ul class="aktualnosci-kafle">{% for w in aktualnosci %}<li>{% include "turbo/_aktualnosc_wpis.html" with poziom=3 %}</li>{% endfor %}</ul>
+<div class="sekcja-glowka"><h2 id="aktualnosci-naglowek">{{ pgettext("news", "News") }}</h2><a href="/news">{{ _("All news") }} ›</a></div>
+<ul class="aktualnosci-kafle">{% for w in aktualnosci %}<li>{% with poziom=3 %}{% include "turbo/_aktualnosc_wpis.html" %}{% endwith %}</li>{% endfor %}</ul>
 </section>{% endif %}

@@ -1,7 +1,7 @@
 frontend	path	concurrency	req_per_s	p50_ms	p95_ms	errors
-angular-ssr	/home	1	4.20	235	268	0
-angular-ssr	/home	8	8.21	799	1869	0
-angular-ssr	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	3.86	261	283	0
-angular-ssr	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	6.52	1217	1738	0
-angular-ssr	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	3.94	253	281	0
-angular-ssr	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	6.93	1194	1617	0
+angular-ssr	/home	1	4.42	221	258	0
+angular-ssr	/home	8	8.61	904	1357	0
+angular-ssr	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	3.98	245	281	0
+angular-ssr	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	6.98	1052	1666	0
+angular-ssr	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	4.12	238	273	0
+angular-ssr	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	7.26	1073	1595	0

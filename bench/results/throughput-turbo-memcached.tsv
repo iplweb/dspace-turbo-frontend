@@ -1,0 +1,17 @@
+frontend	path	concurrency	req_per_s	p50_ms	p95_ms	errors
+turbo-memcached-r1	/home	1	1699.05	1	1	0
+turbo-memcached-r1	/home	8	6554.94	1	1	0
+turbo-memcached-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	1416.05	1	1	0
+turbo-memcached-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	5896.18	1	2	0
+turbo-memcached-r1	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	1556.19	1	1	0
+turbo-memcached-r1	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	6358.11	1	1	0
+turbo-memcached-r1	/search?query=dengue	1	2246.66	0	1	0
+turbo-memcached-r1	/search?query=dengue	8	8974.26	1	1	0
+turbo-memcached-r2	/home	1	1715.47	1	1	0
+turbo-memcached-r2	/home	8	6770.81	1	1	0
+turbo-memcached-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	1460.88	1	1	0
+turbo-memcached-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	6251.84	1	1	0
+turbo-memcached-r2	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	1378.45	1	1	0
+turbo-memcached-r2	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	5993.67	1	2	0
+turbo-memcached-r2	/search?query=dengue	1	2318.07	0	1	0
+turbo-memcached-r2	/search?query=dengue	8	8670.09	1	1	0

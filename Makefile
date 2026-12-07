@@ -44,7 +44,7 @@ messages:
 	uv run python manage.py makemessages --all --no-obsolete --add-location=file $(MAKEMESSAGES_IGNORE)
 	uv run python manage.py compilemessages --ignore=.venv
 	# Wtyczki mają własne locale/ (docs/plugins.md).
-	for w in wtyczki/*/locale; do (cd $$w/.. && uv run django-admin makemessages --all --no-obsolete --add-location=file && uv run django-admin compilemessages); done
+	for w in wtyczki/*/locale; do (cd $$w/.. && uv run python $(CURDIR)/manage.py makemessages --all --no-obsolete --add-location=file && uv run django-admin compilemessages); done
 	uv run pytest -q tests/test_tlumaczenia.py
 
 # Czcionki z ustawień wyglądu do turbo/static/turbo/fonty (gitignored; obraz

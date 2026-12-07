@@ -49,7 +49,10 @@ def skrypt(dane: dict) -> str:
 
 
 def _data(csl_data: dict | None) -> str | None:
-    if not csl_data:
+    # Data, której CSL nie rozłożył na części, przychodzi jako {"raw": …} albo
+    # {"literal": …} (wtyczki/cytowania/csl.py); schema.org chce daty ISO 8601,
+    # więc taką datę pomijamy, zamiast zgadywać.
+    if not csl_data or not csl_data.get("date-parts"):
         return None
     czesci = csl_data["date-parts"][0]
     return "-".join(f"{c:04d}" if i == 0 else f"{c:02d}" for i, c in enumerate(czesci))

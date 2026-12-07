@@ -135,10 +135,12 @@ def test_304_jak_dotad(trafienie):
             magazyn.magazyn().wyczysc()
         odp = widok(_zadanie(HTTP_IF_NONE_MATCH="W/" + etag))
     assert odp.status_code == 304 and odp.content == b""
-    # Mocny ETag i Vary widoku, bez X-Turbo-Cache i bez odsłony — jak przed
-    # zmianą (get_conditional_response przed GZipMiddleware).
+    # Mocny ETag i Vary widoku, bez X-Turbo-Cache — jak przed zmianą
+    # (get_conditional_response przed GZipMiddleware). Z celem odsłony:
+    # Angular liczy każde wyświetlenie, także z pamięci przeglądarki.
     assert odp["ETag"] == etag and _vary(odp) == VARY
-    assert "X-Turbo-Cache" not in odp and not hasattr(odp, "turbo_odslona")
+    assert "X-Turbo-Cache" not in odp
+    assert getattr(odp, "turbo_odslona", None) is not None
 
 
 @pytest.mark.parametrize(
@@ -371,8 +373,9 @@ def test_strona_rekordu_trafienie_jak_chybienie_i_jak_bez_cache(klient_ae, odslo
         assert traf["Content-Encoding"] == klient_ae
         assert traf["ETag"].startswith('W/"')
     assert nie_zm.status_code == 304 and nie_zm.content == b""
-    # Odsłona przy chybieniu i trafieniu, nie przy HEAD ani 304 (jak dotąd).
-    assert len(z_cache) == 2 and len(set(z_cache)) == 1
+    # Odsłona przy chybieniu, trafieniu i 304 (Angular liczy każde
+    # wyświetlenie), nie przy HEAD.
+    assert len(z_cache) == 3 and len(set(z_cache)) == 1
 
 
 def test_cache_django_na_memcached_nie_rozlacza_po_zadaniu(monkeypatch):

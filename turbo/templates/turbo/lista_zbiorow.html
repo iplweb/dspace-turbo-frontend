@@ -1,7 +1,7 @@
-{% extends "turbo/base.html" %}{% load i18n turbo %}
-{% block tytul %}{% tekst_angulara "communityList.tabTitle" domyslna="Community List" %} · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ tekst_angulara("communityList.tabTitle", domyslna="Community List") }} · {{ nazwa_repozytorium }}{% endblock %}
 {% block tresc %}
-{% tekst_angulara "communityList.breadcrumbs" domyslna="Community List" as t %}{% include "turbo/_okruszki.html" with biezaca=t %}
-<h1>{% tekst_angulara "communityList.title" domyslna="List of Communities" %}</h1>
-{% include "turbo/_drzewo_zbiorow.html" with wezly=zbiory %}
+{% set t = tekst_angulara("communityList.breadcrumbs", domyslna="Community List") %}{% with biezaca=t %}{% include "turbo/_okruszki.html" %}{% endwith %}
+<h1>{{ tekst_angulara("communityList.title", domyslna="List of Communities") }}</h1>
+{% with wezly=zbiory %}{% include "turbo/_drzewo_zbiorow.html" %}{% endwith %}
 {% endblock %}

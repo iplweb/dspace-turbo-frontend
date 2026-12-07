@@ -13,9 +13,9 @@ from turbo import kontenery, rest, slowniki, solr
 from turbo.angular_labels import LABELS
 from turbo.baza import wiersz
 from turbo.cache import cache_strony
+from turbo.filtry import angular
 from turbo.metadane import jezyk_dspace
 from turbo.rekord import jako_uuid, skroty_rekordow
-from turbo.templatetags.turbo import angular
 from turbo.views import do_panelu
 
 NA_STRONIE = (10, 20, 40, 60, 80, 100)

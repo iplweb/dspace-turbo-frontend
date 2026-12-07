@@ -1,12 +1,12 @@
-{% extends "turbo/base.html" %}{% load i18n %}
-{% block tytul %}{% translate "News" context "news" %}{% if numer > 1 %} ({% blocktranslate %}page {{ numer }}{% endblocktranslate %}){% endif %} · {{ nazwa_repozytorium }}{% endblock %}
-{% block meta %}{% translate "News and announcements of the repository." as opis %}<meta name="description" content="{{ opis }}">
-<meta property="og:title" content="{% translate "News" context "news" %}"><meta property="og:description" content="{{ opis }}"><meta property="og:type" content="website"><meta property="og:url" content="{{ request.build_absolute_uri }}"><meta property="og:site_name" content="{{ nazwa_repozytorium }}">{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ pgettext("news", "News") }}{% if numer > 1 %} ({% trans %}page {{ numer }}{% endtrans %}){% endif %} · {{ nazwa_repozytorium }}{% endblock %}
+{% block meta %}{% set opis = _("News and announcements of the repository.") %}<meta name="description" content="{{ opis }}">
+<meta property="og:title" content="{{ pgettext("news", "News") }}"><meta property="og:description" content="{{ opis }}"><meta property="og:type" content="website"><meta property="og:url" content="{{ request.build_absolute_uri() }}"><meta property="og:site_name" content="{{ nazwa_repozytorium }}">{% endblock %}
 {% block tresc %}<div class="aktualnosci-strona">
-<h1>{% translate "News" context "news" %}</h1>
-{% if wpisy %}<ul class="aktualnosci-archiwum">{% for w in wpisy %}<li>{% include "turbo/_aktualnosc_wpis.html" with poziom=2 %}</li>{% endfor %}</ul>
-{% if stron > 1 %}<nav class="paginacja" aria-label="{% translate "News pages" %}">{% if numer > 1 %}<a href="/news{% if numer > 2 %}?page={{ numer|add:-1 }}{% endif %}" rel="prev">« {% translate "Previous" %}</a>{% endif %}
+<h1>{{ pgettext("news", "News") }}</h1>
+{% if wpisy %}<ul class="aktualnosci-archiwum">{% for w in wpisy %}<li>{% with poziom=2 %}{% include "turbo/_aktualnosc_wpis.html" %}{% endwith %}</li>{% endfor %}</ul>
+{% if stron > 1 %}<nav class="paginacja" aria-label="{{ _("News pages") }}">{% if numer > 1 %}<a href="/news{% if numer > 2 %}?page={{ numer - 1 }}{% endif %}" rel="prev">« {{ _("Previous") }}</a>{% endif %}
 {% for n in numery %}{% if n == numer %}<span aria-current="page">{{ n }}</span>{% else %}<a href="/news{% if n > 1 %}?page={{ n }}{% endif %}">{{ n }}</a>{% endif %}{% endfor %}
-{% if numer < stron %}<a href="/news?page={{ numer|add:1 }}" rel="next">{% translate "Next" %} »</a>{% endif %}</nav>{% endif %}
-{% else %}<p class="cichy">{% translate "There is no news yet." %}</p>{% endif %}
+{% if numer < stron %}<a href="/news?page={{ numer + 1 }}" rel="next">{{ _("Next") }} »</a>{% endif %}</nav>{% endif %}
+{% else %}<p class="cichy">{{ _("There is no news yet.") }}</p>{% endif %}
 </div>{% endblock %}

@@ -82,20 +82,27 @@ def _wersja_wygladu():
 
 TURBO_WERSJA_WYGLADU = _wersja_wygladu()
 
+# Szablony w Jinja2 (turbo/jinja2_env.py): motyw, templates/, szablony Turbo,
+# a za nimi szablony włączonych wtyczek.
 TEMPLATES = [
     {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "NAME": "jinja2",
+        "BACKEND": "turbo.jinja2_env.Jinja2",
         "DIRS": ([TURBO_MOTYW / "templates"] if TURBO_MOTYW else [])
-        + [BASE_DIR / "templates"],
-        "APP_DIRS": True,
+        + [BASE_DIR / "templates", BASE_DIR / "turbo" / "templates"],
+        "APP_DIRS": False,
         "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "turbo.context_processors.turbo",
-            ]
+            "environment": "turbo.jinja2_env.environment",
+            "context_processors": ["turbo.context_processors.turbo"],
         },
     }
 ]
+
+
+def _prog_przygotowania():
+    prog = _env("TURBO_DB_PREPARE_THRESHOLD", "5")
+    return None if prog in ("", "off") else int(prog)
+
 
 # Baza DSpace'a. DSPACE_DB_HOST może być katalogiem z Unix socketem
 # (np. /var/run/postgresql) — libpq rozpoznaje go po "/" na początku.
@@ -113,11 +120,15 @@ DATABASES = {
             # Druga linia obrony obok ALTER ROLE ... default_transaction_read_only:
             # nawet gdyby rola miała prawa zapisu, sesja Turbo ich nie użyje.
             "options": "-c default_transaction_read_only=on",
-            # Parametry wiązane po stronie serwera: psycopg przygotowuje
-            # zapytanie po 5 wykonaniach na połączeniu i dalej go nie planuje
-            # (planowanie kosztowało tyle co wykonanie, docs/postgresql-profile.md).
-            # Wymaga trwałych połączeń; nie z PgBouncerem w trybie transakcji.
+            # Parametry wiązane po stronie serwera (warunek przygotowanych zapytań).
             "server_side_binding": True,
+            # Przygotowane zapytania: psycopg przygotowuje zapytanie po 5
+            # wykonaniach na połączeniu i baza dalej go nie planuje. Django
+            # domyślnie daje prepare_threshold=None (nic nie jest przygotowane),
+            # a planowanie strony rekordu kosztowało ~2,2 ms na ~1 ms wykonania
+            # (docs/postgresql-profile.md). Wymaga trwałych połączeń
+            # (CONN_MAX_AGE); "off" wyłącza (np. PgBouncer w trybie transakcji).
+            "prepare_threshold": _prog_przygotowania(),
         },
     }
 }
@@ -354,6 +365,11 @@ DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
 # versioning.item.history.view.admin: True = historia wersji tylko dla
 # administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
 DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
+# Strona rekordu: "json" — jedno zapytanie, treść rekordu jako JSON z bazy;
+# "wiersze" — osobne zapytania (ten sam wynik; do porównań, turbo/rekord.py).
+TURBO_REKORD_SQL = _env("TURBO_REKORD_SQL", "json")
+if TURBO_REKORD_SQL not in ("json", "wiersze"):
+    raise ImproperlyConfigured("TURBO_REKORD_SQL: json albo wiersze")
 
 # --- wtyczki -------------------------------------------------------------------
 # Ustawienia z USTAWIENIA każdej włączonej wtyczki: wartość z .env albo domyślna.

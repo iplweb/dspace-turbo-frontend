@@ -1,11 +1,11 @@
-{% load i18n %}{# Slot rekord_akcje: przycisk „Cite”. Treść okna przychodzi przez HTMX przy pierwszym otwarciu; bez JS link prowadzi na osobną stronę. #}
+{# Slot rekord_akcje: przycisk „Cite”. Treść okna przychodzi przez HTMX przy pierwszym otwarciu; bez JS link prowadzi na osobną stronę. #}
 <style>
 .cytuj{margin:1.5rem 0}.cytuj>summary{display:inline-block;cursor:pointer;padding:.35rem .9rem;border:1px solid var(--linia);border-radius:var(--promien-przycisku);color:var(--link)}
 .cytuj[open]>summary{margin-bottom:.75rem}.cytuj-okno{border:1px solid var(--linia);border-radius:var(--promien);padding:.75rem 1rem;background:var(--powierzchnia)}
 .cytuj-lista dt{font-weight:600;margin-top:.6rem}.cytuj-lista dd{margin:0}.cytuj-kopiuj{font-size:.8rem;margin-left:.4rem;cursor:pointer}
 .cytuj-uwaga{color:var(--cichy)}
 </style>
-<details class="cytuj" hx-get="{% url 'cytowania' rekord.uuid %}" hx-trigger="toggle once" hx-target="find .cytuj-okno">
-<summary>{% translate "Cite" %}</summary>
-<div class="cytuj-okno"><a href="{% url 'cytowania' rekord.uuid %}">{% translate "Citation formats" %}</a></div>
+<details class="cytuj" hx-get="{{ url('cytowania', rekord.uuid) }}" hx-trigger="toggle once" hx-target="find .cytuj-okno">
+<summary>{{ _("Cite") }}</summary>
+<div class="cytuj-okno"><a href="{{ url('cytowania', rekord.uuid) }}">{{ _("Citation formats") }}</a></div>
 </details>

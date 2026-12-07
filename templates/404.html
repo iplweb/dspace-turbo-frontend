@@ -1,3 +1,3 @@
-{% extends "turbo/base.html" %}{% load i18n %}
-{% block tytul %}{% translate "Page not found" %} · {{ nazwa_repozytorium }}{% endblock %}
-{% block tresc %}<h1>{% translate "Not found" %}</h1><p>{% translate "There is nothing at this address." %} <a href="/home">{% translate "Home page" %}</a></p>{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ _("Page not found") }} · {{ nazwa_repozytorium }}{% endblock %}
+{% block tresc %}<h1>{{ _("Not found") }}</h1><p>{{ _("There is nothing at this address.") }} <a href="/home">{{ _("Home page") }}</a></p>{% endblock %}

@@ -1,12 +1,12 @@
-{% extends "turbo/base.html" %}{% load i18n %}
-{% block tytul %}{% blocktranslate %}Statistics: {{ nazwa }}{% endblocktranslate %} · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{% trans %}Statistics: {{ nazwa }}{% endtrans %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block tresc %}
-<h1>{% blocktranslate %}Statistics: {{ nazwa }}{% endblocktranslate %}</h1>
+<h1>{% trans %}Statistics: {{ nazwa }}{% endtrans %}</h1>
 {% for tytul, r in raporty %}
 <h2>{{ tytul }}</h2>
-<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" context "statistics" %}</th></tr></thead>
+<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{{ pgettext("statistics", "Views") }}</th></tr></thead>
 <tbody>{% for p in r.punkty %}<tr><th scope="row">{{ p.etykieta }}</th><td>{{ p.odslony }}</td></tr>{% endfor %}</tbody></table>
-{% empty %}<p class="pusto">{% translate "No data available." %}</p>
+{% else %}<p class="pusto">{{ _("No data available.") }}</p>
 {% endfor %}
 {% endblock %}
