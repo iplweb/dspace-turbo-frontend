@@ -12,7 +12,9 @@ N=${N:-5000}
 AE=${AE:-br, gzip}
 BLOKADA=/tmp/claude-1000/s/116220275854/scratchpad/pomiar.lock
 CSV=$(mktemp -p /tmp/claude-1000/s/116220275854/scratchpad ab.XXXXXX)
-flock "$BLOKADA" bash -s -- "$ETYKIETA" "$URL" "$C" "$WYNIK" "$N" "$AE" "$CSV" <<'SKRYPT'
+# BEZ_BLOKADY=1: wywołujący już trzyma blokadę (pomiar.sh, cała para konfiguracji).
+if [ "${BEZ_BLOKADY:-0}" = 1 ]; then BLOKUJ=(); else BLOKUJ=(flock "$BLOKADA"); fi
+"${BLOKUJ[@]}" bash -s -- "$ETYKIETA" "$URL" "$C" "$WYNIK" "$N" "$AE" "$CSV" <<'SKRYPT'
 set -euo pipefail
 ETYKIETA=$1; URL=$2; C=$3; WYNIK=$4; N=$5; AE=$6; CSV=$7
 start=$(date +%s)
