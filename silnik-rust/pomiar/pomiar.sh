@@ -31,9 +31,10 @@ export TURBO_SILNIK_POLACZENIA=4
 set -a; . ./.env; set +a
 
 cisza() {
-    until awk -v n="$(nproc)" '{exit !($1 < n/4)}' /proc/loadavg; do sleep 15; done
+    until LC_ALL=C awk -v n="$(nproc)" '{exit !($1 < n/4)}' /proc/loadavg; do sleep 15; done
     for _ in $(seq 40); do
-        pgrep -af "pytest|(^| )ab " | grep -v -E "^[0-9]+ flock " | grep -q . || break
+        # Dokładne nazwy: inne procesy z „pytest” w argumentach (np. --slice=pytest.slice) się nie liczą.
+    { pgrep -x ab >/dev/null || pgrep -f '(^|/)(pytest|py\.test)( |$)|-m pytest' >/dev/null; } || break
         sleep 15
     done
 }
