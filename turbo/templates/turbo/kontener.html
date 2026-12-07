@@ -1,19 +1,19 @@
-{% extends "turbo/base.html" %}{% load i18n turbo %}
+{% extends "turbo/base.html" %}
 {% block tytul %}{{ strona.nazwa }} · {{ nazwa_repozytorium }}{% endblock %}
-{% block meta %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ strona.sciezka }}">{% if biezaca != "search" %}
+{% block meta %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host() }}{{ strona.sciezka }}">{% if biezaca != "search" %}
 <meta name="robots" content="noindex,follow">{% endif %}{% if znacznik_odslony %}
 <meta name="turbo-odslona" content="{{ znacznik_odslony }}">{% endif %}{% endblock %}
 {% block tresc %}
-{% include "turbo/_okruszki.html" with okruszki=strona.okruszki biezaca=strona.nazwa %}
+{% with okruszki=strona.okruszki, biezaca=strona.nazwa %}{% include "turbo/_okruszki.html" %}{% endwith %}
 <header class="kontener-naglowek">
-<span class="typ">{% if strona.rodzaj == "communities" %}{% translate "Community" %}{% else %}{% translate "Collection" %}{% endif %}</span>
+<span class="typ">{% if strona.rodzaj == "communities" %}{{ _("Community") }}{% else %}{{ _("Collection") }}{% endif %}</span>
 <h1>{{ strona.nazwa }}</h1>
-{% if strona.logo %}<img class="logo-kontenera" src="/__turbo__/miniatura/{{ strona.logo }}" alt="{% blocktranslate with nazwa=strona.nazwa %}Logo: {{ nazwa }}{% endblocktranslate %}">{% endif %}
-{% if strona.uri %}<p class="cichy">{% translate "Permanent link:" %} <a href="{{ strona.uri }}">{{ strona.uri }}</a></p>{% endif %}
+{% if strona.logo %}<img class="logo-kontenera" src="/__turbo__/miniatura/{{ strona.logo }}" alt="{% trans nazwa=strona.nazwa %}Logo: {{ nazwa }}{% endtrans %}">{% endif %}
+{% if strona.uri %}<p class="cichy">{{ _("Permanent link:") }} <a href="{{ strona.uri }}">{{ strona.uri }}</a></p>{% endif %}
 {% if strona.wstep %}<div class="tresc-html">{{ strona.wstep|safe }}</div>{% endif %}
-{% if strona.nowosci %}<h2>{% translate "News" %}</h2><div class="tresc-html">{{ strona.nowosci|safe }}</div>{% endif %}
+{% if strona.nowosci %}<h2>{{ _("News") }}</h2><div class="tresc-html">{{ strona.nowosci|safe }}</div>{% endif %}
 </header>
-<nav class="zakladki" aria-label="{% translate "Views" context "tabs" %}">{% for id, nazwa, url in zakladki %}<a href="{{ url }}"{% if id == biezaca %} aria-current="page"{% endif %}>{{ nazwa }}</a>{% endfor %}</nav>
+<nav class="zakladki" aria-label="{{ pgettext("tabs", "Views") }}">{% for id, nazwa, url in zakladki %}<a href="{{ url }}"{% if id == biezaca %} aria-current="page"{% endif %}>{{ nazwa }}</a>{% endfor %}</nav>
 {% include czesc %}
 {% if strona.prawa %}<footer class="prawa tresc-html">{{ strona.prawa|safe }}</footer>{% endif %}
 {% endblock %}

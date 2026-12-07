@@ -1,11 +1,11 @@
-{% extends "turbo/base.html" %}{% load i18n turbo %}
-{% block tytul %}{% translate "Statistics" %} · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ _("Statistics") }} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}<meta name="robots" content="noindex,follow">{% endblock %}
 {% block tresc %}
-{% tekst_angulara "statistics.breadcrumbs" domyslna="Statistics" as t %}{% include "turbo/_okruszki.html" with biezaca=t %}
-<h1>{% blocktranslate with nazwa=nazwa_repozytorium %}Statistics: {{ nazwa }}{% endblocktranslate %}</h1>
-{% if punkty %}<h2>{% translate "Total visits" %}</h2>
-<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{% translate "Views" context "statistics" %}</th></tr></thead>
+{% set t = tekst_angulara("statistics.breadcrumbs", domyslna="Statistics") %}{% with biezaca=t %}{% include "turbo/_okruszki.html" %}{% endwith %}
+<h1>{% trans nazwa=nazwa_repozytorium %}Statistics: {{ nazwa }}{% endtrans %}</h1>
+{% if punkty %}<h2>{{ _("Total visits") }}</h2>
+<table class="statystyki"><thead><tr><th scope="col"></th><th scope="col">{{ pgettext("statistics", "Views") }}</th></tr></thead>
 <tbody>{% for tytul, url, n in punkty %}<tr><th scope="row">{% if url %}<a href="{{ url }}">{{ tytul }}</a>{% else %}{{ tytul }}{% endif %}</th><td>{{ n }}</td></tr>{% endfor %}</tbody></table>
-{% else %}<p class="pusto">{% translate "No data available." %}</p>{% endif %}
+{% else %}<p class="pusto">{{ _("No data available.") }}</p>{% endif %}
 {% endblock %}

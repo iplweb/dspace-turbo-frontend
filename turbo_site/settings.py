@@ -82,17 +82,18 @@ def _wersja_wygladu():
 
 TURBO_WERSJA_WYGLADU = _wersja_wygladu()
 
+# Szablony w Jinja2 (turbo/jinja2_env.py): motyw, templates/, szablony Turbo,
+# a za nimi szablony włączonych wtyczek.
 TEMPLATES = [
     {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "NAME": "jinja2",
+        "BACKEND": "turbo.jinja2_env.Jinja2",
         "DIRS": ([TURBO_MOTYW / "templates"] if TURBO_MOTYW else [])
-        + [BASE_DIR / "templates"],
-        "APP_DIRS": True,
+        + [BASE_DIR / "templates", BASE_DIR / "turbo" / "templates"],
+        "APP_DIRS": False,
         "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "turbo.context_processors.turbo",
-            ]
+            "environment": "turbo.jinja2_env.environment",
+            "context_processors": ["turbo.context_processors.turbo"],
         },
     }
 ]

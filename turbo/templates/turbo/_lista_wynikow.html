@@ -1,13 +1,13 @@
-{% load i18n turbo %}{# Wiersz wyniku jak ds-item-search-result-list-element w Angularze: miniatura po lewej (albo zastępnik), plakietka typu, tytuł, „(wydawca, rok) autorzy” w jednej linii (zwinięty: pięć osób jak followAuthorityMetadataValuesLimit, rozwinięty: wszystkie) i skrót opisu w trzech; „Pokaż więcej” rozwija (skrypt w base.html; bez JS pełny tekst). Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
-{% tekst_angulara "item.truncatable-part.show-more" domyslna="Show more" as t_wiecej %}{% tekst_angulara "item.truncatable-part.show-less" domyslna="Collapse" as t_mniej %}
+{# Wiersz wyniku jak ds-item-search-result-list-element w Angularze: miniatura po lewej (albo zastępnik), plakietka typu, tytuł, „(wydawca, rok) autorzy” w jednej linii (zwinięty: pięć osób jak followAuthorityMetadataValuesLimit, rozwinięty: wszystkie) i skrót opisu w trzech; „Pokaż więcej” rozwija (skrypt w base.html; bez JS pełny tekst). Rekordy to inne strony: zwykła nawigacja, nie podmiana #wyniki. #}
+{% set t_wiecej = tekst_angulara("item.truncatable-part.show-more", domyslna="Show more") %}{% set t_mniej = tekst_angulara("item.truncatable-part.show-less", domyslna="Collapse") %}
 <ul class="wyniki" hx-boost="false">
 {% for r in wyniki %}<li class="wynik">
-<a class="wynik-miniatura" href="{{ r.sciezka }}" tabindex="-1" aria-hidden="true">{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="210" height="297" loading="lazy">{% else %}<span class="bez-miniatury">{% tekst_angulara "thumbnail.default.placeholder" domyslna="No Thumbnail Available" %}</span>{% endif %}</a>
+<a class="wynik-miniatura" href="{{ r.sciezka }}" tabindex="-1" aria-hidden="true">{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" width="210" height="297" loading="lazy">{% else %}<span class="bez-miniatury">{{ tekst_angulara("thumbnail.default.placeholder", domyslna="No Thumbnail Available") }}</span>{% endif %}</a>
 <div class="wynik-tresc">
 <span class="typ">{{ r.typ|plakietka_typu }}</span>
 <a class="wynik-tytul" href="{{ r.sciezka }}">{{ r.nazwa }}</a>
-{% if r.wydawca or r.data or r.autorzy %}<div class="wynik-meta">{% if r.wydawca or r.data %}({% if r.wydawca %}<span class="wynik-wydawca">{{ r.wydawca }}</span>{% endif %}{% if r.wydawca and r.data %}, {% endif %}{% if r.data %}<span class="wynik-data">{{ r.data }}</span>{% endif %}) {% endif %}{% for a in r.autorzy %}{% if forloop.counter == 6 %}<span class="wynik-reszta">; {% elif not forloop.first %}; {% endif %}{{ a }}{% if forloop.last and forloop.counter > 5 %}</span>{% endif %}{% endfor %}</div>{% endif %}
+{% if r.wydawca or r.data or r.autorzy %}<div class="wynik-meta">{% if r.wydawca or r.data %}({% if r.wydawca %}<span class="wynik-wydawca">{{ r.wydawca }}</span>{% endif %}{% if r.wydawca and r.data %}, {% endif %}{% if r.data %}<span class="wynik-data">{{ r.data }}</span>{% endif %}) {% endif %}{% for a in r.autorzy %}{% if loop.index == 6 %}<span class="wynik-reszta">; {% elif not loop.first %}; {% endif %}{{ a }}{% if loop.last and loop.index > 5 %}</span>{% endif %}{% endfor %}</div>{% endif %}
 {% if r.abstrakt %}<div class="skrot" data-zwin="3" data-wiecej="{{ t_wiecej }}" data-mniej="{{ t_mniej }}">{{ r.abstrakt }}</div>{% endif %}
 </div>
-</li>{% empty %}<li class="pusto">{% translate "Nothing found." %}</li>{% endfor %}
+</li>{% else %}<li class="pusto">{{ _("Nothing found.") }}</li>{% endfor %}
 </ul>

@@ -1,7 +1,7 @@
 {% extends "turbo/base.html" %}{# Strona /info/*. Strona z motywu (turbo/info/strony/<nazwa>.html) rozszerza ten szablon i podmienia bloki „tytul” (tytuł karty) i „info” (nagłówek i treść). #}
 {% block tytul %}{{ tytul }} · {{ nazwa_repozytorium }}{% endblock %}
 {% block tresc %}
-{% block okruszki %}{% include "turbo/_okruszki.html" with biezaca=tytul %}{% endblock %}
+{% block okruszki %}{% with biezaca=tytul %}{% include "turbo/_okruszki.html" %}{% endwith %}{% endblock %}
 <article class="info tresc-html">
 {% block info %}<h1>{{ tytul }}</h1>
 {% if tekst %}{{ tekst|safe }}{% else %}{% include domyslny %}{% endif %}{% endblock %}

@@ -1,21 +1,21 @@
-{% load i18n turbo %}{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki (główny plik pakietu ORIGINAL z plakietką jak badge bg-primary na prostej stronie Angulara), odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
+{# Lewa kolumna strony rekordu (col-md-4 w Angularze): miniatura, pliki (główny plik pakietu ORIGINAL z plakietką jak badge bg-primary na prostej stronie Angulara), odnośniki. Bloki są osobnymi elementami, bo układy item.layout (hero, reading) robią z nich siatkę. #}
 <aside class="boczny">
 {% if rekord.miniatura %}<div class="miniatura"><img src="/__turbo__/miniatura/{{ rekord.miniatura }}" alt="" width="256" loading="lazy"></div>{% endif %}
 {% if rekord.pliki_glowne %}<section class="boczny-pliki">
-<h2>{% translate "Files" %}</h2>
+<h2>{{ _("Files") }}</h2>
 <ul class="pliki">
 {% for p in rekord.pliki_glowne %}<li>
-{% if p.glowny and not pelny %}<span class="plakietka plakietka-glowna">{% tekst_angulara "item.page.bitstreams.primary" domyslna="Primary" %}</span> {% endif %}{% if p.publiczny %}<a href="/bitstreams/{{ p.uuid }}/download">{{ p.nazwa }}</a>{% else %}{{ p.nazwa }}{% endif %}<br>
+{% if p.glowny and not pelny %}<span class="plakietka plakietka-glowna">{{ tekst_angulara("item.page.bitstreams.primary", domyslna="Primary") }}</span> {% endif %}{% if p.publiczny %}<a href="/bitstreams/{{ p.uuid }}/download">{{ p.nazwa }}</a>{% else %}{{ p.nazwa }}{% endif %}<br>
 <small>{{ p.rozmiar|filesizeformat }}{% if p.format %} · {{ p.format }}{% endif %}
-{% if p.widocznosc.stan == "embargo" %} · {% blocktranslate with data=p.widocznosc.dostepny_od|date:"DATE_FORMAT" %}available from {{ data }}{% endblocktranslate %}{% elif not p.publiczny %} · {% translate "restricted access" %}{% endif %}</small>
+{% if p.widocznosc.stan == "embargo" %} · {% trans data=p.widocznosc.dostepny_od|date("DATE_FORMAT") %}available from {{ data }}{% endtrans %}{% elif not p.publiczny %} · {{ _("restricted access") }}{% endif %}</small>
 </li>{% endfor %}
 </ul>
 </section>{% endif %}
 <section class="boczny-akcje">
-<h2>{% translate "See also" %}</h2>
+<h2>{{ _("See also") }}</h2>
 <div class="akcje">
-{% if pelny %}<a href="{{ rekord.sciezka }}">{% translate "Simple item page" %}</a>{% else %}<a href="{{ rekord.sciezka }}/full">{% translate "Full item page" %}</a>{% endif %}
-<a href="{{ panel_url }}" rel="nofollow">{% translate "Open in the panel" %}</a>
+{% if pelny %}<a href="{{ rekord.sciezka }}">{{ _("Simple item page") }}</a>{% else %}<a href="{{ rekord.sciezka }}/full">{{ _("Full item page") }}</a>{% endif %}
+<a href="{{ panel_url }}" rel="nofollow">{{ _("Open in the panel") }}</a>
 </div>
 </section>{% slot "rekord_boczny" %}
 </aside>

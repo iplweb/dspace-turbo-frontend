@@ -68,7 +68,8 @@ moja_wtyczka/              name: [a-z][a-z0-9_]*, imported as wtyczki.moja_wtycz
   views.py                 optional
   apps.py                  optional: AppConfig.ready() for start-up checks
   templates/moja_wtyczka/  templates; namespace them with the plugin name
-  static/moja_wtyczka/     images, CSS, JS: {% static 'moja_wtyczka/x.css' %}
+  static/moja_wtyczka/     images, CSS, JS: {{ static('moja_wtyczka/x.css') }}
+  szablony.py              optional: functions and filters for its templates
   locale/pl/LC_MESSAGES/   translations (django.po and the compiled django.mo)
 ```
 
@@ -89,7 +90,7 @@ USTAWIENIA = {"TURBO_MOJA_OPCJA": "domyślna"}
 reads it while it builds its settings. Put code in other modules.
 
 Setting names must start with `TURBO_` and must not repeat a Turbo setting.
-In a template, `{% load turbo %}{% ustawienie "TURBO_MOJA_OPCJA" %}` prints
+In a template, `{{ ustawienie("TURBO_MOJA_OPCJA") }}` prints
 a plugin setting (only settings declared in some plugin's `USTAWIENIA`, so
 a template cannot reach `SECRET_KEY` or the database password). Check
 settings in `apps.py`, `AppConfig.ready()`, and raise `ImproperlyConfigured`:
@@ -116,6 +117,37 @@ plus `{% slot "name" %}` in a core template, appended to an existing line so
 that the HTML without plugins does not change. A theme that replaces a
 template containing a slot (for example `turbo/_boczny.html`) should keep the
 `{% slot %}` tag, or plugins lose that place.
+
+### Templates
+
+Plugin templates are Jinja2 templates, like Turbo's and the themes'
+(`docs/themes.md`, "Template language", lists the differences from Django
+templates). They get the page context and Turbo's functions and filters
+(`_`, `pgettext`, `static`, `url`, `ustawienie`, `tekst_angulara`, ...).
+Functions and filters of your own go into `szablony.py`:
+
+```python
+"""Template functions of the plugin."""
+
+from jinja2 import pass_context
+
+
+def doi(rekord):
+    return rekord.pierwsza("dc.identifier.doi") if rekord else None
+
+
+@pass_context  # gets the template context, e.g. context.get("request")
+def adres_strony(context):
+    return context.get("request").path
+
+
+FUNKCJE = {"doi": doi, "adres_strony": adres_strony}  # {{ doi(rekord) }}
+FILTRY = {}  # {{ x|nazwa }}
+```
+
+The names are shared by all templates, so prefix them with something of the
+plugin's; a name that Turbo or another plugin already uses stops Turbo at
+start. Return `markupsafe.Markup` (or `format_html`) for HTML.
 
 Plugins add; they do not replace Turbo's templates. A plugin's `templates/`
 comes after Turbo's in the search order. To change existing pages, use a
@@ -185,7 +217,7 @@ write to the database: Turbo connects with a read-only role and forces the
 session read-only (`sql/rola_turbo.sql`).
 
 Values from metadata are untrusted text (anyone who can submit an item writes
-them). Django templates escape them; when you build HTML in Python, escape it
+them). Templates escape them; when you build HTML in Python, escape it
 (`django.utils.html.escape`, `format_html`) and allow only the tags you need.
 
 ### Cache
@@ -197,12 +229,15 @@ are not served.
 
 ### Translations
 
-Interface texts are English `{% translate %}` / `gettext` strings. A plugin
-keeps its translations in its own `locale/`. `make messages` updates the
-plugins in `wtyczki/` too; for an external plugin, in its directory:
+Interface texts are English `{{ _("Text") }}` / `{% trans %}` (templates) and
+`gettext` (Python) strings. A plugin keeps its translations in its own
+`locale/`. `make messages` updates the plugins in `wtyczki/` too; for an
+external plugin, in its directory, with Turbo's Python environment (Turbo's
+`makemessages` reads Jinja2 templates; plain `django-admin makemessages`
+misses `{% trans %}` blocks and `pgettext`):
 
 ```
-django-admin makemessages -l pl --no-obsolete --add-location=file
+<turbo>/.venv/bin/python <turbo>/manage.py makemessages -l pl --no-obsolete --add-location=file
 django-admin compilemessages
 ```
 
@@ -290,7 +325,7 @@ again to change the choice; without the plugin the link is not there. A theme
 with its own footer adds it the same way, as an element with the
 `data-zgoda-pokaz` attribute:
 
-```django
+```jinja
 {% if "zgoda_cookies" in wtyczki_wlaczone %}<a href="#zgoda" data-zgoda-pokaz>…</a>{% endif %}
 ```
 

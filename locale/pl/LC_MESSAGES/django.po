@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dspace-turbo-frontend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:55+0100\n"
+"POT-Creation-Date: 2026-12-07 00:14+0100\n"
 "PO-Revision-Date: 2026-12-06 00:00+0100\n"
 "Last-Translator: dspace-turbo-frontend\n"
 "Language-Team: Polish\n"
@@ -1131,12 +1131,12 @@ msgid "Funded projects"
 msgstr "Finansowane projekty"
 
 #: turbo/rekord.py:543 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
-#: turbo/templates/turbo/kontener.html:8
+#: turbo/templates/turbo/kontener.html:9
 msgid "Collection"
 msgstr "Kolekcja"
 
 #: turbo/rekord.py:549 turbo/templates/turbo/_zbiory_i_kolekcje.html:1
-#: turbo/templates/turbo/kontener.html:8
+#: turbo/templates/turbo/kontener.html:9
 msgid "Community"
 msgstr "Zbiór"
 
@@ -1455,31 +1455,31 @@ msgstr "Najnowsze publikacje"
 msgid "Load more"
 msgstr "Załaduj więcej"
 
-#: turbo/templates/turbo/kontener.html:10
+#: turbo/templates/turbo/kontener.html:11
 #, python-format
 msgid "Logo: %(nazwa)s"
 msgstr "Logo: %(nazwa)s"
 
-#: turbo/templates/turbo/kontener.html:11
+#: turbo/templates/turbo/kontener.html:12
 msgid "Permanent link:"
 msgstr "Stały adres:"
 
-#: turbo/templates/turbo/kontener.html:13
+#: turbo/templates/turbo/kontener.html:14
 msgid "News"
 msgstr "Aktualności"
 
-#: turbo/templates/turbo/kontener.html:15
+#: turbo/templates/turbo/kontener.html:16
 msgctxt "tabs"
 msgid "Views"
 msgstr "Widoki"
 
-#: turbo/templates/turbo/rekord.html:19
+#: turbo/templates/turbo/rekord.html:20
 #, python-format
 msgid "%(n)s of %(razem)s"
 msgstr "%(n)s z %(razem)s"
 
-#: turbo/templates/turbo/rekord.html:23
-#: turbo/templates/turbo/rekord_pelny.html:21
+#: turbo/templates/turbo/rekord.html:24
+#: turbo/templates/turbo/rekord_pelny.html:22
 msgid "Collections"
 msgstr "Kolekcje"
 
@@ -1487,15 +1487,15 @@ msgstr "Kolekcje"
 msgid "full item page"
 msgstr "pełny rekord"
 
-#: turbo/templates/turbo/rekord_pelny.html:15
+#: turbo/templates/turbo/rekord_pelny.html:16
 msgid "Field"
 msgstr "Pole"
 
-#: turbo/templates/turbo/rekord_pelny.html:15
+#: turbo/templates/turbo/rekord_pelny.html:16
 msgid "Value"
 msgstr "Wartość"
 
-#: turbo/templates/turbo/rekord_pelny.html:15
+#: turbo/templates/turbo/rekord_pelny.html:16
 msgid "Language"
 msgstr "Język"
 

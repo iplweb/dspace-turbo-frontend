@@ -1,5 +1,5 @@
-{% load i18n %}<form class="litery" method="get">
-{% if lata %}<label>{% translate "From year" %} <input type="number" name="startsWith" value="{{ prefiks|default:'' }}" min="1000" max="2999"></label><button>{% translate "Show" %}</button>
-{% else %}<a href="{{ bez_prefiksu }}"{% if not prefiks %} aria-current="true"{% endif %}>{% translate "All" %}</a>{% for lit, url in litery %}<a href="{{ url }}"{% if prefiks|upper == lit %} aria-current="true"{% endif %}>{{ lit }}</a>{% endfor %}
-<input type="text" name="startsWith" value="{{ prefiks|default:'' }}" placeholder="{% translate "Starts with…" %}" aria-label="{% translate "Starts with" %}">{% endif %}
+<form class="litery" method="get">
+{% if lata %}<label>{{ _("From year") }} <input type="number" name="startsWith" value="{{ prefiks or "" }}" min="1000" max="2999"></label><button>{{ _("Show") }}</button>
+{% else %}<a href="{{ bez_prefiksu }}"{% if not prefiks %} aria-current="true"{% endif %}>{{ _("All") }}</a>{% for lit, url in litery %}<a href="{{ url }}"{% if prefiks|upper == lit %} aria-current="true"{% endif %}>{{ lit }}</a>{% endfor %}
+<input type="text" name="startsWith" value="{{ prefiks or "" }}" placeholder="{{ _("Starts with…") }}" aria-label="{{ _("Starts with") }}">{% endif %}
 </form>

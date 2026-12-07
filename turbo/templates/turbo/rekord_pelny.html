@@ -1,25 +1,25 @@
-{% extends "turbo/base.html" %}{% load i18n turbo %}
-{% block tytul %}{{ rekord.nazwa }} · {% translate "full item page" %} · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{{ rekord.nazwa }} · {{ _("full item page") }} · {{ nazwa_repozytorium }}{% endblock %}
 {% block meta %}{% for nazwa, wartosc in meta_tagi %}
 <meta name="{{ nazwa }}" content="{{ wartosc }}">{% endfor %}
-<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ rekord.sciezka }}">{% if znacznik_odslony %}
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host() }}{{ rekord.sciezka }}">{% if znacznik_odslony %}
 <meta name="turbo-odslona" content="{{ znacznik_odslony }}">{% endif %}{% endblock %}
 {% block tresc %}
-{% include "turbo/_okruszki.html" with okruszki=rekord.okruszki biezaca=rekord.nazwa %}
+{% with okruszki=rekord.okruszki, biezaca=rekord.nazwa %}{% include "turbo/_okruszki.html" %}{% endwith %}
 {% include "turbo/_wersja_uwaga.html" %}
 {% if typ_rekordu %}<span class="typ">{{ typ_rekordu }}</span>{% endif %}
 <h1>{{ rekord.nazwa }}</h1>
 <div class="uklad">
-{% include "turbo/_boczny.html" with pelny=True %}
+{% with pelny=True %}{% include "turbo/_boczny.html" %}{% endwith %}
 <div class="tresc">
 <table>
-<thead><tr><th>{% translate "Field" %}</th><th>{% translate "Value" %}</th><th>{% translate "Language" %}</th></tr></thead>
+<thead><tr><th>{{ _("Field") }}</th><th>{{ _("Value") }}</th><th>{{ _("Language") }}</th></tr></thead>
 <tbody>
-{% for pole, wartosci in rekord.metadane.items %}{% for w in wartosci %}<tr><th>{{ pole }}</th><td>{{ w.wartosc }}{% dopisek_pola pole w %}</td><td>{{ w.jezyk|default:"" }}</td></tr>{% endfor %}{% endfor %}
+{% for pole, wartosci in rekord.metadane.items() %}{% for w in wartosci %}<tr><th>{{ pole }}</th><td>{{ w.wartosc }}{{ dopisek_pola(pole, w) }}</td><td>{{ w.jezyk or "" }}</td></tr>{% endfor %}{% endfor %}
 </tbody>
 </table>{% slot "rekord_akcje" %}
 {% if rekord.kolekcje %}
-<h2>{% translate "Collections" %}</h2>
+<h2>{{ _("Collections") }}</h2>
 {% for k in rekord.kolekcje %}<p><a href="{{ k.sciezka }}">{{ k.nazwa }}</a></p>{% endfor %}
 {% endif %}
 {% include "turbo/_wersje.html" %}

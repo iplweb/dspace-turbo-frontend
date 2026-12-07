@@ -222,7 +222,7 @@ non-discoverable), so the status is always DSpace's.
 
 ## How it works
 
-- **Stack:** Django 5.2, gunicorn and psycopg 3. Turbo has no ORM migrations
+- **Stack:** Django 5.2 with Jinja2 templates, gunicorn and psycopg 3. Turbo has no ORM migrations
   and never writes to DSpace's database.
 - **Database access:** Turbo connects as a read-only PostgreSQL role
   (`sql/rola_turbo.sql`), and the session is forced read-only as well. With

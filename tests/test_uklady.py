@@ -17,7 +17,7 @@ from PIL import Image
 
 from turbo import alert, branding, menu, obrazy
 from turbo.cache import cache_strony
-from turbo.templatetags.turbo import domyslny_wariant, srcset, srcset_x
+from turbo.filtry import domyslny_wariant, srcset, srcset_x
 from turbo.widocznosc import StanRekordu, stany_rekordow
 from turbo.wyglad import css as C
 from turbo.wyglad import motyw as M
