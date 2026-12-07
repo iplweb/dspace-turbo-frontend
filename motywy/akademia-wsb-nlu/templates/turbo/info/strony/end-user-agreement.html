@@ -1,6 +1,6 @@
-{% extends "turbo/info.html" %}{% load i18n %}{# Akademia WSB-NLU: treść jak w forku Angulara (src/app/info/end-user-agreement/end-user-agreement-content/end-user-agreement-content.component.html, gałąź akademia-wyglad-10); tytuły z i18n forka (pl.json5/en.json5). Tekst jest tylko po polsku, jak w Angularze. #}
-{% block tytul %}{% get_current_language as J %}{% if J == "pl" %}Regulamin Repozytorium WSB-NLU{% else %}End User Agreement{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
-{% block info %}{% get_current_language as J %}<p align="right">
+{% extends "turbo/info.html" %}{# Akademia WSB-NLU: treść jak w forku Angulara (src/app/info/end-user-agreement/end-user-agreement-content/end-user-agreement-content.component.html, gałąź akademia-wyglad-10); tytuły z i18n forka (pl.json5/en.json5). Tekst jest tylko po polsku, jak w Angularze. #}
+{% block tytul %}{% set J = get_language() %}{% if J == "pl" %}Regulamin Repozytorium WSB-NLU{% else %}End User Agreement{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
+{% block info %}{% set J = get_language() %}<p align="right">
     Załącznik  nr 20 <br/>
     do Uchwały Senatu WSB-NLU z siedzibą w Nowym Sączu nr 07/2018/2019 z dnia 20
     lutego 2019 r. <br/>

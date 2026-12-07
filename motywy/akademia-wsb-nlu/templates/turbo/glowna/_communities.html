@@ -1,4 +1,4 @@
-{% load i18n %}{% get_current_language as J %}{# Akademia WSB-NLU: zbiory najwyższego poziomu jako kolorowe kafle (propozycja 4). Kolor i ikona po uuid zbioru w motyw.css; liczbę pozycji i nazwę w języku interfejsu („PL / EN”) dopisuje skrypt niżej z REST DSpace'a (archivedItemsCount). Bez JS: kafel z pełną nazwą, bez liczby. Ustaw TURBO_HOME_COMMUNITIES >= liczby zbiorów, żeby nie było stronicowania. #}
+{% set J = get_language() %}{# Akademia WSB-NLU: zbiory najwyższego poziomu jako kolorowe kafle (propozycja 4). Kolor i ikona po uuid zbioru w motyw.css; liczbę pozycji i nazwę w języku interfejsu („PL / EN”) dopisuje skrypt niżej z REST DSpace'a (archivedItemsCount). Bez JS: kafel z pełną nazwą, bez liczby. Ustaw TURBO_HOME_COMMUNITIES >= liczby zbiorów, żeby nie było stronicowania. #}
 {% if zbiory %}<section class="sekcja akademia-kafle" id="zbiory-glowne">
 <h2>{% if J == "pl" %}Zbiory w Repozytorium WSB-NLU{% else %}Communities in the WSB-NLU Repository{% endif %}</h2>
 <p class="cichy">{% if J == "pl" %}Wybierz zbiór, którego kolekcje chcesz przeglądać{% else %}Select a community to browse its collections.{% endif %}</p>

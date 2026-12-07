@@ -1,6 +1,6 @@
-{% extends "turbo/info.html" %}{% load i18n %}{# Akademia WSB-NLU: treść jak w forku Angulara (src/app/info/cookies/cookies-content/cookies-content.component.html, gałąź akademia-wyglad-10); tytuły z i18n forka (pl.json5/en.json5). Tekst jest tylko po polsku, jak w Angularze. #}
-{% block tytul %}{% get_current_language as J %}{% if J == "pl" %}Polityka Cookies{% else %}Cookie Policy{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
-{% block info %}{% get_current_language as J %}<h1>{% if J == "pl" %}Polityka Cookies Repozytorium WSB-NLU{% else %}WSB-NLU Repository Cookie Policy{% endif %}</h1>
+{% extends "turbo/info.html" %}{# Akademia WSB-NLU: treść jak w forku Angulara (src/app/info/cookies/cookies-content/cookies-content.component.html, gałąź akademia-wyglad-10); tytuły z i18n forka (pl.json5/en.json5). Tekst jest tylko po polsku, jak w Angularze. #}
+{% block tytul %}{% set J = get_language() %}{% if J == "pl" %}Polityka Cookies{% else %}Cookie Policy{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
+{% block info %}{% set J = get_language() %}<h1>{% if J == "pl" %}Polityka Cookies Repozytorium WSB-NLU{% else %}WSB-NLU Repository Cookie Policy{% endif %}</h1>
 
 <h2>I. Postanowienia ogólne</h2>
 
