@@ -1,0 +1,17 @@
+frontend	path	concurrency	req_per_s	p50_ms	p95_ms	errors
+turbo-w32-r1	/home	1	1438.55	1	1	0
+turbo-w32-r1	/home	8	9662.40	1	1	0
+turbo-w32-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	1135.96	1	1	0
+turbo-w32-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	8562.14	1	1	0
+turbo-w32-r1	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	1143.79	1	1	0
+turbo-w32-r1	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	8399.13	1	1	0
+turbo-w32-r1	/search?query=dengue	1	2194.39	0	1	0
+turbo-w32-r1	/search?query=dengue	8	16388.71	0	1	0
+turbo-w32-r2	/home	1	1478.12	1	1	0
+turbo-w32-r2	/home	8	9914.62	1	1	0
+turbo-w32-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	1189.28	1	1	0
+turbo-w32-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	8510.59	1	1	0
+turbo-w32-r2	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	1130.11	1	1	0
+turbo-w32-r2	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	8650.97	1	1	0
+turbo-w32-r2	/search?query=dengue	1	2257.63	0	1	0
+turbo-w32-r2	/search?query=dengue	8	16557.99	0	1	0

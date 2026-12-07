@@ -1,7 +1,7 @@
 frontend	path	concurrency	req_per_s	p50_ms	p95_ms	errors
-angular-ssr-botcache	/home	1	132.65	7	8	0
-angular-ssr-botcache	/home	8	675.26	11	17	0
-angular-ssr-botcache	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	133.37	7	9	0
-angular-ssr-botcache	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	738.96	10	14	0
-angular-ssr-botcache	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	130.45	7	9	0
-angular-ssr-botcache	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	687.31	11	15	0
+angular-ssr-botcache	/home	1	138.63	7	8	0
+angular-ssr-botcache	/home	8	770.89	10	14	0
+angular-ssr-botcache	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	1	141.61	7	8	0
+angular-ssr-botcache	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	8	769.49	10	13	0
+angular-ssr-botcache	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	1	137.75	7	8	0
+angular-ssr-botcache	/entities/person/97493207-1a5c-0e47-6e3c-0aa5e8edf794	8	719.87	11	14	0
