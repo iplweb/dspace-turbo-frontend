@@ -1,0 +1,15 @@
+# RSS after each run (MB); py = gunicorn master + workers
+sam-w4 py rss_mb=296 szczyt_mb=296
+silnik rss_mb=20 szczyt_mb=20
+silnik-w4 py rss_mb=318 szczyt_mb=318
+sam-w4 py rss_mb=291 szczyt_mb=291
+silnik rss_mb=21 szczyt_mb=21
+silnik-w4 py rss_mb=301 szczyt_mb=301
+sam-w32 py rss_mb=2154 szczyt_mb=2154
+silnik rss_mb=20 szczyt_mb=20
+silnik-w32 py rss_mb=2154 szczyt_mb=2154
+sam-w32 py rss_mb=2151 szczyt_mb=2151
+silnik rss_mb=21 szczyt_mb=21
+silnik-w32 py rss_mb=2155 szczyt_mb=2155
+robot-w4 silnik rss_mb=14 szczyt_mb=14
+robot-w32 silnik rss_mb=15 szczyt_mb=15

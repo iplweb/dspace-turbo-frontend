@@ -1,0 +1,9 @@
+variant	path	concurrency	req_per_s	p50_ms	p95_ms	errors
+sam-memcached-w4-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	6528.70	5	6	0
+silnik-memcached-w4-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	39580.76	1	1	0
+sam-memcached-w4-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	6583.68	5	5	0
+silnik-memcached-w4-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	40557.42	1	1	0
+sam-memcached-w32-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	15839.33	2	3	0
+silnik-memcached-w32-r1	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	40092.05	1	1	0
+sam-memcached-w32-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	14539.49	2	3	0
+silnik-memcached-w32-r2	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	39420.36	1	1	0

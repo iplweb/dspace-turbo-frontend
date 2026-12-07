@@ -128,6 +128,90 @@ once; 4 of 2,000 connections were closed before the end of the response
 (`incomplete chunked read`). Turbo reads all 48,700 items in 68 s (4 workers);
 dspace-angular would need about 3 hours. Raw data: `results/robot.tsv`.
 
+## Rust engine in front of Turbo (7 December 2026, commit 626e420)
+
+`silnik-rust/` is an optional HTTP server in Rust that sits in front of
+gunicorn. It serves item and entity pages straight from the page cache
+(Redis or memcached; it cannot read the per-process cache, so it needs a
+shared one) and Signposting from the database; everything else, and every
+cache miss, it passes to Python unchanged. Same stack, data and pages as the
+runs above; the cache is memcached 1.6 in Docker, `TURBO_STATYSTYKI=0`.
+Each variant was measured with the current code both without the engine
+("Python alone", gunicorn answers directly) and with it ("engine + Python",
+the same gunicorn behind the engine, `TURBO_SILNIK_POLACZENIA=4`), two runs
+each, the mean is shown; ApacheBench as above (5,000 requests after a
+warm-up of 2,000 at 32 clients, Chrome User-Agent, `Accept-Encoding: gzip`,
+no keep-alive). The engine serves the same 20,515 gzip bytes as Python.
+Load (1-minute average, 32 threads) at the start of the runs: 1.3–7.6
+(`results/loads.txt`).
+
+**Throughput, requests/s** (median latency: under 1 ms for every engine hit,
+ab rounds to whole ms):
+
+| | Home c=1 | Home c=8 | Item c=1 | Item c=8 | Person c=1 | Person c=8 | Search c=1 | Search c=8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Python alone, memcached, 4 workers | 1,926 | 7,234 | 1,835 | 6,701 | 1,818 | 6,583 | 2,509 | 9,731 |
+| engine + Python, memcached, 4 workers | 1,774 | 6,757 | **8,430** | **39,760** | **7,590** | **38,939** | 2,192 | 8,826 |
+| Python alone, memcached, 32 workers | 1,386 | 7,828 | 1,380 | 7,412 | 1,354 | 7,314 | 1,692 | 9,474 |
+| engine + Python, memcached, 32 workers | 1,024 | 6,694 | **8,472** | **39,820** | **7,993** | **39,018** | 1,316 | 8,434 |
+
+Item page, 32 clients (`results/throughput-engine-c32.tsv`):
+
+| | 4 workers | 32 workers |
+|---|---:|---:|
+| Python alone, memcached | 6,556/s · 5 ms | 15,189/s · 2 ms |
+| engine + Python, memcached | **40,068/s · 1 ms** | **39,756/s · 1 ms** |
+
+- An item page from the cache: about 6 times the requests per second of
+  Python with 4 workers at 8 clients (39,760 vs 6,701/s), and with 4
+  workers the engine does more than Python with 32. The engine's own
+  limit, about 40,000/s here, is reached already at 8 clients.
+- **Pages the engine does not serve itself are slower through it**: home
+  and search go engine → gunicorn: 6–9 % fewer requests/s at 8 clients
+  and 8–13 % at 1 client with 4 workers; with 32 workers 11–15 % at 8
+  clients and 22–26 % at 1 client (home 1,386 → 1,024/s).
+- **A cache miss in the engine costs about 0.2 ms**: with the engine reading
+  an empty memcached and Python hitting its own entry (the engine computes
+  the key, asks memcached, then proxies), the item page takes 0.80 ms per
+  request at 1 client instead of 0.59 ms (1,250 vs 1,693/s), 5,484 vs
+  6,132/s at 8 clients and 5,363 vs 6,205/s at 32
+  (`results/throughput-engine-miss.tsv`).
+- Turbo alone with memcached is faster than in the 7 December runs above
+  (item page 6,701 vs 6,074/s at c=8): newer code (626e420 vs 08307d2)
+  and run-to-run noise; the comparison in this section is between rows
+  measured together.
+
+**Like a crawler** (`robot.py`, every one of the 48,700 items once, empty
+cache, two runs each; `results/robot.tsv`):
+
+| | workers | clients | requests/s | median | 95th pct. |
+|---|---:|---:|---:|---:|---:|
+| Python alone, memcached | 4 | 8 | 735 / 724 | 10.8 / 10.9 ms | 12.2 / 12.6 ms |
+| engine + Python, memcached | 4 | 8 | 794 / 783 | 10.0 / 10.1 ms | 11.4 / 11.6 ms |
+| Python alone, memcached | 32 | 32 | 1,212 / 1,175 | 25.9 / 26.6 ms | 31.7 / 33.1 ms |
+| engine + Python, memcached | 32 | 32 | **861 / 730** | 10.8 / 13.9 ms | **153 / 162 ms** |
+
+Every response was a miss, no errors. At 8 clients the run through the
+engine was about 8 % faster in both runs (not investigated; the crawler
+keeps its connections to the engine open, while gunicorn's sync workers
+close every connection). **At 32 clients and 32 workers the engine is
+worse: 29–38 % fewer requests/s and a 95th percentile of 150–160 ms
+instead of ~32 ms.** The median is lower, so most requests are fast and a
+part waits a long time. The same effect is in `silnik-rust/README.md`
+(robot at c=32); the cause is not known yet. Until it is, the engine helps
+pages that are in the cache and costs a little on everything else.
+
+**Memory (RSS)**: engine 20–21 MB after the ab runs, 14–15 MB after the
+crawler runs; gunicorn 0.3 GB with 4 workers, 2.2 GB with 32
+(`results/rss-engine.txt`).
+
+Reproduce: Turbo as in step 3 below with
+`TURBO_CACHE_URL=memcached://127.0.0.1:11211 TURBO_UFAJ_X_FORWARDED_FOR=1`
+on port 8371, then the engine (`silnik-rust/README.md`) with the same
+`.env`, `TURBO_SILNIK_PYTHON=http://127.0.0.1:8371`,
+`TURBO_SILNIK_ADRES=127.0.0.1:8370`, and `bench/throughput.sh` /
+`bench/robot.py` against port 8370.
+
 ## Page cache hit: compressed bytes instead of a pickled response (7 December 2026)
 
 Before, a cached page was a pickled `HttpResponse` in Django's cache, and

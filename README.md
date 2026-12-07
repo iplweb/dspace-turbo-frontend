@@ -291,41 +291,70 @@ tests can change data inside a transaction that is rolled back at the end.
 
 DSpace 10.1 demo data multiplied ×100: **48,700 items**, 712,000 metadata
 values, 74,100 relationships, both frontends on the same backend, Solr and
-PostgreSQL. Full method, caveats and raw data: [`bench/`](bench/README.md);
-the stack, the scaling SQL and the scripts are there to reproduce it.
+PostgreSQL, on one machine. Measured on 7 December 2026 (commit 08307d2;
+the Rust engine rows: commit 626e420). Full method, caveats and raw data:
+[`bench/`](bench/README.md); the stack, the scaling SQL and the scripts are
+there to reproduce it.
 
 **Time until the content is visible in a browser** (Chromium, empty browser
 cache, median of 5):
 
 | Page | Turbo | dspace-angular |
 |---|---:|---:|
-| Home | **27 ms** · 42 req · 94 KB | 443 ms · 56 req · 1,426 KB |
-| Item | **23 ms** · 4 req · 62 KB | 436 ms · 57 req · 1,278 KB |
-| Person with 190 publications | **24 ms** · 2 req · 57 KB | 392 ms · 86 req · 1,204 KB |
-| Search "dengue" (11,300 hits) | **26 ms** · 2 req · 56 KB | 1,144 ms · 85 req · 1,227 KB |
-| Search, page 40 | **24 ms** · 8 req · 59 KB | 992 ms · 86 req · 1,420 KB |
-| Search with a subject filter | **27 ms** · 22 req · 64 KB | 1,001 ms · 84 req · 1,359 KB |
-| Browse by title, page 50 | **22 ms** · 2 req · 56 KB | 938 ms · 55 req · 1,167 KB |
-| Browse by author, page 20 | **23 ms** · 2 req · 55 KB | 919 ms · 54 req · 1,267 KB |
+| Home | **43 ms** · 13 req · 74 KB | 396 ms · 56 req · 1,348 KB |
+| Item | **47 ms** · 4 req · 73 KB | 399 ms · 58 req · 1,169 KB |
+| Person with 190 publications | **43 ms** · 2 req · 68 KB | 476 ms · 86 req · 1,349 KB |
+| Search "dengue" (11,300 hits) | **52 ms** · 2 req · 70 KB | 1,042 ms · 85 req · 1,392 KB |
+| Search, page 40 | **52 ms** · 8 req · 73 KB | 924 ms · 86 req · 1,214 KB |
+| Search with a subject filter | **56 ms** · 22 req · 76 KB | 955 ms · 84 req · 1,408 KB |
+| Browse by title, page 50 | **47 ms** · 2 req · 67 KB | 914 ms · 55 req · 1,124 KB |
+| Browse by author, page 20 | **43 ms** · 2 req · 67 KB | 941 ms · 54 req · 1,291 KB |
 
-**Server throughput**, item page (ApacheBench, 8 concurrent clients, one
-machine, no network):
+Turbo shows the content later than in the 6 December run (22–27 ms). The
+server is not the cause (the HTML arrives 2–3 ms after navigation starts):
+the 6 December code, measured again today in the same browser, takes
+35–36 ms, so most of the difference is the test environment; the rest is
+the heavier page (the appearance theme's CSS inlined in the page).
+
+**Server throughput**, item page (ApacheBench, gzip, 8 concurrent clients
+unless stated otherwise, Turbo under gunicorn with 4 workers unless stated
+otherwise, one machine, no network):
 
 | | requests/s | median |
 |---|---:|---:|
-| Turbo, page cache | 2,444 | 3 ms |
-| Turbo, no cache | 294 | 27 ms |
-| dspace-angular SSR, regular visitor (its default: no SSR cache) | 7 | 1,217 ms |
-| dspace-angular SSR, Googlebot (bot cache) | 739 | 10 ms |
+| Turbo, page cache per worker | 8,450 | 1 ms |
+| Turbo, page cache in memcached (shared by workers) | 6,074 | 1 ms |
+| Turbo, page cache per worker, 32 workers, 32 clients | 17,300 | 2 ms |
+| Turbo, no cache | 1,209 | 7 ms |
+| Turbo, no cache, 32 workers, 32 clients | 4,328 | 7 ms |
+| Turbo + Rust engine, memcached | **39,760** | < 1 ms |
+| Turbo + Rust engine, memcached, 32 clients | **40,068** | 1 ms |
+| dspace-angular SSR, regular visitor (its default: no SSR cache) | 7 | 1,052 ms |
+| dspace-angular SSR, Googlebot (bot cache) | 769 | 10 ms |
+
+**Like a crawler** (every item once, random order, empty cache, Googlebot
+User-Agent):
+
+| | requests/s | median | 95th pct. |
+|---|---:|---:|---:|
+| Turbo, memcached, all 48,700 items, 8 clients | 721 | 11 ms | 12 ms |
+| Turbo, memcached, 32 workers, 32 clients | 1,159 | 27 ms | 33 ms |
+| Turbo + Rust engine, memcached, 8 clients | 794 / 783 | 10 ms | 11–12 ms |
+| Turbo + Rust engine, memcached, 32 workers, 32 clients | 861 / 730 | 11–14 ms | **153–162 ms** |
+| dspace-angular SSR, 2,000 random items, 8 clients | 4.5 | 1,807 ms | 2,960 ms |
 
 dspace-angular renders search and browse pages in the browser only (the
-server sends an empty 1 KB shell), so they are not in the throughput table.
+server sends an empty 1 KB shell), so they are not in the throughput tables.
 
-Since then a page-cache hit serves a page compressed in advance (Brotli,
-gzip for older clients) instead of unpickling and gzipping it on every
-request: on the local demo, item page, 8 concurrent clients, **2,100 →
-4,200 requests/s**, median 4 → 2 ms, 7 % fewer bytes
-([`bench/`](bench/README.md#page-cache-hit-compressed-bytes-instead-of-a-pickled-response-7-december-2026)).
+The Rust engine (`silnik-rust/`, optional) sits in front of gunicorn,
+serves item pages from the shared page cache (Redis or memcached) and
+Signposting from the database itself, and passes everything else and every
+cache miss to Python. Measured against Python alone in the same session
+(item page from the cache 39,760 vs 6,701 requests/s), it also costs:
+pages it does not serve (home, search) are 6–26 % slower through it, a miss
+adds about 0.2 ms, and a crawler at 32 clients gets 29–38 % fewer
+requests/s with a much longer tail (cause not known yet). Details:
+[`bench/README.md`](bench/README.md#rust-engine-in-front-of-turbo-7-december-2026-commit-626e420).
 
 ## Documentation
 
