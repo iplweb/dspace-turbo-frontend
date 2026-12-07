@@ -33,3 +33,4 @@ url = "2"
 [profile.release]
 lto = "thin"
 codegen-units = 4
+strip = true
