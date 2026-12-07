@@ -18,6 +18,18 @@ indexes to be created by the database owner: `sql/turbo_indeksy.sql`.
 Fixes 1 (fingerprint) and 2 (related items) from the report are deployed,
 3 partially (`server_side_binding`).
 
+- [x] Prepared statements were never on: `server_side_binding` alone does not
+      prepare, Django sets `prepare_threshold=None`. Done 2026-12-07:
+      `prepare_threshold=5` (`TURBO_DB_PREPARE_THRESHOLD`), and the item page
+      loads with one SQL query returning JSON (`TURBO_REKORD_SQL=json`,
+      identical `Rekord` on all demo items, `tests/test_rekord_json.py`).
+      `wczytaj_rekord` 5.4 → 0.94 ms, uncached item request (4 workers, c=8)
+      425 → 1118 req/s; crawler pattern (487 different items, cache
+      misses, 32 workers, c=8) 447 → 769 req/s, almost all of it from prepared
+      statements; numbers in `docs/postgresql-profile.md`.
+- [ ] The same JSON approach for lists (`skroty_rekordow`: states, metadata
+      and thumbnails in one query) and for the fingerprint + custom URL lookup
+      done on every request, including cache hits.
 - [ ] Metadata field numbers and the UUID of the Anonymous group as constants
       in the SQL (report, fix 3): shorter plans, a prerequisite for the custom
       URL index.
