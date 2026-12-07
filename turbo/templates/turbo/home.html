@@ -1,4 +1,4 @@
-{% extends "turbo/base.html" %}{% load i18n %}
+{% extends "turbo/base.html" %}
 {# Strona główna: sekcje w kolejności z ustawień wyglądu (home.order), jak w Angularze. Każdą sekcję motyw może podmienić: turbo/glowna/_<sekcja>.html. #}
 {% block glowna %} class="glowna"{% endblock %}
-{% block tresc %}{% for s in sekcje %}{% with "turbo/glowna/_"|add:s|add:".html" as szablon %}{% include szablon %}{% endwith %}{% endfor %}{% endblock %}
+{% block tresc %}{% for s in sekcje %}{% include "turbo/glowna/_" ~ s ~ ".html" %}{% endfor %}{% slot "glowna" %}{% endblock %}

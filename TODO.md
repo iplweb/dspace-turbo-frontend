@@ -18,14 +18,39 @@ indexes to be created by the database owner: `sql/turbo_indeksy.sql`.
 Fixes 1 (fingerprint) and 2 (related items) from the report are deployed,
 3 partially (`server_side_binding`).
 
+- [x] Prepared statements were never on: `server_side_binding` alone does not
+      prepare, Django sets `prepare_threshold=None`. Done 2026-12-07:
+      `prepare_threshold=5` (`TURBO_DB_PREPARE_THRESHOLD`), and the item page
+      loads with one SQL query returning JSON (`TURBO_REKORD_SQL=json`,
+      identical `Rekord` on all demo items, `tests/test_rekord_json.py`).
+      `wczytaj_rekord` 5.4 → 0.94 ms, uncached item request (4 workers, c=8)
+      425 → 1118 req/s; crawler pattern (487 different items, cache
+      misses, 32 workers, c=8) 447 → 769 req/s, almost all of it from prepared
+      statements; numbers in `docs/postgresql-profile.md`.
+- [ ] The same JSON approach for lists (`skroty_rekordow`: states, metadata
+      and thumbnails in one query) and for the fingerprint + custom URL lookup
+      done on every request, including cache hits.
 - [ ] Metadata field numbers and the UUID of the Anonymous group as constants
       in the SQL (report, fix 3): shorter plans, a prerequisite for the custom
       URL index.
 - [ ] Create the indexes from `sql/turbo_indeksy.sql` on the target stack
       (NOT created on the local demo: the database is shared with another
       session).
-- [ ] Signposting from REST (~10 ms) is now the biggest cost of an uncached
-      page.
+- [x] Signposting from REST (~10 ms) is now the biggest cost of an uncached
+      page. Done 2026-12-06: built from the database (`turbo/signposting.py`,
+      one SQL query ~0.85 ms incl. planning), identical to REST on all 518
+      items of the demo (`tests/test_signposting.py`). Uncached item page
+      (Django test client, one process, 600 requests each, load ~3.6/32):
+      median **14.8 ms → 7.7 ms** (p90 16.9 → 8.5 ms).
+      `TURBO_SIGNPOSTING=rest` brings back the REST path.
+- [x] `{dspace.ui.url}/signposting/*` (linksets, describedby): Angular's SSR
+      proxies it to REST, Turbo answered 404, so the `linkset`/`describedby`
+      links in the header would be dead on the main domain. Done 2026-12-07
+      (`turbo/views_signposting.py`): `links`, `linksets` and `linksets/json`
+      of public items built from the database, byte for byte the same as REST
+      on all 487 public items of the demo (~3 ms vs ~14 ms through REST);
+      everything else (describedby, bitstreams, non-public items, errors)
+      forwarded to REST. No Caddy route needed.
 
 We do this once there is an item page and search, i.e. once there is
 something to measure.
@@ -66,11 +91,26 @@ the template. Browser (headless Chromium, time to the header with content):
 Caveat: Angular via Caddy + TLS + Tailscale, Turbo locally without TLS —
 part of the difference is the network, but not an order of magnitude.
 
-- [ ] Signposting (~10 ms from REST on every miss): a separate cache
+- [x] Signposting (~10 ms from REST on every miss): a separate cache
       keyed by the fingerprint, or building the links ourselves from the
-      database.
-- [ ] Redis instead of LocMemCache (now each worker has its own cache, so
-      the first visit hits a cold cache up to 4 times).
+      database. Built from the database (see above).
+- [x] Redis instead of LocMemCache (now each worker has its own cache, so
+      the first visit hits a cold cache up to 4 times). Done: Redis or
+      memcached (`TURBO_CACHE_URL`), pages stored pre-compressed (Brotli +
+      gzip) as raw bytes, no pickle; a hit 1.7 → 0.7 ms, 2,100 → 4,200 req/s
+      at 8 concurrent (bench/README.md, 2026-12-07).
+- [ ] Page-cache hit: the fingerprint SQL (`odcisk_rekordu`, ~0.4 ms) is now
+      ~55 % of a hit. Options, each changes how fast an edit shows up, so
+      decide first: an in-process memo of the fingerprint for 1–2 s (an edit
+      in DSpace visible up to 2 s later; ~0.4 ms saved on popular pages);
+      or one SQL for fingerprint + theme JSON.
+- [ ] Page-cache hit: theme (`turbo:wyglad:panel`) and system alert
+      (`turbo:komunikat`) are two Django-cache round trips per hit
+      (~0.10–0.13 ms with Redis/memcached). They are already allowed to be
+      30 s stale; an in-process memo for a few seconds would remove both
+      (staleness 30 s → 30 s + memo).
+- [x] A 304 from the page cache counts a view, like Angular counting every
+      display (decided 7.12.2026).
 
 ### Phase 2 measurement (2026-12-05): search and browsing
 

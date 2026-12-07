@@ -1,9 +1,11 @@
 .venv/
 __pycache__/
 .env
-staticroot/
+/staticroot/
 *.pyc
 .env.bak-*
 turbo/static/turbo/fonty/
-appearance.json
-media-cache/
+/appearance.json
+/media-cache/
+deploy/compose/turbo.env
+wtyczki/podglad_pdf/static/podglad_pdf/pdfjs/

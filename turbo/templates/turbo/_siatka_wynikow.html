@@ -1,0 +1,13 @@
+{# Widok siatki (view=grid), jak ds-item-search-result-grid-element: miniatura, typ, tytuł, data i autorzy, początek opisu, przycisk „Widok”. #}
+<ul class="wyniki siatka" hx-boost="false">
+{% for r in wyniki %}<li>
+<a class="siatka-miniatura" href="{{ r.sciezka }}" tabindex="-1" aria-hidden="true">{% if r.miniatura %}<img src="/__turbo__/miniatura/{{ r.miniatura }}" alt="" loading="lazy">{% else %}<span class="bez-miniatury">{{ _("No Thumbnail Available") }}</span>{% endif %}</a>
+<div class="siatka-tresc">
+{% if r.typ %}<span class="typ">{{ r.typ|typ }}</span>{% endif %}
+<h2 class="siatka-tytul"><a href="{{ r.sciezka }}">{{ r.nazwa }}</a></h2>
+{% if r.autorzy or r.data %}<p class="cichy siatka-autorzy">{{ r.data or "" }}{% for a in r.autorzy %}{% if r.data or not loop.first %}, {% endif %}{{ a }}{% endfor %}</p>{% endif %}
+{% if r.abstrakt %}<p class="skrot">{{ r.abstrakt|truncatewords(30) }}</p>{% endif %}
+<a class="przycisk" href="{{ r.sciezka }}">{{ tekst_angulara("search.results.view-result", domyslna="View") }}</a>
+</div>
+</li>{% else %}<li class="pusto">{{ _("Nothing found.") }}</li>{% endfor %}
+</ul>

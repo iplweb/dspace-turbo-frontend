@@ -1,0 +1,17 @@
+{% set pdfy = pdfy_do_podgladu(rekord) %}{% if pdfy %}<section class="boczny-podglad">
+<h2>{{ _("Preview") }}</h2>
+<ul class="podglad-pdf">{% for p in pdfy %}
+<li><button type="button" class="podglad-pdf-przycisk" data-pdf="/bitstreams/{{ p.uuid }}/download" data-nazwa="{{ p.nazwa }}" hidden>{% trans nazwa=p.nazwa %}Preview {{ nazwa }}{% endtrans %}</button><noscript><a href="/bitstreams/{{ p.uuid }}/download">{{ p.nazwa }}</a></noscript></li>{% endfor %}
+</ul>
+<dialog class="podglad-pdf-okno" aria-label="{{ _("PDF preview") }}"><div class="podglad-pdf-pasek"><strong class="podglad-pdf-tytul"></strong> <span class="podglad-pdf-stan" role="status"></span> <a class="podglad-pdf-pobierz" href="">{{ _("Download") }}</a> <button type="button" class="podglad-pdf-zamknij">{{ _("Close") }}</button></div><div class="podglad-pdf-strony"></div></dialog>
+<style>.podglad-pdf{list-style:none;padding:0;margin:0}.podglad-pdf-przycisk{font:inherit;cursor:pointer;background:none;border:1px solid var(--linia,#ccc);border-radius:var(--promien,4px);padding:.3rem .6rem;color:var(--link,inherit);text-align:left}
+.podglad-pdf-okno{width:min(60rem,96vw);height:92vh;padding:0;border:1px solid var(--linia,#ccc);border-radius:var(--promien,4px)}.podglad-pdf-okno::backdrop{background:rgb(0 0 0/.6)}
+.podglad-pdf-pasek{position:sticky;top:0;display:flex;gap:1rem;align-items:center;padding:.5rem 1rem;background:var(--tlo,#fff);border-bottom:1px solid var(--linia,#ccc);z-index:1}.podglad-pdf-tytul{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podglad-pdf-strony{padding:1rem;background:#525659}.podglad-pdf-strony canvas{display:block;margin:0 auto 1rem;max-width:100%;height:auto;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.4)}</style>
+<script type="module">{# Tylko przyciski; pdf.js (~1,7 MB) dopiero po kliknięciu. #}
+const okno=document.querySelector(".podglad-pdf-okno");
+document.querySelectorAll(".podglad-pdf-przycisk").forEach(b=>{b.hidden=false;b.addEventListener("click",async()=>{
+const {pokaz}=await import("{{ static("podglad_pdf/podglad.mjs") }}");
+pokaz(okno,b.dataset.pdf,b.dataset.nazwa,{pdfjs:"{{ static("podglad_pdf/pdfjs/") }}",teksty:{laduje:"{{ _("Loading…") }}",blad:"{{ _("The preview could not be loaded. Download the file instead.") }}",strony:"{{ _("pages") }}"}});});});
+</script>
+</section>{% endif %}

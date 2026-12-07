@@ -45,6 +45,28 @@ PATTERNS = [
     ),
     re.compile(r"^sorting\.(?!queue_|ownerselection)[\w.]+$"),
     re.compile(r"^browse\.metadata\.(\w+)$"),
+    # The search page: sidebar, facet boxes, settings, results header, views.
+    re.compile(r"^search\.filters\.filter\.(\w+)\.(label|placeholder)$"),
+    re.compile(r"^search\.filters\.filter\.(\w+)\.(min|max)\.(label|placeholder)$"),
+    re.compile(r"^search\.filters\.(?:head|reset|search\.submit)$"),
+    re.compile(r"^search\.filters\.filter\.(?:show-more|show-less|expand|collapse)$"),
+    re.compile(r"^search\.sidebar\.settings\.(?:title|sort-by|rpp)$"),
+    re.compile(r"^search\.results\.(?:head|view-result)$"),
+    re.compile(r"^search\.view-switch\.show-(?:list|grid)$"),
+    re.compile(r"^search\.(?:form\.search|search-form\.placeholder)$"),
+    re.compile(r"^pagination\.showing\.(?:label|detail)$"),
+    re.compile(r"^communityList\.(?:title|tabTitle)$"),
+    re.compile(r"^nav\.(?:search|search\.button|language)$"),
+    re.compile(r"^item\.page\.bitstreams\.primary$"),
+    # Wiersze wyników (ds-type-badge, ds-truncatable, ds-thumbnail), okruszki, zakres, RSS.
+    re.compile(r"^[a-z]+\.listelement\.badge$"),
+    re.compile(r"^item\.truncatable-part\.show-(?:more|less)$"),
+    re.compile(r"^thumbnail\.default\.(?:placeholder|alt)$"),
+    re.compile(r"^(?:home|search|communityList|statistics)\.breadcrumbs$"),
+    re.compile(r"^browse\.metadata\.\w+\.breadcrumbs$"),
+    re.compile(r"^info\.[\w-]+\.breadcrumbs$"),
+    re.compile(r"^search\.form\.scope\.all$"),
+    re.compile(r"^feed\.description$"),
 ]
 
 
@@ -105,7 +127,7 @@ def po(po_path, lang_path, overwrite):
     for entry in catalog:
         if not entry.msgctxt or entry.msgctxt not in labels:
             continue
-        text = labels[entry.msgctxt].strip()
+        text = labels[entry.msgctxt].strip().replace("{{ ", "{").replace(" }}", "}")
         if text and (overwrite or not entry.msgstr):
             entry.msgstr = text
             if "fuzzy" in entry.flags:

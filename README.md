@@ -98,7 +98,8 @@ enough to audit:
   On a test set of 59 URLs taken from dspace-angular's routes, 56 end the same
   way as in Angular: Turbo either serves the page or redirects it to the
   panel. The other 3 differ on purpose. For example, Turbo returns a real 404
-  where Angular returns 200 with an error message.
+  where Angular returns 200 with an error message. Every deliberate
+  difference, with the reason: [`docs/differences.md`](docs/differences.md).
 - **Content.** Tests compare Turbo with the DSpace REST API. They cover:
   - metadata of every public item, its files, communities and collections;
   - search results, their order and facets;
@@ -132,19 +133,120 @@ privacy and end-user agreement pages, all five item page layouts (classic,
 wide, reversed, reading, hero), the menu with its mega menu variant and the
 system-wide alert banner.
 
+## Plugins
+
+Extra features are plugins, switched on with one line in `.env`; without
+them Turbo stays as described here. A plugin is a directory (a Django app):
+built-in ones live in `wtyczki/`, others can be dropped into any directory.
+
+```
+TURBO_WTYCZKI=cytowania                    # built-in "Cite" button
+TURBO_WTYCZKI=cytowania,/etc/turbo/wtyczki # plus everything in that directory
+```
+
+Plugins fill named slots in the pages (item page actions, `<head>`, home page,
+search results, header, footer), add URLs under `/__turbo__/<name>/`, and read items
+only through Turbo's visibility rules. A theme changes the look; a plugin adds
+a function. All built-in plugins are off by default:
+
+| Plugin | What |
+|---|---|
+| `cytowania` | "Cite": APA, MLA, Chicago, Harvard, Vancouver, IEEE, BibTeX, RIS |
+| `dane_strukturalne` | schema.org JSON-LD on item pages |
+| `podglad_pdf` | PDF preview, pdf.js loaded on click |
+| `kanaly` | Atom/RSS feeds, export of search results (BibTeX, RIS, CSV) |
+| `dla_ai` | `/llms.txt`, items in Markdown |
+| `orcid` | ORCID iD next to authors |
+| `logowanie` | "Log in" dropdown in the header; the password goes straight to DSpace's REST and the panel takes over the session |
+| `zgoda_cookies` | cookie consent; needed by the plugins below |
+| `analityka` | Matomo, GA4 or Plausible after consent |
+| `metryki` | Dimensions, Altmetric, PlumX badges after consent |
+| `dostepnosc` | an external accessibility widget after consent |
+
+`docs/plugins.md`.
+
+## Where Turbo differs, and what it does its own way
+
+Two lists to keep up to date. Add to them in the same commit as the change.
+
+**1. Deliberate differences.** What an anonymous visitor gets differently from
+dspace-angular in behaviour, on purpose (not implementation choices such as
+the stylesheet or the cookie banner, which can be swapped). The full list with reasons is
+[`docs/differences.md`](docs/differences.md); a difference that is not there
+is a bug. The main ones:
+
+- withdrawn items answer HTTP 410, unknown addresses a real 404;
+- a file is listed and served only when the anonymous user may read both the
+  bitstream and its bundle (REST checks only the bitstream on download);
+- no accounts: forms (feedback, accessibility settings, the end-user
+  agreement checkbox), login and everything that writes stay in the panel;
+- Speculation Rules: pages rendered ahead of time count as a view only when
+  the reader opens them.
+
+**2. DSpace logic Turbo reimplements.** Turbo reads DSpace's database and Solr
+directly, so in these places it repeats decisions that DSpace (or
+dspace-angular, or the dspace-iplweb frontend) makes in its own code. **When
+upgrading DSpace, check what changed in the right-hand column and update the
+Turbo module.** The test in the last column compares Turbo with the running
+DSpace and should catch most changes, but only on the demo data.
+
+| What | Turbo | Mirrors in DSpace / Angular | Safety net |
+|---|---|---|---|
+| Who may see an item, a file, a community | `turbo/widocznosc.py` | `AuthorizeServiceImpl`, resource policies, withdrawn and discoverable flags, embargo dates | `test_widocznosc_sql.py`, `test_parytet_rest.py` |
+| Metadata an anonymous user gets, and its order | `turbo/metadane.py` | `ItemConverter` → `MetadataSecurityServiceImpl` → `MetadataConverter`, language filter | `test_parytet_rest.py` |
+| Item page data, files, relations | `turbo/rekord.py` | REST item, bundles, bitstreams, relationships | `test_parytet_rest.py`, `test_widoki.py` |
+| Fields shown per entity type | `turbo/uklad.py` | Angular item type templates (publication, person, org-unit, project, journal…) | `test_uklady.py` |
+| Search, facets, sort, browse indexes | `turbo/solr.py`, `views_szukaj.py` | `SolrServiceImpl`, discovery configuration, `bi_*` browse fields | `test_szukaj.py` |
+| Community and collection tree | `turbo/kontenery.py` | `CommunityCollectionLinkRepository`, `findAllTop` | `test_kontenery.py` |
+| Usage statistics reports | `turbo/statystyki.py` | `UsageReportUtils`, `StatisticsDataVisits`, `SolrLoggerServiceImpl` | `test_statystyki.py` |
+| Controlled vocabulary browse | `turbo/slowniki.py` | vocabulary REST, Angular's filter format (`::`) | `test_slowniki_info.py` |
+| Handle server | `turbo/management/commands/serwer_handle.py` | CNRI handle server + DSpace handle plugin | `test_handle_parytet.py`, `test_handle_protokol.py` |
+| Google Scholar meta tags | `turbo/scholar.py` | Angular `HeadTagService` | `test_widoki.py` |
+| Interface language choice | `turbo/jezyk.py` | Angular `LocaleService`, `dsLanguage` cookie | `test_jezyk.py` |
+| Labels (facets, sort, browse, menus) | `turbo/angular_labels.py` (generated) | Angular `en.json5` / `<lang>.json5` | `test_tlumaczenia.py`, `test_i18n.py` |
+| Header menu | `turbo/menu.py` | Angular public menu (DSpace 10) | `test_uklady.py` |
+| Appearance: colours, presets, layouts | `turbo/wyglad/` | dspace-iplweb `engine/` (`render.ts`, `color.ts`, `palette.ts`, `theme.model.ts`, `validate.ts`) | `test_wyglad.py` (vectors exported from the engine) |
+| News | `turbo/aktualnosci.py` | dspace-iplweb `news.model.ts`, `dspace.cms.news` | `test_aktualnosci.py` |
+| Logo, favicon, banner | `turbo/branding.py` | dspace-iplweb site directory rules (`docs/site.md`) | `test_uklady.py` |
+| Signposting `Link` header of item pages | `turbo/signposting.py` | DSpace's item signposting processors and `signposting.cfg` (`TURBO_SIGNPOSTING=rest` falls back to REST) | `test_signposting.py` (every item vs REST) |
+| Signposting linksets: `/signposting/links/<uuid>`, `/signposting/linksets/<uuid>`, `/signposting/linksets/<uuid>/json` | `turbo/signposting.py`, `turbo/views_signposting.py` | `LinksetRestController`, `LinksetServiceImpl`, item/bitstream/metadata processors, `LinksetRestMessageConverter`, `BitstreamMetadataReadPermissionEvaluatorPlugin`, `FrontendUrlService` | `test_signposting_trasy.py` (every item, all three endpoints vs REST) |
+| Page cache invalidation | `turbo/cache.py` | which DSpace columns change on edit (`last_modified` etc.) | `test_widoki.py` (`test_cache_strony`) |
+| Database schema as a whole | all SQL | DSpace's Flyway migrations: table and column names Turbo queries | the whole suite |
+
+Turbo still asks DSpace REST for file downloads, view events and the
+system-wide alert; those follow DSpace automatically. The rest of
+`/signposting/*` is forwarded to REST unchanged, as Angular's SSR proxy
+does: `describedby` (DataCite crosswalk), links of bitstreams, and every
+item Turbo does not build links for (non-public, withdrawn,
+non-discoverable), so the status is always DSpace's.
+
 ## How it works
 
-- **Stack:** Django 5.2, gunicorn and psycopg 3. Turbo has no ORM migrations
+- **Stack:** Django 5.2 with Jinja2 templates, gunicorn and psycopg 3. Turbo has no ORM migrations
   and never writes to DSpace's database.
 - **Database access:** Turbo connects as a read-only PostgreSQL role
   (`sql/rola_turbo.sql`), and the session is forced read-only as well. With
   the compose overlay it connects over a Unix socket only.
 - **Search and browse:** Turbo queries DSpace's Solr `search` core with the
   same discovery configuration as DSpace. It uses the REST API only for file
-  downloads, view statistics and Signposting headers.
+  downloads and view statistics. Signposting `Link` headers are built from
+  the database, identical to DSpace's (`TURBO_SIGNPOSTING=rest` asks REST
+  instead).
 - **Cache:** Turbo caches whole pages. Each cache key goes stale by itself
-  when an item changes or an embargo ends. In production, use Redis
-  (`TURBO_CACHE_URL`), so that all workers share one cache.
+  when an item changes or an embargo ends. A page is compressed once, when it
+  is rendered (Brotli and gzip), and stored as plain bytes with its headers;
+  a cache hit only picks the encoding the browser accepts, without
+  re-compressing or unpickling anything. In production, use Redis or
+  memcached (`TURBO_CACHE_URL=redis://…` or `memcached://…`), so that all
+  workers share one cache.
+- **Instant navigation:** pages carry Speculation Rules, so Chrome and Edge
+  render the next page in the background as soon as the reader hovers over a
+  link (or presses on it). Links to files, the panel and htmx-swapped areas are
+  left out. A page rendered ahead of time does not count as a view until the
+  reader actually opens it: the server skips requests marked
+  `Sec-Purpose: prefetch`, and the page reports the view itself on opening.
+  `TURBO_SPEKULACJE` sets when to start (`moderate` by default,
+  `conservative`, `eager`, or `0` to turn it off).
 
 ## Getting started
 
@@ -219,11 +321,21 @@ machine, no network):
 dspace-angular renders search and browse pages in the browser only (the
 server sends an empty 1 KB shell), so they are not in the throughput table.
 
+Since then a page-cache hit serves a page compressed in advance (Brotli,
+gzip for older clients) instead of unpickling and gzipping it on every
+request: on the local demo, item page, 8 concurrent clients, **2,100 →
+4,200 requests/s**, median 4 → 2 ms, 7 % fewer bytes
+([`bench/`](bench/README.md#page-cache-hit-compressed-bytes-instead-of-a-pickled-response-7-december-2026)).
+
 ## Documentation
 
 - `docs/specification.md`: the specification (URL map, visibility rules,
   cache, deployment, phases).
+- `docs/differences.md`: every deliberate difference from dspace-angular and
+  the REST API, with the reason.
 - `docs/themes.md`: themes.
+- `docs/plugins.md`: plugins, slots, and each built-in plugin.
+- `deploy/README.md`: installing with systemd or Docker Compose.
 - `docs/handle-server.md`: the handle server.
 - `docs/postgresql-profile.md`: the PostgreSQL profile and the indexes in
   `sql/turbo_indeksy.sql`.

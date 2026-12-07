@@ -1,5 +1,5 @@
-{% load i18n %}{# Bez base.html: przy błędzie serwera nie ma kontekstu (procesory kontekstu nie działają), a nagłówek mógłby sam wywołać ten błąd. #}
-<!DOCTYPE html>{% get_current_language as JEZYK %}
-<html lang="{{ JEZYK }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% translate "Server error" %}</title>
+{# Bez base.html: przy błędzie serwera nie ma kontekstu (procesory kontekstu nie działają), a nagłówek mógłby sam wywołać ten błąd. #}
+<!DOCTYPE html>{% set JEZYK = get_language() %}
+<html lang="{{ JEZYK }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ _("Server error") }}</title>
 <style>body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#fbfaf7;color:#1d1d1b}main{max-width:40rem;margin:4rem auto;padding:0 1.25rem}a{color:#1f5c99}@media (prefers-color-scheme:dark){body{background:#16171a;color:#e9e7e1}a{color:#8fbdf0}}</style></head>
-<body><main><h1>{% translate "Server error" %}</h1><p>{% translate "Something went wrong on our side. Please try again in a moment." %} <a href="/home">{% translate "Home page" %}</a></p></main></body></html>
+<body><main><h1>{{ _("Server error") }}</h1><p>{{ _("Something went wrong on our side. Please try again in a moment.") }} <a href="/home">{{ _("Home page") }}</a></p></main></body></html>

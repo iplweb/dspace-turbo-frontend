@@ -1,0 +1,1 @@
+{% if paginacja.razem %}{% set maks = ustawienie("TURBO_KANALY_EKSPORT_MAKS") %}{% with q=request.GET.urlencode() %}{% if scope and "scope=" not in q %}{% with z="&scope=" ~ scope %}{% with parametry=q ~ z %}{% include "kanaly/_linki.html" %}{% endwith %}{% endwith %}{% else %}{% with parametry=q %}{% include "kanaly/_linki.html" %}{% endwith %}{% endif %}{% endwith %}{% endif %}

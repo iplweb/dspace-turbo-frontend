@@ -1,2 +1,2 @@
 {# Wyszukiwarka strony głównej (home.search: standard albo large). #}
-<section class="sekcja szukaj-glownej">{% include "turbo/_szukajka.html" with duza=True %}</section>
+<section class="sekcja szukaj-glownej">{% with duza=True %}{% include "turbo/_szukajka.html" %}{% endwith %}</section>

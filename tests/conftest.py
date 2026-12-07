@@ -20,6 +20,15 @@ django.setup()
 
 from django.conf import settings
 
+from turbo import magazyn
+
+
+@pytest.fixture(autouse=True)
+def _pusty_magazyn_stron():
+    """Cache stron w procesie (bez TURBO_CACHE_URL) pusty na start każdego testu."""
+    if isinstance(m := magazyn.magazyn(), magazyn.Lokalny):
+        m.wyczysc()
+
 
 @pytest.fixture
 def kursor_wlasciciela():
@@ -42,8 +51,14 @@ class KlientRest:
         self.http = httpx.Client(timeout=30)
 
     def get(self, sciezka):
+        return self._zadanie("GET", sciezka)
+
+    def head(self, sciezka):
+        return self._zadanie("HEAD", sciezka)
+
+    def _zadanie(self, metoda, sciezka):
         for proba in range(8):
-            odpowiedz = self.http.get(f"{self.baza}/api/{sciezka}")
+            odpowiedz = self.http.request(metoda, f"{self.baza}/api/{sciezka}")
             if odpowiedz.status_code != 429:
                 return odpowiedz
             time.sleep(float(odpowiedz.headers.get("Retry-After", 2**proba / 4)))

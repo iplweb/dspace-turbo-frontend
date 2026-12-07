@@ -42,7 +42,10 @@ def _razem(html):
 
 
 def _uuidy(html):
-    return re.findall(r'href="/(?:items|entities/[a-z]+)/([0-9a-f-]{36})"', html)
+    return re.findall(
+        r'<a class="wynik-tytul" href="/(?:items|entities/[a-z]+)/([0-9a-f-]{36})"',
+        html,
+    )
 
 
 @pytest.mark.parametrize("q", ZAPYTANIA)
@@ -81,7 +84,7 @@ def test_przegladanie_autorow_jak_rest(klient, rest):
     oczekiwane = [(e["value"], e["count"]) for e in dane["_embedded"]["entries"]]
     html = klient.get("/browse/author").content.decode()
     znalezione = re.findall(
-        r'<a href="/browse/author\?value=[^"]*">([^<]*)</a> <span class="cichy">(\d+)',
+        r'<a href="/browse/author\?value=[^"]*">([^<]*)</a> <span class="plakietka">(\d+)',
         html,
     )
     import html as h
@@ -153,4 +156,10 @@ def test_glowna_ostatnio_dodane_jak_rest(klient, rest):
     html = klient.get("/home").content.decode()
     # Kolejność jak w REST; rekord bez skrótu (niepubliczny) by wypadł.
     sekcja = html.split('class="sekcja ostatnie"')[1]
-    assert list(dict.fromkeys(_uuidy(sekcja)))[:ile] == oczekiwane
+    # Lista (wiersze wyników) albo karty i przewijany pas (osobny szablon).
+    uuidy = re.findall(
+        r'<a class="(?:wynik-tytul|tytul)" href="/(?:items|entities/[a-z]+)/'
+        r'([0-9a-f-]{36})"',
+        sekcja,
+    )
+    assert uuidy[:ile] == oczekiwane

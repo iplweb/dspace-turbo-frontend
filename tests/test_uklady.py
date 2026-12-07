@@ -17,7 +17,7 @@ from PIL import Image
 
 from turbo import alert, branding, menu, obrazy
 from turbo.cache import cache_strony
-from turbo.templatetags.turbo import domyslny_wariant, srcset, srcset_x
+from turbo.filtry import domyslny_wariant, srcset, srcset_x
 from turbo.widocznosc import StanRekordu, stany_rekordow
 from turbo.wyglad import css as C
 from turbo.wyglad import motyw as M
@@ -127,7 +127,7 @@ def test_menu_jak_w_angularze(klient):
     mobilne = html.split('<details class="menu-mobilne">')[1].split(
         "</details>\n</div>"
     )[0]
-    assert 'href="/browse/author"' in mobilne and 'href="/login"' in mobilne
+    assert 'href="/browse/author"' in mobilne and 'href="/login"' not in mobilne
     assert "<summary" in mobilne and 'aria-label="Menu"' in mobilne
 
 
@@ -157,10 +157,7 @@ def test_mega_menu_atrybut_i_css():
 
 def test_menu_nie_lamie_pozycji_i_ma_wersje_na_telefon():
     assert "white-space:nowrap" in STYLE.split(".naglowek .menu-pozycja{")[1][:120]
-    assert (
-        "@media (max-width:47.99rem){\n.menu-glowne,.naglowek .zaloguj{display:none}"
-        in (STYLE)
-    )
+    assert "@media (max-width:61.99rem){\n.menu-glowne{display:none}" in (STYLE)
 
 
 # --- komunikat systemowy ----------------------------------------------------------
@@ -434,10 +431,8 @@ def test_zaslepka_bez_miniatury_w_kartach_i_galerii():
             ]
         },
     )
-    assert (
-        '<span class="bez-miniatury" aria-hidden="true">No Thumbnail Available</span>'
-        in html
-    )
+    # Jak ds-thumbnail w Angularze: zastępnik w miejscu miniatury.
+    assert '<span class="bez-miniatury">No Thumbnail Available</span>' in html
     assert (
         ":is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .bez-miniatury{display:flex"
         in STYLE

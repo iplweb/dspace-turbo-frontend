@@ -6,7 +6,10 @@ migracji.
 """
 
 import os
+import re
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -28,7 +31,15 @@ INSTALLED_APPS = [
     "turbo",
 ]
 
+# Wtyczki (turbo/wtyczki.py, docs/plugins.md): nazwy z wtyczki/ albo ścieżki
+# do katalogu wtyczki lub katalogu z wtyczkami. Pusto = Turbo bez dodatków.
+from turbo import wtyczki as _wtyczki
+
+TURBO_WTYCZKI = _wtyczki.wczytaj(_lista("TURBO_WTYCZKI", ""), BASE_DIR)
+INSTALLED_APPS += [w.modul for w in TURBO_WTYCZKI]
+
 MIDDLEWARE = [
+    "turbo.adres.AdresPublicznyMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -58,9 +69,12 @@ def _wersja_wygladu():
     katalogi = [BASE_DIR / "turbo" / "templates", BASE_DIR / "templates"]
     if TURBO_MOTYW:
         katalogi.append(TURBO_MOTYW)
+    # Zestaw wtyczek i ich pliki (szablony, kod): inne wtyczki = inne klucze.
+    katalogi += [w.katalog for w in TURBO_WTYCZKI]
     for katalog in katalogi:
         for plik in sorted(Path(katalog).rglob("*")):
-            if plik.is_file():
+            # __pycache__ powstaje przy imporcie wtyczki: workery liczyłyby różnie.
+            if plik.is_file() and "__pycache__" not in plik.parts:
                 s = plik.stat()
                 skrot.update(f"{plik}:{s.st_mtime_ns}:{s.st_size}".encode())
     return skrot.hexdigest()
@@ -68,20 +82,27 @@ def _wersja_wygladu():
 
 TURBO_WERSJA_WYGLADU = _wersja_wygladu()
 
+# Szablony w Jinja2 (turbo/jinja2_env.py): motyw, templates/, szablony Turbo,
+# a za nimi szablony włączonych wtyczek.
 TEMPLATES = [
     {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "NAME": "jinja2",
+        "BACKEND": "turbo.jinja2_env.Jinja2",
         "DIRS": ([TURBO_MOTYW / "templates"] if TURBO_MOTYW else [])
-        + [BASE_DIR / "templates"],
-        "APP_DIRS": True,
+        + [BASE_DIR / "templates", BASE_DIR / "turbo" / "templates"],
+        "APP_DIRS": False,
         "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "turbo.context_processors.turbo",
-            ]
+            "environment": "turbo.jinja2_env.environment",
+            "context_processors": ["turbo.context_processors.turbo"],
         },
     }
 ]
+
+
+def _prog_przygotowania():
+    prog = _env("TURBO_DB_PREPARE_THRESHOLD", "5")
+    return None if prog in ("", "off") else int(prog)
+
 
 # Baza DSpace'a. DSPACE_DB_HOST może być katalogiem z Unix socketem
 # (np. /var/run/postgresql) — libpq rozpoznaje go po "/" na początku.
@@ -99,11 +120,15 @@ DATABASES = {
             # Druga linia obrony obok ALTER ROLE ... default_transaction_read_only:
             # nawet gdyby rola miała prawa zapisu, sesja Turbo ich nie użyje.
             "options": "-c default_transaction_read_only=on",
-            # Parametry wiązane po stronie serwera: psycopg przygotowuje
-            # zapytanie po 5 wykonaniach na połączeniu i dalej go nie planuje
-            # (planowanie kosztowało tyle co wykonanie, docs/postgresql-profile.md).
-            # Wymaga trwałych połączeń; nie z PgBouncerem w trybie transakcji.
+            # Parametry wiązane po stronie serwera (warunek przygotowanych zapytań).
             "server_side_binding": True,
+            # Przygotowane zapytania: psycopg przygotowuje zapytanie po 5
+            # wykonaniach na połączeniu i baza dalej go nie planuje. Django
+            # domyślnie daje prepare_threshold=None (nic nie jest przygotowane),
+            # a planowanie strony rekordu kosztowało ~2,2 ms na ~1 ms wykonania
+            # (docs/postgresql-profile.md). Wymaga trwałych połączeń
+            # (CONN_MAX_AGE); "off" wyłącza (np. PgBouncer w trybie transakcji).
+            "prepare_threshold": _prog_przygotowania(),
         },
     }
 }
@@ -139,7 +164,15 @@ def _nazwa_jezyka(kod):
 
 
 LANGUAGES = [(kod, _nazwa_jezyka(kod)) for kod in TURBO_LANGUAGES]
-LOCALE_PATHS = [BASE_DIR / "locale"]
+# Tłumaczenia motywu (jego locale/) mają pierwszeństwo przed tłumaczeniami Turbo.
+LOCALE_PATHS = [
+    *(
+        [TURBO_MOTYW / "locale"]
+        if TURBO_MOTYW and (TURBO_MOTYW / "locale").is_dir()
+        else []
+    ),
+    BASE_DIR / "locale",
+]
 # Ta sama strefa co backend DSpace'a (TZ jego kontenera): według niej mijają
 # embarga i kończy się dostęp (turbo.widocznosc.DZIS).
 TIME_ZONE = _env("TURBO_TIME_ZONE", "Europe/Warsaw")
@@ -173,6 +206,16 @@ LOGGING = {
 TURBO_NAZWA = _env("TURBO_NAZWA", "Repozytorium")
 # Angular (logowanie, deponowanie, administracja). Bez końcowego "/".
 TURBO_PANEL_URL = _env("TURBO_PANEL_URL", "http://panel.localhost").rstrip("/")
+# Publiczny adres Turbo (https://repozytorium.example.edu): adresy bezwzględne
+# (canonical, mapa witryny, JSON-LD) z niego, nie z nagłówka Host (turbo/adres.py).
+TURBO_PUBLIC_URL = _env("TURBO_PUBLIC_URL", "").rstrip("/")
+if TURBO_PUBLIC_URL:
+    if not re.fullmatch(r"https?://[^/\s]+", TURBO_PUBLIC_URL):
+        raise ImproperlyConfigured(
+            f"TURBO_PUBLIC_URL={TURBO_PUBLIC_URL!r}: tylko schemat i domena, "
+            "np. https://repozytorium.example.edu"
+        )
+    ALLOWED_HOSTS = [*ALLOWED_HOSTS, TURBO_PUBLIC_URL.split("://", 1)[1].split(":")[0]]
 # REST widziany z przeglądarki (pobieranie plików). DSPACE_REST_URL to adres
 # wewnętrzny, z sieci dockerowej.
 DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip("/")
@@ -180,15 +223,30 @@ DSPACE_REST_PUBLIC_URL = _env("DSPACE_REST_PUBLIC_URL", DSPACE_REST_URL).rstrip(
 DSPACE_ASSETSTORE_DIR = _env("DSPACE_ASSETSTORE_DIR", "")
 # Odsłony do statystyk DSpace'a (viewevents).
 TURBO_STATYSTYKI = _env("TURBO_STATYSTYKI", "1") == "1"
+# Speculation Rules (turbo/spekulacje.py): kiedy przeglądarka renderuje
+# następną stronę z wyprzedzeniem — "moderate" (najechanie na link),
+# "conservative" (wciśnięcie), "eager"; "0" wyłącza.
+TURBO_SPEKULACJE = _env("TURBO_SPEKULACJE", "moderate")
+if TURBO_SPEKULACJE == "0":
+    TURBO_SPEKULACJE = ""
 # Ufaj X-Forwarded-For (tylko za własnym proxy, np. Caddy).
 TURBO_UFAJ_X_FORWARDED_FOR = _env("TURBO_UFAJ_X_FORWARDED_FOR", "0") == "1"
 # Wygląd (turbo/wyglad, docs/appearance.md): "panel" = pole Site
 # dspace.cms.theme z edytora wyglądu w panelu, id gotowego zestawu (dspace,
 # night, minimal, ...) albo "file" = TURBO_APPEARANCE_FILE (JSON jak
 # dspace.cms.theme: preset + nadpisania; zapisuje go make web-configure).
-TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "panel")
+# Motyw z appearance.json: bez TURBO_APPEARANCE i TURBO_APPEARANCE_FILE
+# wygląd z tego pliku (inaczej panel DSpace'a albo appearance.json Turbo).
+_WYGLAD_MOTYWU = (
+    TURBO_MOTYW / "appearance.json"
+    if TURBO_MOTYW and (TURBO_MOTYW / "appearance.json").is_file()
+    else None
+)
+TURBO_APPEARANCE = _env("TURBO_APPEARANCE", "file" if _WYGLAD_MOTYWU else "panel")
 TURBO_APPEARANCE_FILE = str(
-    (BASE_DIR / _env("TURBO_APPEARANCE_FILE", "appearance.json")).resolve()
+    (
+        BASE_DIR / _env("TURBO_APPEARANCE_FILE", _WYGLAD_MOTYWU or "appearance.json")
+    ).resolve()
 )
 # Katalog witryny dspace-iplweb (logo, favicon, baner w branding/), tylko do
 # odczytu; ten sam, który montuje frontend Angulara.
@@ -227,16 +285,36 @@ def _liczba(nazwa, domyslna):
 TURBO_HOME_NEWS = _liczba("TURBO_HOME_NEWS", 5)
 TURBO_HOME_RECENT = _liczba("TURBO_HOME_RECENT", 5)
 TURBO_HOME_COMMUNITIES = _liczba("TURBO_HOME_COMMUNITIES", 5) or 5
+# Czcionki z ustawień wyglądu; 0 = systemowe (własne czcionki daje motyw
+# w turbo/motyw.css), bez pobierania plików czcionek.
+TURBO_APPEARANCE_FONTS = _env("TURBO_APPEARANCE_FONTS", "1") == "1"
 # Wybór zestawu przez odwiedzających (do pokazów), domyślnie wyłączony.
 TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).
 TURBO_CACHE = _env("TURBO_CACHE", "1") == "1"
 
-if _url_cache := _env("TURBO_CACHE_URL"):
+# Wspólny cache workerów: redis://host:port/n albo memcached://host:port.
+# Strony idą do niego bez pickle (turbo/magazyn.py), drobne wartości
+# (słowniki, komunikat, wygląd) przez cache Django.
+TURBO_CACHE_URL = _env("TURBO_CACHE_URL", "")
+# Jakość Brotli stron zapisywanych w cache (kompresja raz, przy chybieniu).
+# Strona rekordu 64 KB: 8 → 16,0 KB w 0,8 ms (gzip 17,2 KB, też 0,8 ms);
+# 11 → 14,8 KB, ale 36 ms przy każdym chybieniu (bench/README.md).
+TURBO_CACHE_BROTLI = min(_liczba("TURBO_CACHE_BROTLI", 8), 11)
+
+if TURBO_CACHE_URL.startswith("memcached://"):
+    CACHES = {
+        "default": {
+            "BACKEND": "turbo.magazyn.PyMemcacheTrwaly",
+            "LOCATION": TURBO_CACHE_URL.removeprefix("memcached://").split(","),
+            "OPTIONS": {"no_delay": True, "use_pooling": True},
+        }
+    }
+elif TURBO_CACHE_URL:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
-            "LOCATION": _url_cache,
+            "LOCATION": TURBO_CACHE_URL,
         }
     }
 else:
@@ -287,3 +365,35 @@ DSPACE_STATYSTYKI_REKORDY = int(_env("DSPACE_STATISTICS_TOP_ITEMS", "10"))
 # versioning.item.history.view.admin: True = historia wersji tylko dla
 # administratorów (Turbo jej nie pokazuje, /items/version/<id> idzie do panelu).
 DSPACE_WERSJE_TYLKO_ADMIN = _env("DSPACE_VERSION_HISTORY_ADMIN_ONLY", "0") == "1"
+# Strona rekordu: "json" — jedno zapytanie, treść rekordu jako JSON z bazy;
+# "wiersze" — osobne zapytania (ten sam wynik; do porównań, turbo/rekord.py).
+TURBO_REKORD_SQL = _env("TURBO_REKORD_SQL", "json")
+if TURBO_REKORD_SQL not in ("json", "wiersze"):
+    raise ImproperlyConfigured("TURBO_REKORD_SQL: json albo wiersze")
+
+# --- wtyczki -------------------------------------------------------------------
+# Ustawienia z USTAWIENIA każdej włączonej wtyczki: wartość z .env albo domyślna.
+globals().update(_wtyczki.ustawienia(TURBO_WTYCZKI, os.environ, set(globals())))
+
+# --- Signposting ---------------------------------------------------------------
+# Nagłówek Link stron rekordów (turbo/signposting.py): "baza" (domyślnie, bez
+# REST-a), "rest" (GET /server/signposting/links/<uuid>, do porównań i gdy
+# signposting.xml DSpace'a jest zmieniony) albo "0" (signposting.enabled=false).
+TURBO_SIGNPOSTING = _env("TURBO_SIGNPOSTING", "baza")
+if TURBO_SIGNPOSTING not in ("baza", "rest", "0"):
+    raise ImproperlyConfigured("TURBO_SIGNPOSTING: baza, rest albo 0")
+# signposting.cfg DSpace'a
+DSPACE_SIGNPOSTING_PATH = _env("DSPACE_SIGNPOSTING_PATH", "signposting")
+DSPACE_SIGNPOSTING_LIMIT_PLIKOW = int(
+    _env("DSPACE_SIGNPOSTING_ITEM_BITSTREAMS_LIMIT", "10")
+)
+DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME = _env(
+    "DSPACE_SIGNPOSTING_DESCRIBEDBY_MIME_TYPE", "application/vnd.datacite.datacite+xml"
+)
+DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE = _env(
+    "DSPACE_SIGNPOSTING_DESCRIBEDBY_PROFILE", ""
+)
+# Własna mapa dc.type → schema.org (plik .properties jak
+# config/crosswalks/signposting/mapConverter-dspace-to-schema-org-uri.properties);
+# pusto = mapa z DSpace'a 10 wbudowana w Turbo.
+DSPACE_SIGNPOSTING_TYPE_MAP = _env("DSPACE_SIGNPOSTING_TYPE_MAP", "")

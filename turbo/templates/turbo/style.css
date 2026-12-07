@@ -1,5 +1,5 @@
 /* Zmienne. Wartości z ustawień wyglądu (turbo/wyglad, docs/appearance.md) przychodzą po tym pliku, osobno dla <html data-bs-theme="light|dark">; tu tylko zapas: oryginalny wygląd DSpace'a. Motyw (turbo/motyw.css) może je nadpisać. */
-:root{--tlo:#fff;--karta:#fff;--powierzchnia:#f8f9fa;--tekst:#343a40;--cichy:#69727a;--linia:#dee2e6;--link:#1e6f90;--link-hover:#195b76;--akcent:#92c642;--akcent-tlo:#f2f3f5;--wypelnienie:#43515f;--wypelnienie-tekst:#fff;--pole-tlo:#fff;--naglowek-tlo:#fff;--naglowek-tekst:#43515f;--naglowek-hover:#2c3640;--menu-tlo:#fff;--menu-tekst:#43515f;--stopka-tlo:#43515f;--stopka-tekst:#fff;--stopka-link:#fff;--zaznaczenie:rgba(67,81,95,.3);--cien-kolor:rgba(0,0,0,.12);--czcionka:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--czcionka-naglowkow:var(--czcionka);--waga-naglowkow:600;--odstep-naglowkow:0;--wielkie-naglowki:none;--kapitaliki:normal;--interlinia:1.6;--promien:6px;--promien-przycisku:6px;--cien:none;--gestosc:1;--szerokosc:none;--pasek-akcentu:5px;--logo:40px;--kolumny:3;--cien-hover:none;--baner-tekst:#fff;--baner-tlo:rgba(0,0,0,.58);--baner-link:#fff;--hero-tlo:#e9ecef;--menu-hover-tlo:#f0f0f0;--menu-hover-tekst:#43515f}
+:root{--tlo:#fff;--karta:#fff;--powierzchnia:#f8f9fa;--tekst:#343a40;--cichy:#69727a;--linia:#dee2e6;--link:#1e6f90;--link-hover:#195b76;--akcent:#92c642;--akcent-tlo:#f2f3f5;--wypelnienie:#43515f;--wypelnienie-tekst:#fff;--plakietka:#495057;--plakietka-tekst:#fff;--pole-tlo:#fff;--naglowek-tlo:#fff;--naglowek-tekst:#43515f;--naglowek-hover:#2c3640;--menu-tlo:#fff;--menu-tekst:#43515f;--stopka-tlo:#43515f;--stopka-tekst:#fff;--stopka-link:#fff;--zaznaczenie:rgba(67,81,95,.3);--cien-kolor:rgba(0,0,0,.12);--czcionka:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--czcionka-naglowkow:var(--czcionka);--waga-naglowkow:600;--odstep-naglowkow:0;--wielkie-naglowki:none;--kapitaliki:normal;--interlinia:1.6;--promien:6px;--promien-przycisku:6px;--cien:none;--gestosc:1;--szerokosc:none;--pasek-akcentu:5px;--logo:40px;--kolumny:3;--cien-hover:none;--baner-tekst:#fff;--baner-tlo:rgba(0,0,0,.58);--baner-link:#fff;--hero-tlo:#e9ecef;--menu-hover-tlo:#f0f0f0;--menu-hover-tekst:#43515f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--tlo);color:var(--tekst);font-family:var(--czcionka);font-size:1.0625rem;line-height:var(--interlinia)}
 ::selection{background:var(--zaznaczenie)}
@@ -13,9 +13,14 @@ a:hover{color:var(--link-hover)}
 .naglowek a:hover{color:var(--naglowek-hover)}
 .naglowek .logo{white-space:nowrap;font-family:var(--czcionka-naglowkow);font-weight:var(--waga-naglowkow);font-size:1.15rem}
 main{padding-top:calc(1.5rem * var(--gestosc));padding-bottom:3rem}
-.okruszki{font-size:.88rem;color:var(--cichy);margin:0 0 1rem;padding:0;list-style:none;display:flex;flex-wrap:wrap}
-.okruszki li+li:before{content:"›";margin:0 .45rem}
-.okruszki a{color:var(--cichy)}
+/* Stopka na dole okna także na krótkich stronach (jak Angular: flex, main rośnie). */
+body{display:flex;flex-direction:column;min-height:100vh}
+body>main{flex:1 0 auto;width:100%}
+/* Okruszki jak ds-breadcrumbs w Angularze: szary pas pod nagłówkiem na całą szerokość okna, „•” między pozycjami. */
+.okruszki{font-size:1rem;color:var(--tekst);margin:calc(-1.5rem * var(--gestosc)) 0 1rem;padding:.5rem 0;list-style:none;display:flex;flex-wrap:wrap;background:var(--okruszki-tlo,#e9ecef);box-shadow:0 0 0 100vmax var(--okruszki-tlo,#e9ecef);clip-path:inset(0 -100vmax)}
+.okruszki li+li:before{content:"•";margin:0 .5rem;color:var(--cichy)}
+.okruszki a{color:var(--link);text-decoration:none}.okruszki a:hover{text-decoration:underline}
+[data-bs-theme="dark"]{--okruszki-tlo:var(--powierzchnia)}
 h1{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.25;margin:.2rem 0 1.5rem;font-family:var(--czcionka-naglowkow);font-weight:var(--waga-naglowkow);letter-spacing:var(--odstep-naglowkow);text-transform:var(--wielkie-naglowki);font-variant:var(--kapitaliki)}
 .typ{display:inline-block;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--wypelnienie-tekst);background:var(--wypelnienie);padding:.15rem .55rem;border-radius:var(--promien-przycisku)}
 .uklad{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2.5rem}
@@ -50,6 +55,11 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .fasety ul{list-style:none;padding:0;margin:0 0 .3rem}
 .fasety li{padding:.15rem 0;font-size:.93rem}
 .fasety .wybrana a{font-weight:650;text-decoration:none}
+.fasety li:has(>.plakietka){display:flex;align-items:baseline;gap:.25rem}.fasety li>.plakietka{margin-left:auto;padding:.25em .4em}
+/* Liczba pozycji: plakietka jak badge rounded-pill bg-secondary w Angularze. */
+.plakietka{display:inline-block;padding:.25em .5rem;font-size:.75rem;font-weight:700;line-height:1;color:var(--plakietka-tekst);background:var(--plakietka);border-radius:50rem;white-space:nowrap;vertical-align:.1em;text-decoration:none}
+/* Plik główny (primary bitstream): badge bg-primary w Angularze. */
+.plakietka-glowna{background:var(--wypelnienie);color:var(--wypelnienie-tekst);border-radius:var(--promien)}
 .filtry{display:flex;flex-wrap:wrap;gap:.4rem}
 .filtr{font-size:.85rem;background:var(--powierzchnia);border:1px solid var(--linia);padding:.2rem .6rem;border-radius:var(--promien-przycisku);text-decoration:none}
 .pasek{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.5rem 0 1rem;font-size:.92rem}
@@ -58,6 +68,75 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .sortowanie summary{cursor:pointer;color:var(--link)}
 .sortowanie a{display:block;white-space:nowrap;padding:.1rem 0}
 .sortowanie[open]{background:var(--karta);border:1px solid var(--linia);border-radius:var(--promien);padding:.3rem .7rem}
+/* Wyszukiwanie jak ds-search w Angularze (col-3 / col-9 na szerokim ekranie): po lewej przełącznik widoku, filtry w szarych kartach, ustawienia; po prawej pole, nagłówek, liczba, wyniki. Bez JS: zwijanie to <details>, zaznaczenie to link, listy wyboru mają przycisk. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.js .bez-js{display:none}
+.wyszukiwanie{font-size:1rem;line-height:1.5}
+.uklad-szukaj{grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:1.5rem}
+.uklad-szukaj>.boczny>*+*{margin-top:0}
+/* Wąski ekran: jedna kolumna, wyniki najpierw, filtry i ustawienia pod nimi (Angular chowa je pod „Narzędzia wyszukiwania”). */
+@media (max-width:47.99rem){.uklad-szukaj{grid-template-columns:minmax(0,1fr)}.uklad-szukaj>.boczny{order:2}}
+.widoki{display:inline-flex;margin-bottom:2rem}
+.widoki a{display:flex;align-items:center;justify-content:center;width:2.625rem;height:2.375rem;border:1px solid var(--wypelnienie);color:var(--wypelnienie);background:var(--tlo)}
+.widoki a:first-child{border-radius:var(--promien) 0 0 var(--promien)}.widoki a:last-child{border-radius:0 var(--promien) var(--promien) 0;margin-left:-1px}
+.widoki a[aria-current]{background:var(--wypelnienie);color:var(--wypelnienie-tekst)}
+.boczny .boczny-naglowek,.wyszukiwanie .boczny-naglowek{font-size:1.5rem;line-height:1.2;font-weight:500;text-transform:none;letter-spacing:normal;color:inherit;margin:0 0 .5rem;font-family:var(--czcionka-naglowkow)}
+.ustawienie:first-of-type{margin-top:0}
+.faseta{background:var(--powierzchnia);border-radius:var(--promien);padding:.5rem 1rem;margin:0 0 1rem}
+.faseta>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;font-size:1.1rem;font-weight:500;line-height:1.2;padding:.15rem 0;color:var(--wypelnienie)}
+.faseta>summary::-webkit-details-marker{display:none}
+.faseta>summary::after{content:"";width:.875rem;height:.875rem;flex:none;background:currentColor;-webkit-mask:var(--ikona-plus) center/contain no-repeat;mask:var(--ikona-plus) center/contain no-repeat;color:var(--tekst)}
+.faseta[open]>summary::after{-webkit-mask-image:var(--ikona-minus);mask-image:var(--ikona-minus)}
+:root{--ikona-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32v144H48c-17.7 0-32 14.3-32 32s14.3 32 32 32h144v144c0 17.7 14.3 32 32 32s32-14.3 32-32V288h144c17.7 0 32-14.3 32-32s-14.3-32-32-32H256z'/%3E%3C/svg%3E");--ikona-minus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M432 256c0 17.7-14.3 32-32 32H48c-17.7 0-32-14.3-32-32s14.3-32 32-32h352c17.7 0 32 14.3 32 32z'/%3E%3C/svg%3E")}
+.faseta-tresc{padding:.5rem 0 .25rem}
+.fasety .faseta li{padding:0;font-size:1rem;display:flex;align-items:flex-start;gap:.25rem}
+.faseta li>a{display:flex;align-items:flex-start;gap:.25rem;text-decoration:none;flex:1;min-width:0}
+.faseta li>a:hover span{text-decoration:underline}
+.faseta li input{margin:.3rem 0 0;pointer-events:none;flex:none}
+.faseta li>.plakietka{margin:.25rem 0 0 auto}
+.faseta-wiecej{display:flex;justify-content:space-between;margin:.25rem 0 .5rem}
+.faseta-szukaj{position:relative;margin-top:1rem}
+.faseta-szukaj label{display:block;font-weight:700;margin-bottom:0}
+.faseta form input[type=text]{width:100%;font:inherit;padding:.375rem .75rem;border:1px solid var(--linia);border-radius:var(--promien);background:var(--pole-tlo);color:var(--tekst)}
+.faseta-zakres{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.75rem}
+.faseta-zakres span{display:block;font-size:.875rem}
+.faseta-podpowiedzi{position:absolute;left:0;right:0;z-index:5}
+.podpowiedzi-fasety{list-style:none;margin:.125rem 0 0;padding:.25rem 0;background:var(--karta);border:1px solid var(--linia);border-radius:var(--promien);box-shadow:var(--cien-hover)}
+.podpowiedzi-fasety li{display:flex;gap:.5rem;align-items:baseline;padding:.25rem .75rem}
+.podpowiedzi-fasety li>.plakietka{margin-left:auto}
+.wyszukiwanie .przycisk{display:inline-flex;align-items:center;gap:.35rem;padding:.375rem .75rem;border-radius:var(--promien);background:var(--wypelnienie);color:var(--wypelnienie-tekst);text-decoration:none;margin-bottom:4rem}
+.ustawienie label{display:block;font-size:1.1rem;font-weight:500;line-height:1.2;margin:0 0 .5rem}
+.ustawienie select{width:100%;font:inherit;padding:.375rem .75rem;border:1px solid var(--linia);border-radius:var(--promien);background:var(--pole-tlo);color:var(--tekst);margin-bottom:1rem}
+.ustawienie button{margin:-.5rem 0 1rem}
+.wyszukiwanie .szukaj-glowne{gap:0;margin-bottom:1.25rem}
+.wyszukiwanie .szukaj-glowne input{border-radius:var(--promien) 0 0 var(--promien);padding:.375rem .75rem}
+.wyszukiwanie .szukaj-glowne button{border-radius:0 var(--promien) var(--promien) 0;white-space:nowrap;display:inline-flex;align-items:center;gap:.35rem;padding:.375rem .75rem}
+.wyszukiwanie .szukaj-glowne .zakres{flex:0 0 150px;width:150px;min-width:0;font:inherit;padding:.375rem .75rem;border:1px solid #6c757d;border-right:0;border-radius:var(--promien) 0 0 var(--promien);background:var(--pole-tlo);color:#495057;text-overflow:ellipsis}
+.wyszukiwanie .szukaj-glowne input{flex:1 1 0;min-width:0}
+.wyszukiwanie .szukaj-glowne .zakres+input{border-radius:0}
+@media (max-width:29.99rem){.wyszukiwanie .szukaj-glowne .zakres{flex-basis:7.5rem;width:7.5rem}}
+.pasek-akcje{display:flex;align-items:center;gap:.75rem;flex-shrink:0;white-space:nowrap}
+.wyszukiwanie .pasek{align-items:center}
+.rss{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.375rem;border-radius:var(--promien);background:#495057;color:#fff}
+.rss:hover{background:#3d4349;color:#fff}.rss .ikona{font-size:1rem}
+.wyniki-naglowek{font-size:2.125rem;line-height:1.2;font-weight:500;margin:0 0 .5rem}
+.wyszukiwanie .pasek{font-size:1rem;margin:0 0 .75rem}
+/* Siatka (view=grid): karty jak ds-item-search-result-grid-element, 3 kolumny na szerokim ekranie. */
+.wyniki.siatka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+@media (max-width:62rem){.wyniki.siatka{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:36rem){.wyniki.siatka{grid-template-columns:1fr}}
+.wyniki.siatka>li{display:flex!important;flex-direction:column;padding:0;border:1px solid var(--linia);border-radius:var(--promien);background:var(--karta);overflow:hidden;box-shadow:none}
+.wyniki.siatka .siatka-miniatura{display:flex;text-decoration:none;align-items:center;justify-content:center;height:15rem;background:var(--powierzchnia);overflow:hidden}
+.wyniki.siatka img{width:100%;height:100%;object-fit:cover;object-position:top;border:0;border-radius:0;margin:0;aspect-ratio:auto}
+.wyniki.siatka .bez-miniatury{display:flex;padding:1rem;text-align:center;color:var(--cichy);font-size:.875rem;border:0;aspect-ratio:auto;margin:0}
+.siatka-tresc{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;padding:1rem;flex:1}
+.wyniki.siatka .typ{display:inline-block!important}
+.siatka-tytul{font-size:1.25rem;line-height:1.2;font-weight:500;text-transform:none;letter-spacing:normal;color:inherit;margin:.25rem 0;font-family:var(--czcionka-naglowkow);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.siatka-tytul a{color:inherit;text-decoration:none}
+.siatka-autorzy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wyniki.siatka .skrot{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:1rem}
+.siatka-tresc .przycisk{align-self:center;margin-top:auto;padding:.375rem .75rem;border-radius:var(--promien);background:var(--wypelnienie);color:var(--wypelnienie-tekst);text-decoration:none}
+.wyniki.siatka .pusto{grid-column:1/-1;border:0}
 .wyniki{list-style:none;padding:0;margin:0}
 .wyniki li{padding:.9rem 0;border-bottom:1px solid var(--linia)}
 .wyniki li.z-miniatura{display:grid;grid-template-columns:64px 1fr;gap:1rem}
@@ -65,13 +144,35 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .wyniki .typ{font-size:.68rem;vertical-align:.15em}
 .wyniki p{margin:.2rem 0 0}
 .skrot{font-size:.92rem}
+/* Wiersz wyniku jak ds-item-search-result-list-element (row: col-3 col-md-2 miniatura, col-9 treść; li co 1,5rem). */
+.wyniki>li.wynik{display:grid;grid-template-columns:16.6667% 75%;padding:0;margin:0 0 1.5rem;border:0;font-size:1rem;line-height:1.5}
+@media (max-width:47.99rem){.wyniki>li.wynik{grid-template-columns:25% 75%}}
+.wynik-miniatura{display:block;padding-right:.75rem;text-decoration:none}
+.wyniki .wynik-miniatura img{display:block;width:100%;max-width:125px;height:auto;border:1px solid var(--linia);border-radius:0;background:var(--karta)}
+.wyniki .wynik-miniatura .bez-miniatury{display:flex;align-items:center;justify-content:center;width:100%;max-width:125px;aspect-ratio:210/297;padding:.5rem;text-align:center;font-weight:700;font-size:.875rem;color:#444c54;background:var(--powierzchnia);border:1px solid var(--linia);margin:0}
+.wynik-tresc{padding-left:.75rem;min-width:0}
+.wyniki .wynik-tresc .typ{display:inline-block;font-size:.75rem;font-weight:700;line-height:1;text-transform:none;letter-spacing:normal;padding:.25em .4em;border-radius:var(--promien);vertical-align:baseline;margin-bottom:.25rem}
+.wynik-tytul{display:block;font-size:1.25rem;font-weight:300;line-height:1.5;text-decoration:none}
+.wynik-tytul:hover{text-decoration:underline}
+.wynik-meta{color:var(--cichy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js .wynik:not(.rozwiniety) .wynik-reszta{display:none}.wynik.rozwiniety .wynik-meta{white-space:normal}
+.wyniki .skrot{font-size:1rem}
+/* Zwijanie jak ds-truncatable: tylko z JS (bez JS pełny tekst). */
+.js [data-zwin].zwiniete{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:var(--linie,3)}
+/* Karty i galeria z ustawień wyglądu: miniatura na całą szerokość karty. */
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .wynik-miniatura{padding:0}
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .wynik-miniatura :is(img,.bez-miniatury){max-width:none}
+:is([data-ap-results=cards],[data-ap-results=gallery]) .wynik-tresc{padding-left:0}
+.pokaz-wiecej{display:inline-flex;align-items:center;gap:.25rem;padding:0;border:0;background:none;color:var(--link);font:inherit;cursor:pointer}
+.pokaz-wiecej::before{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.15em) rotate(45deg);margin:0 .2em}
+.pokaz-wiecej[aria-expanded=true]::before{transform:translateY(.1em) rotate(-135deg)}
 .pusto{display:block!important;color:var(--cichy)}
 .paginacja{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;align-items:center}
 .paginacja span{font-weight:700;background:var(--wypelnienie);color:var(--wypelnienie-tekst);padding:0 .45rem;border-radius:var(--promien)}
 .litery{display:flex;flex-wrap:wrap;gap:.35rem .55rem;align-items:center;margin-bottom:1rem}
 .litery input{width:12rem}
 .htmx-request #wyniki,#wyniki.htmx-request{opacity:.6;transition:opacity .15s}
-@media (max-width:61.99rem){.naglowek>div{flex-wrap:wrap;padding-bottom:.6rem}.naglowek .szukajka{order:3;max-width:none;flex-basis:100%}}
+@media (max-width:61.99rem){.naglowek>div{padding-bottom:0}}
 .szukajka{position:relative}
 .podpowiedzi{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20}
 .podpowiedzi-lista{background:var(--karta);border:1px solid var(--linia);border-radius:var(--promien);box-shadow:0 8px 24px var(--cien-kolor);padding:.3rem 0;max-height:70vh;overflow:auto}
@@ -86,23 +187,47 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .naglowek .podpowiedzi{min-width:min(34rem,92vw)}
 /* Zbiory, kolekcje, słowniki, statystyki, wersje, strony informacyjne. */
 .tresc-html{max-width:46rem}.tresc-html img{max-width:100%;height:auto}
+/* Strony /info/*: typografia jak w Angularze (Bootstrap z _bootstrap_variables.scss DSpace'a: tekst 1rem/1,5, nagłówki 500, h1 2,125rem … h6 1rem), na całą szerokość treści. */
+.info.tresc-html{max-width:none;font-size:1rem;line-height:1.5}
+.info :is(h1,h2,h3,h4,h5,h6){font-family:var(--czcionka-naglowkow);font-weight:500;line-height:1.2;text-transform:none;letter-spacing:normal;color:inherit;margin:0 0 .5rem}
+.info h1{font-size:2.125rem}.info h2{font-size:1.75rem}.info h3{font-size:1.5rem}.info h4{font-size:1.25rem}.info h5{font-size:1.125rem}.info h6{font-size:1rem}
+.info :is(p,ol,ul,dl){margin:0 0 1rem}.info :is(ol,ul){padding-left:2rem}.info li :is(ol,ul){margin-bottom:0}
 .kontener-naglowek{border-bottom:1px solid var(--linia);padding-bottom:1rem;margin-bottom:1rem}
 .logo-kontenera{max-width:14rem;max-height:8rem;display:block;margin:.5rem 0}
 .zakladki{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin:0 0 1.2rem;font-size:.95rem}
 .zakladki a{text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
 .zakladki [aria-current]{color:var(--tekst);border-bottom-color:var(--wypelnienie);font-weight:650}
 .lista-zbiorow{list-style:none;padding-left:0}.lista-zbiorow .lista-zbiorow{padding-left:1.4rem}
-.lista-zbiorow li{padding:.3rem 0}.lista-zbiorow p{margin:.1rem 0 0}.lista-zbiorow summary p{margin-left:1.1rem}
+.lista-zbiorow li{padding:.3rem 0}
+/* Drzewo zbiorów jak community-list w Angularze: nazwy klasy .lead (1,25rem, 300), plakietka obok. */
+.lista-zbiorow :is(li>a,summary>a){font-size:1.25rem;font-weight:300;line-height:1.5}
+.lista-zbiorow .plakietka{margin-left:.375rem}.lista-zbiorow p{margin:.1rem 0 0}.lista-zbiorow summary p{margin-left:1.1rem}
 .lista-zbiorow summary,.drzewo summary{cursor:pointer}
 .drzewo ul{list-style:none;padding-left:1.4rem}.drzewo>ul{padding-left:0}.drzewo li{padding:.15rem 0}
 .drzewo button{margin-top:1rem}
 .statystyki,.wersje{max-width:40rem;margin-bottom:1rem}.statystyki td{text-align:right;width:8rem}
 .uwaga{background:var(--powierzchnia);border-left:4px solid var(--akcent);padding:.6rem .9rem;border-radius:var(--promien)}
 .prawa{margin-top:2rem;border-top:1px solid var(--linia);padding-top:1rem;font-size:.9rem;color:var(--cichy)}
-.jezyki,.tryb{display:flex;gap:.15rem;margin:0}
-.jezyki button,.tryb button{font-size:.8rem;padding:.15rem .4rem;background:none;border:1px solid transparent;color:var(--naglowek-tekst);border-radius:var(--promien)}
-.jezyki button[aria-current]{border-color:currentColor;font-weight:650}
-.jezyki button:hover,.tryb button:hover{color:var(--naglowek-hover)}
+.tryb{display:flex;margin:0}
+.tryb button{font-size:.8rem;padding:.15rem .4rem;background:none;border:1px solid transparent;color:var(--naglowek-tekst);border-radius:var(--promien)}
+.tryb button:hover{color:var(--naglowek-hover)}
+/* Prawy róg nagłówka jak w Angularze (ds-search-navbar, ds-lang-switch, ds-auth-nav-menu): ikony Font Awesome fa-lg fa-fw (1,25em), odstęp .25rem, rozwijane menu Bootstrapa wyrównane do prawej. */
+.ikona{display:inline-block;height:1em;width:auto;overflow:visible;vertical-align:-.125em;fill:currentColor}
+.ikona-przycisk .ikona,.lupa-przycisk .ikona{font-size:1.25rem;width:1.25em}
+.naglowek .ikona-przycisk,.lupa-przycisk{display:flex;align-items:center;padding:.375rem 0;background:none;border:0;color:var(--naglowek-tekst);cursor:pointer;line-height:1.5}
+.naglowek .ikona-przycisk:hover,.lupa-przycisk:hover{color:var(--naglowek-hover)}
+.naglowek .jezyki-menu>summary::after{display:none}
+.naglowek .jezyki-menu .rozwijane-panel,.naglowek .logowanie-panel{left:auto;right:0;top:calc(100% + 2px)}
+.rozwijane-panel.jezyki{display:flex;flex-direction:column;min-width:10rem;padding:.5rem 0;border-color:rgba(0,0,0,.176);box-shadow:0 .5rem 1rem rgba(0,0,0,.15)}
+.jezyki button{display:block;width:100%;text-align:left;font:inherit;font-size:1rem;font-weight:400;padding:.25rem 1rem;background:none;border:0;border-radius:0;color:var(--tekst);white-space:nowrap}
+.jezyki button:hover,.jezyki button:focus-visible{background:var(--powierzchnia);color:var(--tekst)}
+.jezyki button[aria-current]{background:var(--wypelnienie);color:var(--wypelnienie-tekst)}
+.naglowek .szukajka.lupa{flex:none;max-width:none;min-width:0;display:flex;align-items:center}
+.naglowek .lupa input{font-size:1rem;position:absolute;right:0;top:50%;transform:translateY(-50%);width:0;opacity:0;padding:.375rem 2.25rem .375rem .75rem;border:1px solid var(--wypelnienie);border-radius:var(--promien);background:var(--pole-tlo);transition:width .3s,opacity .3s;pointer-events:none}
+.naglowek .lupa.otwarta input{width:250px;opacity:1;pointer-events:auto}
+.lupa.otwarta .lupa-przycisk{color:var(--naglowek-hover);position:relative}
+.lupa .podpowiedzi{left:auto;right:0;top:calc(100% + 1.25rem)}
+.lupa:not(.otwarta) .podpowiedzi{display:none}
 .tryb button{font-size:1.05rem;line-height:1}
 .ikona-slonce,[data-bs-theme="dark"] .ikona-ksiezyc{display:none}
 [data-bs-theme="dark"] .ikona-slonce{display:inline}
@@ -112,9 +237,10 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 /* Menu (turbo/menu.py, _menu.html): pasek na szerokim ekranie, ☰ na wąskim; rozwijane „All of DSpace” jak w Angularze, bez JS (details). */
 .naglowek .szukajka{flex:1 1 12rem;min-width:9rem}
 .menu-glowne{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;flex:none}
-.naglowek .menu-pozycja{font-weight:400;font-size:.95rem;white-space:nowrap;color:var(--naglowek-tekst)}
+.naglowek .menu-pozycja{font-weight:400;font-size:1rem;white-space:nowrap;color:var(--naglowek-tekst)}
 .narzedzia{flex:none;white-space:nowrap}
-.naglowek .zaloguj{font-weight:400;font-size:.95rem;margin-left:.35rem}
+.naglowek .zaloguj{font-weight:400;font-size:1rem}
+.naglowek a.zaloguj::after{content:"";display:inline-block;margin-left:.255em;vertical-align:.255em;border:.3em solid transparent;border-top-color:currentColor;border-bottom:0}
 .rozwijane{position:relative}
 .rozwijane>summary,.menu-mobilne>summary{list-style:none;cursor:pointer}
 .rozwijane>summary::-webkit-details-marker,.menu-mobilne>summary::-webkit-details-marker{display:none}
@@ -126,17 +252,17 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 .naglowek .rozwijane-panel .menu-pozycja:hover,.naglowek .rozwijane-panel .menu-pozycja:focus-visible{background:var(--powierzchnia);color:var(--tekst)}
 .naglowek .menu-pozycja[aria-current]{font-weight:650}
 .menu-mobilne{display:none}
-.ikona-menu,.ikona-menu::before,.ikona-menu::after{display:block;width:1.25rem;height:2px;background:currentColor;border-radius:1px}
-.ikona-menu{position:relative}.ikona-menu::before,.ikona-menu::after{content:"";position:absolute;left:0}
-.ikona-menu::before{top:-6px}.ikona-menu::after{top:6px}
-@media (max-width:47.99rem){
-.menu-glowne,.naglowek .zaloguj{display:none}
+@media (max-width:61.99rem){
+.menu-glowne{display:none}
+.naglowek a.zaloguj::after{display:none}
 .menu-mobilne{display:block;flex:none}
 .naglowek>div{column-gap:.75rem}
 .naglowek .logo{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .naglowek .logo img{max-width:100%;height:auto;max-height:var(--logo)}
 .narzedzia{gap:.25rem}
-.menu-mobilne>summary{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.5rem;border:2px solid currentColor;border-radius:var(--promien-przycisku);color:var(--naglowek-tekst)}
+.menu-mobilne{margin-left:1rem}
+.menu-mobilne>summary{display:flex;align-items:center;justify-content:center;padding:.375rem .75rem;color:var(--naglowek-tekst)}
+.menu-mobilne>summary .ikona{font-size:1.5rem;width:1.25em}
 .menu-mobilne>nav{position:absolute;left:0;right:0;top:100%;z-index:30;display:flex;flex-direction:column;padding:.5rem 1.25rem 1rem;background:var(--naglowek-tlo);border-top:1px solid var(--linia);border-bottom:var(--pasek-akcentu) solid var(--akcent);box-shadow:0 12px 24px var(--cien-kolor)}
 .menu-mobilne .menu-pozycja{display:block;padding:.6rem 0;white-space:normal}
 .menu-mobilne .rozwijane-panel{position:static;min-width:0;border:0;box-shadow:none;background:none;padding:0 0 0 1rem}
@@ -152,7 +278,7 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 [data-ap-mega]:not([data-ap-header=side],[data-ap-header=bottom]) .naglowek .menu-glowne .rozwijane-panel .menu-pozycja:is(:hover,:focus-visible){background:var(--menu-hover-tlo);color:var(--menu-hover-tekst)}
 }
 .naglowek .logo img{height:var(--logo);width:auto;display:block}
-.narzedzia{display:flex;align-items:center;gap:.5rem}
+.narzedzia{display:flex;align-items:center;gap:.25rem;font-size:1rem}
 .znaczek{font-size:.75rem;background:var(--akcent-tlo);color:var(--tekst);padding:.05rem .45rem;border-radius:var(--promien-przycisku);margin-left:.4rem}
 [data-ap-sticky]:not([data-ap-header=side],[data-ap-header=bottom]) .naglowek{position:sticky;top:0;z-index:19;box-shadow:var(--cien)}
 [data-ap-header=compact] .naglowek>div{min-height:calc(var(--logo) + 1rem)}
@@ -183,6 +309,7 @@ button{font:inherit;padding:.4rem 1rem;border:1px solid var(--wypelnienie);borde
 [data-ap-header=side] .narzedzia{margin-top:auto;flex-wrap:wrap}
 [data-ap-header=side] :is(main,.stopka,.komunikat){grid-column:2}
 [data-ap-header=side] .komunikat{grid-row:1}[data-ap-header=side] main{grid-row:2}[data-ap-header=side] .stopka{grid-row:3}
+[data-ap-header=side] .wtyczki-stopka{grid-column:2}
 }
 [data-ap-header=bottom] .naglowek{position:fixed;left:0;right:0;bottom:0;z-index:19;border-bottom:0;border-top:var(--pasek-akcentu) solid var(--akcent);box-shadow:0 -6px 18px rgba(0,0,0,.12)}
 [data-ap-header=bottom] body{padding-bottom:calc(var(--logo) + 2.5rem)}
@@ -268,7 +395,7 @@ body.glowna main{max-width:none;padding:0 0 3rem}
 .aktualnosci-strona{max-width:50rem}
 .aktualnosci-archiwum{list-style:none;padding:0;display:flex;flex-direction:column;gap:1rem}
 /* Wyniki wyszukiwania (results): układ, kolumny, miniatury, filtry. */
-[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki li.z-miniatura{display:block}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(img,.bez-miniatury){display:none!important}
+[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(li.z-miniatura,li.wynik){display:block}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wynik-miniatura{display:none}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wynik-tresc{padding-left:0}[data-ap-no-thumbnails]:not([data-ap-results=gallery]) .wyniki :is(img,.bez-miniatury){display:none!important}
 /* Karty i galeria bez miniatury: zaślepka jak „No Thumbnail Available” w Angularze (ds-thumbnail .thumbnail-placeholder). */
 .wyniki .bez-miniatury{display:none}
 :is([data-ap-results=cards],[data-ap-results=gallery]) .wyniki .bez-miniatury{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;margin-bottom:.75rem;padding:.5rem;text-align:center;font-size:.8rem;color:var(--cichy);background:var(--powierzchnia);border:1px solid var(--linia);border-radius:4px}

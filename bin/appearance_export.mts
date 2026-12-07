@@ -27,7 +27,7 @@ writeFileSync(join(out, 'turbo/wyglad/presets.json'), JSON.stringify({
 // the pairs Turbo paints too (turbo/wyglad/css.py)
 const KEEP = ['text', 'muted text', 'links', 'links (hover)', 'text on surfaces (facets, table head, breadcrumbs, input addons)',
   'links on surfaces (breadcrumbs)', 'muted text on surfaces', 'header text', 'header links (hover)', 'menu text',
-  'footer text', 'primary buttons', 'badges (primary)', 'pagination (current page)'];
+  'footer text', 'primary buttons', 'badges (primary)', 'badges (secondary)', 'pagination (current page)'];
 const live = process.argv[4] ? [{ id: 'panel', theme: validateTheme(JSON.parse(process.argv[4])).theme }] : [];
 const vectors = [...PRESETS, ...live].map((p: { id: string, theme: any }) => ({
   id: p.id,

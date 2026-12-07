@@ -1,0 +1,7 @@
+{# Skrypty usług dopiero po zgodzie (turboZgoda z wtyczki zgoda_cookies); wartości z ustawień, JSON-em w JS. #}<script>(function(){var c={matomo:"{% set u = ustawienie('TURBO_ANALITYKA_MATOMO_URL') %}{{ u|escapejs }}",strona:"{% set s = ustawienie('TURBO_ANALITYKA_MATOMO_SITE_ID') %}{{ s|escapejs }}",ga4:"{% set g = ustawienie('TURBO_ANALITYKA_GA4_ID') %}{{ g|escapejs }}",plausible:"{% set p = ustawienie('TURBO_ANALITYKA_PLAUSIBLE_DOMENA') %}{{ p|escapejs }}",plausibleSkrypt:"{% set ps = ustawienie('TURBO_ANALITYKA_PLAUSIBLE_SKRYPT') %}{{ ps|escapejs }}"};
+function skrypt(src,atr){var e=document.createElement("script");e.async=true;e.src=src;for(var k in atr||{})e.setAttribute(k,atr[k]);document.head.appendChild(e);}
+function laduj(){
+if(c.matomo){var _paq=window._paq=window._paq||[];_paq.push(["trackPageView"]);_paq.push(["enableLinkTracking"]);_paq.push(["setTrackerUrl",c.matomo+"matomo.php"]);_paq.push(["setSiteId",c.strona]);skrypt(c.matomo+"matomo.js");}
+if(c.ga4){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag("js",new Date());gtag("config",c.ga4,{anonymize_ip:true});skrypt("https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(c.ga4));}
+if(c.plausible){skrypt(c.plausibleSkrypt,{"data-domain":c.plausible});}}
+{% set bez = ustawienie("TURBO_ANALITYKA_BEZ_ZGODY") %}{% if bez %}laduj();{% else %}(window.turboZgodaKolejka=window.turboZgodaKolejka||[]).push(laduj);{% endif %}})();</script>

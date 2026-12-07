@@ -1,7 +1,7 @@
-{% extends "turbo/base.html" %}{% load i18n %}
+{% extends "turbo/base.html" %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block tresc %}
-<h1>{% translate "Item withdrawn" %}</h1>
-<p>{% translate "This item has been withdrawn from the repository and is no longer available." %}</p>
+<h1>{{ _("Item withdrawn") }}</h1>
+<p>{{ _("This item has been withdrawn from the repository and is no longer available.") }}</p>
 {% if rekord.handle %}<p class="cichy">Handle: {{ rekord.handle }}</p>{% endif %}
 {% endblock %}

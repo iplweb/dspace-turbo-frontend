@@ -1,0 +1,6 @@
+{% if braki %}<p class="cytuj-uwaga">{% trans %}The citation may be incomplete. Missing: {{ braki }}.{% endtrans %}</p>
+{% endif %}<dl class="cytuj-lista">{% for styl, tekst in cytowania %}
+<dt>{{ styl.etykieta }}</dt>
+<dd><span class="cytuj-tekst">{{ tekst|safe }}</span><button type="button" class="cytuj-kopiuj" data-ok="{{ _('Copied') }}" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText).then(()=>{this.textContent=this.dataset.ok})">{{ _("Copy") }}</button></dd>{% endfor %}
+</dl>
+<p>{{ _("Download") }}: <a href="{{ url('cytowania-bib', rekord.uuid) }}" download>BibTeX</a> · <a href="{{ url('cytowania-ris', rekord.uuid) }}" download>RIS</a></p>

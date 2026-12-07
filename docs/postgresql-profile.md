@@ -80,6 +80,86 @@ Item page from the cache (gunicorn, ×100, indexes created, fingerprint still
 the old one): **8 ms** instead of 1 ms on the demo — almost all of that time is
 the fingerprint.
 
+## Item page loader: prepared statements and one JSON query (2026-12-07)
+
+**Correction to proposal 3 below.** `server_side_binding: True` alone does
+**not** prepare anything: Django passes `prepare_threshold=None` to psycopg
+unless `OPTIONS` sets it, so every query was still planned on every
+execution. Now `OPTIONS["prepare_threshold"]` is 5 (`TURBO_DB_PREPARE_THRESHOLD`,
+`off` disables it, e.g. behind PgBouncer in transaction mode).
+
+**One query.** `wczytaj_rekord` ran 9 queries (basics, metadata, files,
+relations, related items' states and metadata, collections, community path,
+versions). With `TURBO_REKORD_SQL=json` (default) it runs one: the basics as
+columns, the rest as one JSON document of row arrays in the same order
+(`ORDER BY` inside `json_agg`), parsed with `orjson` and turned into the
+`Rekord` by the same Python code as before (metadata filter, related item
+summaries, groups). Visibility uses the same `widocznosc.py` fragments.
+`TURBO_REKORD_SQL=wiersze` keeps the separate queries.
+`tests/test_rekord_json.py` checks that both give equal `Rekord` objects
+(`==` and `repr`) for all 518 demo items × 5 languages × 3 DSpace locale
+configurations, plus edge cases the demo lacks (embargo, restricted files,
+security levels, versions …) in a rolled-back transaction.
+
+Measured on the demo stack (bequiet, one process, cache and statistics off,
+`bench/rekord_rozklad.py`, n=1000 after 50 warm-up runs, load 1.9–2.8 of 32).
+Publication `0157eef4-…` / person with 190 publications `b1b2c768-…` /
+item with a file `88f120ef-…`, median (p90) in ms:
+
+| Variant | `wczytaj_rekord` | whole request (Django test client) |
+|---|---|---|
+| 9 queries, not prepared (before) | 5.39 (5.86) / 5.51 (6.04) / 5.30 (5.39) | 8.13 / 8.11 / 7.33 |
+| 9 queries, prepared | 1.64 (1.93) / 2.01 (2.27) / 1.31 (1.56) | 3.75 / 3.67 / 3.02 |
+| 1 JSON query, not prepared | 3.93 (4.32) / 4.31 (4.47) / 3.62 (3.70) | 6.62 / 6.36 / 5.67 |
+| **1 JSON query, prepared (now)** | **0.94 (1.08) / 1.56 (1.57) / 0.80 (0.83)** | **3.04 / 2.95 / 2.18** |
+
+Where the time went (publication, medians):
+
+- Before: `cursor.execute` 4.83 ms of 5.39 — of that, server planning
+  ~2.2 ms (`EXPLAIN` of the same 9 queries) and execution ~0.96 ms, the rest is
+  9 round trips through Django's cursor and libpq. Converting rows
+  (`fetchall`) 0.04 ms, building the record in Python 0.30 ms. Python was
+  never the bottleneck; planning and round trips were.
+- Now: one round trip, `execute` 0.75 ms ≈ the server's execution time
+  (0.79 ms), `fetchall` 0.01 ms, parsing the JSON (`orjson`, 14 KB, 12 µs;
+  `json.loads` 25 µs) and building the record 0.17 ms. For the person, the
+  related items' visibility and window functions dominate (1.24 ms of server
+  execution).
+- The rest of an uncached request (~2.1 ms) is outside `wczytaj_rekord`:
+  middleware, the custom-URL/fingerprint queries, Signposting from the
+  database, meta tags and the template.
+
+gunicorn, 4 sync workers, `TURBO_CACHE=0`, `TURBO_STATYSTYKI=0`,
+`ab -n 2000`, requests/s (median ms):
+
+| Variant | publication c=1 | publication c=8 | person c=1 | person c=8 |
+|---|---|---|---|---|
+| 9 queries, not prepared (before) | 122 (8) | 425 (18) | 125 (8) | 446 (18) |
+| 9 queries, prepared | 253 (4) | 917 (9) | 278 (3) | 1028 (8) |
+| 1 JSON query, not prepared | 145 (7) | 513 (15) | 147 (7) | 527 (15) |
+| **1 JSON query, prepared (now)** | **309 (3)** | **1118 (7)** | **315 (3)** | **1162 (7)** |
+
+Of the ×2.5 gain, prepared statements give most (×2.1, also for every other
+query of the page); the single JSON query adds ~20 % on top.
+
+**Crawler load** ("jak robot": all 487 public items once each in random
+order, 5 passes, Googlebot UA; gunicorn with 32 sync workers, page cache in
+Redis flushed before every pass, so all requests are misses;
+`TURBO_STATYSTYKI=0`). Totals over 5 passes, median ms / requests/s:
+
+| Variant | c=1 | c=8 | c=32 |
+|---|---|---|---|
+| main (9 queries, not prepared) | 10.40 / 85 | 16.78 / 447 | 37.83 / 810 |
+| 1 JSON query, not prepared | 10.70 / 84 | 16.75 / 467 | 39.85 / 775 |
+| 9 queries, prepared | 6.02 / 131 | 11.01 / 713 | 28.36 / 1070 |
+| **1 JSON query, prepared (now)** | **5.28 / 142** | **10.14 / 769** | **26.73 / 1128** |
+
+Over many different items the JSON query alone gains nothing: unprepared, it
+is planned whole every time, while the separate queries skip the related
+items' queries when an item has no relations. Prepared, it is 5–8 % faster
+than the separate queries. p99 at c=1 (~80 ms in every variant) is the first
+requests of each of the 32 workers.
+
 ## Indexes (recommended, `sql/turbo_indeksy.sql`)
 
 Sizes at ×100; the write cost applies to DSpace, because it is what writes to
@@ -192,7 +272,10 @@ independent fixes:
 - in `DATABASES["default"]["OPTIONS"]` enable `"server_side_binding": True`
   (Django ≥ 4.2 with psycopg3): psycopg prepares the query after 5 executions
   on a connection and stops planning it. Requires persistent connections
-  (`CONN_MAX_AGE`), no PgBouncer in transaction mode.
+  (`CONN_MAX_AGE`), no PgBouncer in transaction mode. **Not enough on its
+  own:** Django also needs `"prepare_threshold": 5`, otherwise it passes
+  `None` and nothing is prepared (fixed 2026-12-07, see "Item page loader"
+  above).
 
 ## Rejected
 

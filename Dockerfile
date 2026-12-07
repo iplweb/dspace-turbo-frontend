@@ -7,12 +7,16 @@ COPY manage.py ./
 COPY turbo_site ./turbo_site
 COPY turbo ./turbo
 COPY templates ./templates
+# Wtyczki wbudowane; włącza je TURBO_WTYCZKI (docs/plugins.md).
+COPY wtyczki ./wtyczki
 # Skompilowane tłumaczenia (.mo) są w repo: obraz nie potrzebuje gettext.
 COPY locale ./locale
 # Czcionki z ustawień wyglądu (npm, jak frontend dspace-iplweb): serwowane
 # przez Turbo, przeglądarka nie sięga do żadnego CDN.
 COPY bin/fonts.py ./bin/fonts.py
 RUN uv run --no-sync python bin/fonts.py
+# pdf.js dla wtyczki podglad_pdf (z npm, suma sprawdzana).
+RUN uv run --no-sync python wtyczki/podglad_pdf/pobierz.py
 RUN DSPACE_DB_HOST=/nieistotne uv run --no-sync python manage.py collectstatic --noinput
 
 FROM python:3.14-slim-trixie
@@ -27,4 +31,4 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 TURBO_STATIC_ROOT=/app/static
 USER turbo
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/__turbo__/zdrowie')"
-CMD ["gunicorn", "turbo_site.wsgi", "--bind", "0.0.0.0:8000", "--workers", "4", "--access-logfile", "-"]
+CMD ["gunicorn", "turbo_site.wsgi", "--bind", "0.0.0.0:8000", "--workers", "4", "--access-logfile", "-", "--no-control-socket"]

@@ -4,11 +4,13 @@ Kolejność i liczba zapytań na stronę jest stała (bez N+1): podstawy, metada
 pliki, relacje + metadane powiązanych, kolekcje + ścieżka zbiorów.
 """
 
+import datetime
 import re
 import uuid as uuid_mod
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+import orjson
 from django.conf import settings
 from django.utils.translation import gettext, pgettext_lazy
 
@@ -87,6 +89,7 @@ class Powiazany:
     autorzy: list[str] = field(default_factory=list)
     abstrakt: str | None = None
     miniatura: str | None = None
+    wydawca: str | None = None
 
 
 @dataclass
@@ -287,10 +290,25 @@ SQL_PLIKI = f"""
 
 
 def _pliki(uuid):
+    return _pliki_z_wierszy(wiersze(SQL_PLIKI, {"uuid": uuid}))
+
+
+def _pliki_z_wierszy(wiersze_plikow):
+    """Wiersze jak z ``SQL_PLIKI`` → oryginały z dopasowanymi miniaturami."""
     oryginaly, miniatury = [], {}
-    for pakiet, b, rozmiar, mime, fmt, nazwa, opis, seq, glowny, stan, od in wiersze(
-        SQL_PLIKI, {"uuid": uuid}
-    ):
+    for (
+        pakiet,
+        b,
+        rozmiar,
+        mime,
+        fmt,
+        nazwa,
+        opis,
+        seq,
+        glowny,
+        stan,
+        od,
+    ) in wiersze_plikow:
         widocznosc = widocznosc_z_wiersza(stan, od)
         if pakiet == "THUMBNAIL":
             # Miniatura pokazujemy tylko, gdy sama jest publiczna.
@@ -356,7 +374,8 @@ SQL_METADANE_WIELU = SQL_METADANE.replace(
     "where v.dspace_object_id = %(uuid)s",
     "where v.dspace_object_id = any(%(uuidy)s)"
     " and s.short_id || '.' || f.element || coalesce('.' || f.qualifier, '')"
-    " = any(%(pola)s)",
+    # LIKE: pola mogą mieć wzorzec (dc.contributor.% jak dc.contributor.* w Angularze).
+    " like any(%(pola)s)",
 )
 
 SQL_STANY_WIELU = f"""
@@ -392,7 +411,17 @@ ETYKIETY_RELACJI = {
 LIMIT_W_GRUPIE = 25
 
 
-POLA_OPISU = ("dc.contributor.author", "dc.creator", "dc.description.abstract")
+# Autorzy w wierszu wyniku jak searchResult.authorMetadata Angulara
+# (default-app-config.ts): dc.contributor.author, dc.creator, dc.contributor.*.
+POLA_AUTOROW = ("dc.contributor.author", "dc.creator", "dc.contributor.%")
+# Wartość zastępcza relacji, którą Angular pomija (PLACEHOLDER_VALUE).
+ZASTEPCZA = "#PLACEHOLDER_PARENT_METADATA_VALUE#"
+
+POLA_OPISU = (
+    *POLA_AUTOROW,
+    "dc.description.abstract",
+    "dc.publisher",
+)
 
 SQL_MINIATURY_WIELU = f"""
     select distinct on (ib.item_id) ib.item_id, b.uuid
@@ -406,6 +435,19 @@ SQL_MINIATURY_WIELU = f"""
        and {stan_pliku_sql("b")} = '{StanPliku.PUBLICZNY}'
      order by ib.item_id, bb.bitstream_order
 """
+
+
+def autorzy_wyniku(md) -> list[str]:
+    """Osoby w wierszu wyniku w kolejności Angulara (Metadata.all z kluczami
+    searchResult.authorMetadata): najpierw dc.contributor.author, potem
+    dc.creator, potem pozostałe dc.contributor.* w kolejności kluczy z REST
+    (alfabetycznej); w polu po kolei (place), bez wartości zastępczej."""
+    klucze = ["dc.contributor.author", "dc.creator"] + sorted(
+        k
+        for k in md
+        if k.startswith("dc.contributor.") and k != "dc.contributor.author"
+    )
+    return [w.wartosc for k in klucze for w in md.get(k, []) if w.wartosc != ZASTEPCZA]
 
 
 def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
@@ -431,31 +473,33 @@ def skroty_rekordow(uuidy, jezyk, *, z_opisem=False) -> dict[str, Powiazany]:
         if z_opisem
         else {}
     )
-    wynik = {}
-    for u in publiczne:
-        md = przefiltruj(md_wiersze[u], rekord=True, jezyk=jezyk)
+    return {
+        u: _skrot(u, md_wiersze[u], jezyk, miniatury.get(u), z_opisem=z_opisem)
+        for u in publiczne
+    }
 
-        def pierwsza(pole, md=md):
-            return md[pole][0].wartosc if pole in md else None
 
-        typ = pierwsza("dspace.entity.type")
-        url = pierwsza("dspace.customurl")
-        url = url if url and WZOR_CUSTOM_URL.match(url) else None
-        wynik[u] = Powiazany(
-            u,
-            nazwa_obiektu(md, typ),
-            typ,
-            pierwsza("dc.date.issued"),
-            sciezka_rekordu(u, typ, url),
-            autorzy=[
-                w.wartosc
-                for p in ("dc.contributor.author", "dc.creator")
-                for w in md.get(p, [])
-            ],
-            abstrakt=pierwsza("dc.description.abstract"),
-            miniatura=miniatury.get(u),
-        )
-    return wynik
+def _skrot(u, md_wiersze, jezyk, miniatura, *, z_opisem):
+    """Skrót jednego publicznego rekordu z wierszy jak ``SQL_METADANE`` (bez uuid)."""
+    md = przefiltruj(md_wiersze, rekord=True, jezyk=jezyk)
+
+    def pierwsza(pole):
+        return md[pole][0].wartosc if pole in md else None
+
+    typ = pierwsza("dspace.entity.type")
+    url = pierwsza("dspace.customurl")
+    url = url if url and WZOR_CUSTOM_URL.match(url) else None
+    return Powiazany(
+        u,
+        nazwa_obiektu(md, typ),
+        typ,
+        pierwsza("dc.date.issued"),
+        sciezka_rekordu(u, typ, url),
+        autorzy=autorzy_wyniku(md),
+        abstrakt=pierwsza("dc.description.abstract"),
+        miniatura=miniatura,
+        wydawca=pierwsza("dc.publisher") if z_opisem else None,
+    )
 
 
 def _powiazania(uuid, jezyk):
@@ -463,6 +507,11 @@ def _powiazania(uuid, jezyk):
     if not relacje:
         return []
     skroty = skroty_rekordow((r[1] for r in relacje), jezyk)
+    return _grupy_powiazan(relacje, skroty)
+
+
+def _grupy_powiazan(relacje, skroty):
+    """Wiersze jak z ``SQL_RELACJE`` + skróty publicznych → grupy w kolejności etykiet."""
     grupy: dict[str, list[Powiazany]] = defaultdict(list)
     liczby: dict[str, int] = {}
     for etykieta, inny, razem in relacje:
@@ -517,17 +566,28 @@ SQL_OKRUSZKI = f"""
 
 
 def _kolekcje_i_okruszki(uuid):
-    kolekcje = [
-        Kontener(str(u), nazwa or gettext("Collection"), "collections")
-        for u, nazwa, _glowna in wiersze(SQL_KOLEKCJE, {"uuid": uuid})
-    ]
+    kolekcje = _kolekcje_z_wierszy(wiersze(SQL_KOLEKCJE, {"uuid": uuid}))
     if not kolekcje:
         return [], []
-    okruszki = [
-        Kontener(str(u), nazwa or gettext("Community"), "communities")
-        for u, nazwa in wiersze(SQL_OKRUSZKI, {"kolekcja": kolekcje[0].uuid})
+    okruszki = _okruszki_z_wierszy(
+        wiersze(SQL_OKRUSZKI, {"kolekcja": kolekcje[0].uuid}), kolekcje
+    )
+    return kolekcje, okruszki
+
+
+def _kolekcje_z_wierszy(wiersze_kolekcji):
+    return [
+        Kontener(str(u), nazwa or gettext("Collection"), "collections")
+        for u, nazwa, *_glowna in wiersze_kolekcji
     ]
-    return kolekcje, okruszki + [kolekcje[0]]
+
+
+def _okruszki_z_wierszy(wiersze_zbiorow, kolekcje):
+    """Zbiory nad pierwszą kolekcją (od korzenia) i ona sama."""
+    return [
+        Kontener(str(u), nazwa or gettext("Community"), "communities")
+        for u, nazwa in wiersze_zbiorow
+    ] + [kolekcje[0]]
 
 
 # Kolejność jak VersionDAOImpl.findVersionsWithItems: numer malejąco,
@@ -551,6 +611,10 @@ SQL_WERSJE = f"""
 def wersje_rekordu(uuid, kursor=None) -> list[Wersja]:
     if settings.DSPACE_WERSJE_TYLKO_ADMIN:
         return []
+    return _wersje_z_wierszy(wiersze(SQL_WERSJE, {"uuid": uuid}, kursor))
+
+
+def _wersje_z_wierszy(wiersze_wersji):
     return [
         Wersja(
             id_,
@@ -561,14 +625,225 @@ def wersje_rekordu(uuid, kursor=None) -> list[Wersja]:
             w_archiwum,
             sciezka_rekordu(str(u), typ) if stan == StanRekordu.PUBLICZNY else None,
         )
-        for id_, numer, data, opis, biezaca, w_archiwum, u, stan, typ in wiersze(
-            SQL_WERSJE, {"uuid": uuid}, kursor
-        )
+        for id_, numer, data, opis, biezaca, w_archiwum, u, stan, typ in wiersze_wersji
     ]
 
 
+SQL_PODSTAWY_WIELU = SQL_PODSTAWY.replace(
+    "where i.uuid = %(uuid)s", "where i.uuid = any(%(uuidy)s)"
+)
+SQL_WSZYSTKIE_METADANE_WIELU = SQL_METADANE.replace(
+    "select s.short_id,", "select v.dspace_object_id, s.short_id,"
+).replace(
+    "where v.dspace_object_id = %(uuid)s", "where v.dspace_object_id = any(%(uuidy)s)"
+)
+
+
+def rekordy_z_metadanymi(uuidy, *, jezyk=None) -> list[Rekord]:
+    """Publiczne rekordy z wszystkimi widocznymi metadanymi (bez plików,
+    powiązań i wersji), w kolejności ``uuidy``; niepubliczne pominięte.
+
+    Dwa zapytania niezależnie od liczby rekordów (kanały, eksport wyników).
+    """
+    uuidy = [str(u) for u in uuidy]
+    if not uuidy:
+        return []
+    rekordy = {
+        str(w[0]): Rekord(str(w[0]), StanRekordu(w[1]), w[2], w[3], w[4])
+        for w in wiersze(SQL_PODSTAWY_WIELU, {"uuidy": uuidy})
+        if w[1] == StanRekordu.PUBLICZNY
+    }
+    md_wiersze = defaultdict(list)
+    for u, *reszta in wiersze(SQL_WSZYSTKIE_METADANE_WIELU, {"uuidy": list(rekordy)}):
+        md_wiersze[str(u)].append(reszta)
+    for u, r in rekordy.items():
+        r.metadane = przefiltruj(md_wiersze[u], rekord=True, jezyk=jezyk)
+    return [rekordy[u] for u in uuidy if u in rekordy]
+
+
+# --- wczytanie rekordu jednym zapytaniem (JSON z bazy) -----------------------
+#
+# Te same zapytania co wyżej (SQL_PODSTAWY, SQL_METADANE, SQL_PLIKI,
+# SQL_RELACJE + metadane powiązanych, SQL_KOLEKCJE, SQL_OKRUSZKI, SQL_WERSJE),
+# złożone w jedno: baza oddaje jeden wiersz, a treść rekordu jako dokument
+# JSON z tablicami wierszy w tej samej kolejności (ORDER BY w agregatach).
+# Python buduje z nich rekord tymi samymi funkcjami (filtr metadanych,
+# skróty, grupy), więc wynik jest identyczny (tests/test_rekord_json.py).
+# Jedno zapytanie zamiast dziewięciu: jeden obieg do bazy, jedna migawka.
+
+_KOLUMNY_METADANYCH = """s.short_id, f.element, f.qualifier,
+           v.text_value, v.text_lang, v.authority, v.confidence, v.place,
+           v.security_level"""
+_KOLEJNOSC_METADANYCH = """s.short_id, f.element, f.qualifier nulls first, v.place,
+                     v.metadata_value_id"""
+_ZRODLO_METADANYCH = """metadatavalue v
+      join metadatafieldregistry f on f.metadata_field_id = v.metadata_field_id
+      join metadataschemaregistry s on s.metadata_schema_id = f.metadata_schema_id"""
+
+
+def _tytul(kolumna):
+    return f"""(select v.text_value from metadatavalue v
+                 where v.dspace_object_id = {kolumna}
+                   and v.metadata_field_id = {DC_TITLE}
+                 order by v.place limit 1)"""
+
+
+_SQL_WERSJE_JSON = f"""
+    (select json_agg(json_build_array(
+                w.versionitem_id, w.version_number, w.version_date, w.version_summary,
+                w.item_id = %(uuid)s, i.in_archive and not i.withdrawn, i.uuid,
+                {stan_rekordu_sql("i")},
+                (select v.text_value from metadatavalue v
+                  where v.dspace_object_id = i.uuid
+                    and v.metadata_field_id = {id_pola("'dspace.entity.type'")}
+                  order by v.place limit 1))
+            order by w.version_number desc)
+       from versionitem w
+       join item i on i.uuid = w.item_id
+      where w.versionhistory_id = (select v.versionhistory_id from versionitem v
+                                    where v.item_id = %(uuid)s limit 1))
+"""
+
+_SQL_REKORD_JSON = f"""
+    with recursive p as materialized (
+        select i.uuid, {stan_rekordu_sql("i")} stan, h.handle, i.discoverable,
+               i.last_modified
+          from item i
+          left join handle h on h.resource_id = i.uuid
+         where i.uuid = %(uuid)s
+    ), rel as (
+        select rt.leftward_type etykieta, r.right_id inny, r.left_place miejsce
+          from relationship r join relationship_type rt on rt.id = r.type_id
+         where r.left_id = %(uuid)s
+        union all
+        select rt.rightward_type, r.left_id, r.right_place
+          from relationship r join relationship_type rt on rt.id = r.type_id
+         where r.right_id = %(uuid)s and r.left_id <> %(uuid)s
+    ), widoczne as (
+        select rel.*,
+               row_number() over (partition by etykieta order by miejsce, inny) nr,
+               count(*) over (partition by etykieta) razem
+          from rel join item i on i.uuid = rel.inny
+         where {stan_rekordu_sql("i")} = '{StanRekordu.PUBLICZNY}'
+    ), pokazane as materialized (
+        select etykieta, inny, razem, nr from widoczne where nr <= %(limit)s
+    ), kol as materialized (
+        select c.uuid, {_tytul("c.uuid")} nazwa,
+               row_number() over (order by c.uuid = i.owning_collection desc,
+                                           {_tytul("c.uuid")}) nr
+          from collection2item ci
+          join collection c on c.uuid = ci.collection_id
+          join item i on i.uuid = ci.item_id
+         where ci.item_id = %(uuid)s
+    ), sciezka(uuid, poziom) as (
+        select cc.community_id, 1 from community2collection cc
+         where cc.collection_id = (select kol.uuid from kol where kol.nr = 1)
+        union all
+        select c2c.parent_comm_id, s.poziom + 1 from community2community c2c
+          join sciezka s on s.uuid = c2c.child_comm_id
+         where s.poziom < 20
+    )
+    select p.uuid, p.stan, p.handle, p.discoverable, p.last_modified,
+           case when p.stan = '{StanRekordu.PUBLICZNY}' then json_build_array(
+             (select json_agg(json_build_array({_KOLUMNY_METADANYCH})
+                     order by {_KOLEJNOSC_METADANYCH})
+                from {_ZRODLO_METADANYCH}
+               where v.dspace_object_id = p.uuid),
+             (select json_agg(json_build_array(
+                         bn.text_value, b.uuid, b.size_bytes, f.mimetype,
+                         f.short_description,
+                         {_tytul("b.uuid")},
+                         (select v.text_value from metadatavalue v
+                           where v.dspace_object_id = b.uuid
+                             and v.metadata_field_id = {DC_DESCRIPTION}
+                           order by v.place limit 1),
+                         b.sequence_id, bu.primary_bitstream_id = b.uuid,
+                         {stan_pliku_sql("b")}, {embargo_pliku_sql("b")})
+                     order by bn.text_value, bb.bitstream_order)
+                from item2bundle ib
+                join bundle bu on bu.uuid = ib.bundle_id
+                join metadatavalue bn on bn.dspace_object_id = bu.uuid
+                                     and bn.metadata_field_id = {DC_TITLE}
+                join bundle2bitstream bb on bb.bundle_id = bu.uuid
+                join bitstream b on b.uuid = bb.bitstream_id
+                left join bitstreamformatregistry f
+                       on f.bitstream_format_id = b.bitstream_format_id
+               where ib.item_id = p.uuid
+                 and bn.text_value in ('ORIGINAL', 'THUMBNAIL')
+                 and not b.deleted),
+             (select json_agg(json_build_array(etykieta, inny, razem)
+                     order by etykieta, nr)
+                from pokazane),
+             (select json_agg(json_build_array(v.dspace_object_id,
+                                               {_KOLUMNY_METADANYCH})
+                     order by {_KOLEJNOSC_METADANYCH})
+                from {_ZRODLO_METADANYCH}
+               where v.dspace_object_id in (select inny from pokazane)
+                 and s.short_id || '.' || f.element || coalesce('.' || f.qualifier, '')
+                     like any(%(pola)s)),
+             (select json_agg(json_build_array(kol.uuid, kol.nazwa) order by kol.nr)
+                from kol),
+             (select json_agg(json_build_array(s.uuid, {_tytul("s.uuid")})
+                     order by s.poziom desc)
+                from sciezka s),
+             __WERSJE__
+           )::text end
+      from p
+"""
+
+SQL_REKORD_JSON = _SQL_REKORD_JSON.replace("__WERSJE__", _SQL_WERSJE_JSON)
+SQL_REKORD_JSON_BEZ_WERSJI = _SQL_REKORD_JSON.replace("__WERSJE__", "null")
+
+
+def _wczytaj_rekord_json(uuid, jezyk):
+    sql = (
+        SQL_REKORD_JSON_BEZ_WERSJI
+        if settings.DSPACE_WERSJE_TYLKO_ADMIN
+        else SQL_REKORD_JSON
+    )
+    w = wiersz(
+        sql, {"uuid": uuid, "limit": LIMIT_W_GRUPIE, "pola": list(POLA_POWIAZANYCH)}
+    )
+    if not w:
+        return None
+    rekord = Rekord(str(w[0]), StanRekordu(w[1]), w[2], w[3], w[4])
+    if rekord.stan != StanRekordu.PUBLICZNY:
+        return rekord
+    md, pliki, relacje, md_powiazanych, kolekcje, okruszki, wersje = orjson.loads(w[5])
+    rekord.metadane = przefiltruj(md or (), rekord=True, jezyk=jezyk)
+    if pliki:
+        for p in pliki:  # embargo: data z JSON-a jako tekst ISO
+            if p[10] is not None:
+                p[10] = datetime.date.fromisoformat(p[10])
+        rekord.pliki = _pliki_z_wierszy(pliki)
+    if relacje:
+        md_wiersze = defaultdict(list)
+        for u, *reszta in md_powiazanych or ():
+            md_wiersze[u].append(reszta)
+        skroty = {
+            u: _skrot(u, md_wiersze[u], jezyk, None, z_opisem=False)
+            for u in sorted({r[1] for r in relacje})
+        }
+        rekord.powiazania = _grupy_powiazan(relacje, skroty)
+    if kolekcje:
+        rekord.kolekcje = _kolekcje_z_wierszy(kolekcje)
+        rekord.okruszki = _okruszki_z_wierszy(okruszki or (), rekord.kolekcje)
+    if wersje:
+        for x in wersje:  # version_date: timestamp bez strefy jako tekst ISO
+            if x[2] is not None:
+                x[2] = datetime.datetime.fromisoformat(x[2])
+        rekord.wersje = _wersje_z_wierszy(wersje)
+    return rekord
+
+
 def wczytaj_rekord(uuid, *, jezyk=None, pelny=True) -> Rekord | None:
-    """Rekord do wyświetlenia. Dla niepublicznego tylko podstawy (bez treści)."""
+    """Rekord do wyświetlenia. Dla niepublicznego tylko podstawy (bez treści).
+
+    ``settings.TURBO_REKORD_SQL``: ``json`` — jedno zapytanie, treść jako JSON;
+    ``wiersze`` — osobne zapytania (ten sam wynik, do porównań).
+    """
+    if pelny and settings.TURBO_REKORD_SQL == "json":
+        return _wczytaj_rekord_json(uuid, jezyk)
     w = wiersz(SQL_PODSTAWY, {"uuid": uuid})
     if not w:
         return None

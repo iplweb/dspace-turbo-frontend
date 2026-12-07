@@ -1,0 +1,11 @@
+{# API zgody (przed innymi skryptami): turboZgoda(fn) wywoła fn po zgodzie — od razu, gdy już jest, albo po kliknięciu „Akceptuję”. Wtyczki ładowane przed tą mogą wrzucić fn do window.turboZgodaKolejka. #}<script>(function(){var cz=[],m=/(?:^|;\s*)turbo_zgoda=(tak|nie)/.exec(document.cookie),stan=m?m[1]:null;
+function uruchom(f){try{f()}catch(e){console.error(e)}}
+window.turboZgoda=function(f){if(stan==="tak")uruchom(f);else cz.push(f);};
+window.turboZgodaStan=function(){return stan;};
+window.turboZgodaUstaw=function(w,dni){stan=w;document.cookie="turbo_zgoda="+w+";path=/;max-age="+(dni*86400)+";samesite=lax"+(location.protocol==="https:"?";secure":"");
+if(w==="tak"){cz.splice(0).forEach(uruchom);}else{document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(/^(_ga|_gid|_gat|_pk_|mtm_|plausible)/.test(n))document.cookie=n+"=;path=/;max-age=0;domain="+location.hostname.replace(/^www\./,".");});}
+document.dispatchEvent(new CustomEvent("turbo:zgoda",{detail:w}));};
+(window.turboZgodaKolejka||[]).forEach(window.turboZgoda);window.turboZgodaKolejka={push:window.turboZgoda};})();</script>
+<style>.zgoda{position:fixed;inset:auto 1rem 1rem 1rem;z-index:1000;max-width:44rem;margin:0 auto;padding:1rem 1.25rem;background:var(--powierzchnia);color:var(--tekst);border:1px solid var(--linia);border-radius:var(--promien);box-shadow:var(--cien)}
+.zgoda p{margin:0 0 .75rem}.zgoda-przyciski{display:flex;gap:.5rem;flex-wrap:wrap}.zgoda button{cursor:pointer;padding:.4rem 1rem;border-radius:var(--promien-przycisku);border:1px solid var(--linia);background:none;color:inherit}
+.zgoda button.zgoda-tak{background:var(--wypelnienie);color:var(--wypelnienie-tekst);border-color:transparent}.zgoda-ustawienia{text-align:center;font-size:.85rem;margin:.5rem 0}</style>

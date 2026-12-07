@@ -2,7 +2,7 @@
 STOS ?= ../dspace-iplweb
 KONTENER_DB ?= dspace-iplweb-db-1
 
-.PHONY: rola test lint uruchom configure web-configure messages fonts appearance-export
+.PHONY: rola test lint uruchom configure web-configure messages fonts pdfjs appearance-export
 
 # Hasło właściciela bazy czytamy z .env stosu w chwili uruchomienia,
 # nie kopiujemy go do repo Turbo.
@@ -39,16 +39,22 @@ web-configure:
 # Tłumaczenia: wyciągnij teksty do locale/*/LC_MESSAGES/django.po, skompiluj .mo
 # (commitujemy oba: obraz Dockera nie potrzebuje gettext) i sprawdź, czy nic
 # nie zostało bez tłumaczenia. Instrukcja: docs/i18n.md.
-MAKEMESSAGES_IGNORE = --ignore=.venv --ignore=staticroot --ignore=tests --ignore=bin --ignore=deploy
+MAKEMESSAGES_IGNORE = --ignore=.venv --ignore=staticroot --ignore=tests --ignore=bin --ignore=deploy --ignore=wtyczki
 messages:
 	uv run python manage.py makemessages --all --no-obsolete --add-location=file $(MAKEMESSAGES_IGNORE)
 	uv run python manage.py compilemessages --ignore=.venv
+	# Wtyczki mają własne locale/ (docs/plugins.md).
+	for w in wtyczki/*/locale; do (cd $$w/.. && uv run python $(CURDIR)/manage.py makemessages --all --no-obsolete --add-location=file && uv run django-admin compilemessages); done
 	uv run pytest -q tests/test_tlumaczenia.py
 
 # Czcionki z ustawień wyglądu do turbo/static/turbo/fonty (gitignored; obraz
 # Dockera robi to sam przy budowaniu).
 fonts:
 	uv run python bin/fonts.py
+
+# pdf.js dla wtyczki podglad_pdf (gitignored, jak czcionki).
+pdfjs:
+	uv run python wtyczki/podglad_pdf/pobierz.py
 
 # Zestawy wyglądu i wektory testowe z silnika dspace-iplweb (TypeScript, tsx).
 # ENGINE: katalog engine/ silnika; APPEARANCE_BUILD: katalog z node_modules/.bin/tsx.

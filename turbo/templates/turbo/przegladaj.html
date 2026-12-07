@@ -1,5 +1,6 @@
-{% extends "turbo/base.html" %}{% load i18n turbo %}
-{% block tytul %}{% blocktranslate with nazwa=indeks.id|etykieta_indeksu %}Browse by {{ nazwa }}{% endblocktranslate %}{% if wartosc %} · {{ wartosc }}{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
+{% extends "turbo/base.html" %}
+{% block tytul %}{% trans nazwa=indeks.id|etykieta_indeksu %}Browse by {{ nazwa }}{% endtrans %}{% if wartosc %} · {{ wartosc }}{% endif %} · {{ nazwa_repozytorium }}{% endblock %}
 {% block tresc %}
+{% set t = tekst_angulara("browse.metadata.", indeks.id, ".breadcrumbs", domyslna="") %}{% with biezaca=t %}{% include "turbo/_okruszki.html" %}{% endwith %}
 {% include czesc %}
 {% endblock %}

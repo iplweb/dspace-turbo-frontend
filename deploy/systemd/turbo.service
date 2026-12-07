@@ -1,0 +1,53 @@
+# DSpace Turbo jako usługa systemd na hoście z klasycznym DSpace'em 10.
+# Instalacja: deploy/README.md. Kod w /opt/turbo/app, ustawienia w
+# /etc/turbo/turbo.env, jedyny zapisywalny katalog: /opt/turbo/media-cache.
+
+[Unit]
+Description=DSpace Turbo (read-only public frontend)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=turbo
+Group=turbo
+WorkingDirectory=/opt/turbo/app
+EnvironmentFile=/etc/turbo/turbo.env
+# gunicorn 27 bez --no-control-socket zakłada ~/.gunicorn, a przy
+# ProtectSystem=strict nie może i nie startuje.
+ExecStart=/opt/turbo/app/.venv/bin/gunicorn turbo_site.wsgi \
+    --workers 3 --bind 127.0.0.1:8100 \
+    --capture-output --access-logfile - --no-control-socket
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+
+# Utwardzenie: Turbo tylko czyta (baza rolą tylko do odczytu, Solr, REST)
+# i pisze jedynie mniejsze warianty banera i logo.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/turbo/media-cache
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+UMask=0027
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target
