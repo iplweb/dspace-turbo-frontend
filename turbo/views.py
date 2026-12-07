@@ -124,7 +124,7 @@ def strona_rekordu(request, identyfikator, typ=None, pelny=False):
     odpowiedz = _strona_rekordu(request, identyfikator, typ=typ, pelny=pelny)
     if formaty:
         patch_vary_headers(odpowiedz, ["Accept"])
-    # Odsłona także przy trafieniu w cache (atrybut przeżywa pickle odpowiedzi).
+    # Odsłona także przy trafieniu w cache (cel zapisany przy stronie, turbo/cache.py).
     cel = getattr(odpowiedz, "turbo_odslona", None)
     if (
         cel

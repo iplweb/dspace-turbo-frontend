@@ -82,8 +82,23 @@ part of the difference is the network, but not an order of magnitude.
 - [x] Signposting (~10 ms from REST on every miss): a separate cache
       keyed by the fingerprint, or building the links ourselves from the
       database. Built from the database (see above).
-- [ ] Redis instead of LocMemCache (now each worker has its own cache, so
-      the first visit hits a cold cache up to 4 times).
+- [x] Redis instead of LocMemCache (now each worker has its own cache, so
+      the first visit hits a cold cache up to 4 times). Done: Redis or
+      memcached (`TURBO_CACHE_URL`), pages stored pre-compressed (Brotli +
+      gzip) as raw bytes, no pickle; a hit 1.7 → 0.7 ms, 2,100 → 4,200 req/s
+      at 8 concurrent (bench/README.md, 2026-12-07).
+- [ ] Page-cache hit: the fingerprint SQL (`odcisk_rekordu`, ~0.4 ms) is now
+      ~55 % of a hit. Options, each changes how fast an edit shows up, so
+      decide first: an in-process memo of the fingerprint for 1–2 s (an edit
+      in DSpace visible up to 2 s later; ~0.4 ms saved on popular pages);
+      or one SQL for fingerprint + theme JSON.
+- [ ] Page-cache hit: theme (`turbo:wyglad:panel`) and system alert
+      (`turbo:komunikat`) are two Django-cache round trips per hit
+      (~0.10–0.13 ms with Redis/memcached). They are already allowed to be
+      30 s stale; an in-process memo for a few seconds would remove both
+      (staleness 30 s → 30 s + memo).
+- [x] A 304 from the page cache counts a view, like Angular counting every
+      display (decided 7.12.2026).
 
 ### Phase 2 measurement (2026-12-05): search and browsing
 

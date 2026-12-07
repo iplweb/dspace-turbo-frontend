@@ -395,12 +395,27 @@ goes stale by itself:
 - HTMX responses (fragments) are cached separately: the `HX-Request` header
   in the key and `Vary: HX-Request`, so the browser and the cache do not
   mistake a fragment for a whole page.
-- Cache backend: **Redis** (shared by the gunicorn workers). `LocMemCache`
-  only in dev, because each worker would have its own copy.
+- Cache backend: **Redis** or **memcached** (shared by the gunicorn
+  workers), spoken to directly (`turbo/magazyn.py`), not through Django's
+  cache, which would pickle every page. Without `TURBO_CACHE_URL` a bounded
+  dict in each process, only in dev, because each worker would have its own
+  copy.
+- Stored form: one byte string per page (`turbo/cache.py`): status, headers
+  (including the view-statistics target), the body compressed with Brotli and
+  with gzip, both done once on a miss. A hit serves `br`, `gzip` or (rare)
+  the gunzipped body according to `Accept-Encoding`. Apart from `br`, hits
+  and misses are byte-for-byte what Django's `GZipMiddleware` made of the
+  uncached page: strong `ETag` uncompressed, weak when compressed, `Vary:
+  Accept-Encoding` from 200 bytes, `304` with the strong `ETag`, bodies under
+  200 bytes or that gzip does not shrink left uncompressed. Responses that
+  set a cookie are not cached. Byte layout and key: `docs/page-cache-format.md`.
 - Diagnostic header `X-Turbo-Cache: hit|miss`.
 - Not cached: redirects to the panel, 404s, responses with a Solr error.
-- Viewevents (chapter 8) are sent **on a cache hit too**: view registration
-  sits in middleware before the cache layer; otherwise statistics would drop.
+- Viewevents (chapter 8) are sent **on a cache hit too**: the view's
+  statistics target is stored with the page, and the item and container
+  views register the view after the cache layer; otherwise statistics would
+  drop. A `304` from the cache layer registers a view too: the browser shows
+  the page from its own cache, and Angular counts every display.
 
 ### HTTP-side cache
 

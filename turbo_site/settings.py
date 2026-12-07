@@ -283,11 +283,28 @@ TURBO_THEME_PICKER = _env("TURBO_THEME_PICKER", "0") == "1"
 # Cache całych stron (turbo/cache.py).
 TURBO_CACHE = _env("TURBO_CACHE", "1") == "1"
 
-if _url_cache := _env("TURBO_CACHE_URL"):
+# Wspólny cache workerów: redis://host:port/n albo memcached://host:port.
+# Strony idą do niego bez pickle (turbo/magazyn.py), drobne wartości
+# (słowniki, komunikat, wygląd) przez cache Django.
+TURBO_CACHE_URL = _env("TURBO_CACHE_URL", "")
+# Jakość Brotli stron zapisywanych w cache (kompresja raz, przy chybieniu).
+# Strona rekordu 64 KB: 8 → 16,0 KB w 0,8 ms (gzip 17,2 KB, też 0,8 ms);
+# 11 → 14,8 KB, ale 36 ms przy każdym chybieniu (bench/README.md).
+TURBO_CACHE_BROTLI = min(_liczba("TURBO_CACHE_BROTLI", 8), 11)
+
+if TURBO_CACHE_URL.startswith("memcached://"):
+    CACHES = {
+        "default": {
+            "BACKEND": "turbo.magazyn.PyMemcacheTrwaly",
+            "LOCATION": TURBO_CACHE_URL.removeprefix("memcached://").split(","),
+            "OPTIONS": {"no_delay": True, "use_pooling": True},
+        }
+    }
+elif TURBO_CACHE_URL:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
-            "LOCATION": _url_cache,
+            "LOCATION": TURBO_CACHE_URL,
         }
     }
 else:

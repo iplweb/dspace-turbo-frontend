@@ -86,7 +86,14 @@ settings in `/etc/turbo/turbo.env`, the only writable directory
    certificate for the parent domain, name the panel `<name>-panel.<parent>`
    instead (see the comments in the file).
 
-Optional: Redis for a cache shared by all workers (`TURBO_CACHE_URL`), the
+Optional: Redis or memcached for a page cache shared by all workers
+(`TURBO_CACHE_URL=redis://127.0.0.1:6379/0` or
+`TURBO_CACHE_URL=memcached://127.0.0.1:11211`; several memcached servers:
+`memcached://a:11211,b:11211`). Pages are stored compressed (an item page
+takes ~33 KB), so a few hundred MB holds tens of thousands of pages; give
+the server an LRU limit (Redis: `maxmemory` + `allkeys-lru`, memcached:
+`-m`). A page over 1 MB compressed is not cached (memcached's item limit).
+Also optional: the
 assetstore mounted read-only for thumbnails (`DSPACE_ASSETSTORE_DIR`, add it
 to the unit as `ReadOnlyPaths=`), the handle server (`docs/handle-server.md`).
 
