@@ -230,6 +230,24 @@ async fn trafienie(
     }
     let formaty = !ctx.formaty_rekordu.is_empty();
 
+    // Odsłona jak w strona_rekordu: GET (także 304 — Angular liczy każde
+    // wyświetlenie, również z pamięci przeglądarki), nie z wyprzedzeniem,
+    // cel zapisany przy stronie. Rejestrowana dopiero, gdy silnik na pewno
+    // odpowiada sam — inaczej Python policzyłby ją drugi raz.
+    let odslona = cel_odslony(wpis.odslona.as_deref(), head, ctx.statystyki, &sec_purpose).map(|cel| {
+        let ip = match xff.filter(|x| stan.konf.ufaj_xff && !x.is_empty()) {
+            Some(x) => x.split(',').next().unwrap_or("").trim().to_string(),
+            None => klient.ip().to_string(),
+        };
+        Odslona {
+            cel: cel.to_string(),
+            typ: "item",
+            ip,
+            agent,
+            referer,
+        }
+    });
+
     // 304: get_conditional_response przed kompresją (mocny ETag, Vary widoku).
     if if_none_match.is_some_and(|inm| django::pasuje_if_none_match(&inm, &etag)) {
         let mut m = Naglowki::default();
@@ -244,6 +262,9 @@ async fn trafienie(
         m.ustaw("Content-Length", "0");
         m.middleware_jezyk(&jezyk);
         m.middleware_security(&ctx.naglowki_bezpieczenstwa);
+        if let Some(o) = odslona {
+            stan.odslony.zarejestruj(o);
+        }
         return Ok(naglowki::odpowiedz(304, &m, Bytes::new(), true));
     }
 
@@ -285,28 +306,33 @@ async fn trafienie(
     }
     m.middleware_security(&ctx.naglowki_bezpieczenstwa);
 
-    // Odsłona jak w strona_rekordu: GET, nie z wyprzedzeniem, cel zapisany przy stronie.
-    if let Some(cel) = &wpis.odslona {
-        if !head && ctx.statystyki && !sec_purpose.contains("prefetch") && !cel.contains(' ') {
-            let ip = match xff.filter(|x| stan.konf.ufaj_xff && !x.is_empty()) {
-                Some(x) => x.split(',').next().unwrap_or("").trim().to_string(),
-                None => klient.ip().to_string(),
-            };
-            stan.odslony.zarejestruj(Odslona {
-                cel: cel.clone(),
-                typ: "item",
-                ip,
-                agent,
-                referer,
-            });
-        }
+    if let Some(o) = odslona {
+        stan.odslony.zarejestruj(o);
     }
     Ok(naglowki::odpowiedz(200, &m, tresc, head))
+}
+
+/// Cel odsłony do zarejestrowania (`strona_rekordu`: GET, 200 albo 304, nie
+/// z wyprzedzeniem); `None` = bez odsłony. Cel ze spacją to kontener
+/// (`uuid typ`), którego strony silnik nie serwuje.
+fn cel_odslony<'a>(cel: Option<&'a str>, head: bool, statystyki: bool, sec_purpose: &str) -> Option<&'a str> {
+    cel.filter(|c| !head && statystyki && !sec_purpose.contains("prefetch") && !c.contains(' '))
 }
 
 #[cfg(test)]
 mod testy {
     use super::*;
+
+    #[test]
+    fn odslony() {
+        // Ta sama decyzja dla 200 i 304 (Python: status_code in (200, 304)).
+        assert_eq!(cel_odslony(Some("u"), false, true, ""), Some("u"));
+        assert_eq!(cel_odslony(Some("u"), true, true, ""), None, "HEAD");
+        assert_eq!(cel_odslony(Some("u"), false, false, ""), None, "statystyki wyłączone");
+        assert_eq!(cel_odslony(Some("u"), false, true, "prefetch;prerender"), None);
+        assert_eq!(cel_odslony(Some("u community"), false, true, ""), None);
+        assert_eq!(cel_odslony(None, false, true, ""), None);
+    }
 
     #[test]
     fn trasy() {

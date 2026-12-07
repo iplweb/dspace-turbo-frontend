@@ -33,9 +33,7 @@ sys.path.insert(0, str(KORZEN))
 POMIJANE = {"date", "server", "connection", "transfer-encoding", "keep-alive"}
 # Znacznik odsłony (signing.dumps z czasem) — inny w każdym renderze.
 # Błędy REST-u (Spring) mają znacznik czasu.
-ZNACZNIK = re.compile(
-    rb'name="turbo-odslona" content="[^"]*"|"timestamp":"[^"]*"'
-)
+ZNACZNIK = re.compile(rb'name="turbo-odslona" content="[^"]*"|"timestamp":"[^"]*"')
 
 
 def django():
@@ -95,8 +93,11 @@ def adresy_z_bazy(ile):
     )
     sygnaly = []
     for u in sp:
-        sygnaly += [f"/signposting/links/{u}", f"/signposting/linksets/{u}",
-                    f"/signposting/linksets/{u}/json"]
+        sygnaly += [
+            f"/signposting/links/{u}",
+            f"/signposting/linksets/{u}",
+            f"/signposting/linksets/{u}/json",
+        ]
     sygnaly += [
         f"/signposting/linksets/{sp[0].upper()}/json",
         f"/signposting/describedby/{sp[0]}",
@@ -106,8 +107,15 @@ def adresy_z_bazy(ile):
         "/signposting",
         "/signposting/nieznane",
     ]
-    reszta = ["/home", "/robots.txt", "/search?query=test", "/items/version/1",
-              "/__turbo__/zdrowie", "/nie-ma-takiej-strony", "/static/turbo/nie-ma.css"]
+    reszta = [
+        "/home",
+        "/robots.txt",
+        "/search?query=test",
+        "/items/version/1",
+        "/__turbo__/zdrowie",
+        "/nie-ma-takiej-strony",
+        "/static/turbo/nie-ma.css",
+    ]
     return strony, sygnaly, reszta
 
 
@@ -126,7 +134,11 @@ def kombinacje_stron(pelne):
         ("head-identity", {}, "HEAD"),
         ("htmx", {**br, "HX-Request": "true"}, "GET"),
         ("prefetch", {**br, "Sec-Purpose": "prefetch;prerender"}, "GET"),
-        ("referer-ua", {**br, "Referer": "https://example.org/x", "User-Agent": "Robot/1.0"}, "GET"),
+        (
+            "referer-ua",
+            {**br, "Referer": "https://example.org/x", "User-Agent": "Robot/1.0"},
+            "GET",
+        ),
         ("gzip-q0", {"Accept-Encoding": "gzip;q=0, deflate"}, "GET"),
         ("de-accept", {**br, "Accept-Language": "de-DE,de;q=0.9"}, "GET"),
         ("zly-host", {**br, "Host": "zly.example.org"}, "GET"),
@@ -147,8 +159,11 @@ def kombinacje_signpostingu():
         ("origin", {"Origin": "https://example.org"}, "GET"),
         ("head", {}, "HEAD"),
         ("post", {}, "POST"),
-        ("options-cors", {"Origin": "https://example.org",
-                          "Access-Control-Request-Method": "GET"}, "OPTIONS"),
+        (
+            "options-cors",
+            {"Origin": "https://example.org", "Access-Control-Request-Method": "GET"},
+            "OPTIONS",
+        ),
         ("pl", {"Accept-Language": "pl"}, "GET"),
     ]
 
@@ -193,12 +208,17 @@ def porownaj(nazwa, a, b, roznice, sygnal=False):
     # To samo przy stronach kompresowanych w locie (404, chybienie: inny znacznik
     # odsłony w treści) — porównujemy wtedy treść po rozpakowaniu.
     bez = a.headers.get("content-encoding") == "gzip" or (
-        a.headers.get("content-encoding") == "br" and a.headers.get("x-turbo-cache") != "hit"
+        a.headers.get("content-encoding") == "br"
+        and a.headers.get("x-turbo-cache") != "hit"
     )
     na, nb = naglowki(a, bez), naglowki(b, bez)
     for k in sorted(set(na) | set(nb)):
         if na.get(k) != nb.get(k):
-            if (k, a.status_code, *[tuple(x) if x else None for x in (na.get(k), nb.get(k))]) in ZNANE:
+            if (
+                k,
+                a.status_code,
+                *[tuple(x) if x else None for x in (na.get(k), nb.get(k))],
+            ) in ZNANE:
                 znane[k] += 1
                 continue
             r.append(f"{k}: {na.get(k)} vs {nb.get(k)}")
@@ -214,11 +234,16 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--silnik", default="http://127.0.0.1:8350")
     p.add_argument("--python", default="http://127.0.0.1:8352")
-    p.add_argument("--rest", default=os.environ.get("REST_PRAWDZIWY", "http://localhost:8088/server"))
+    p.add_argument(
+        "--rest",
+        default=os.environ.get("REST_PRAWDZIWY", "http://localhost:8088/server"),
+    )
     p.add_argument("--atrapa-silnik", default="http://127.0.0.1:8363")
     p.add_argument("--atrapa-python", default="http://127.0.0.1:8362")
     p.add_argument("--rekordy", type=int, default=12)
-    p.add_argument("--oproznij", default="", help="polecenie czyszczące cache (chybienia)")
+    p.add_argument(
+        "--oproznij", default="", help="polecenie czyszczące cache (chybienia)"
+    )
     p.add_argument("--szybko", action="store_true", help="mniej kombinacji")
     a = p.parse_args()
 
@@ -234,8 +259,13 @@ def main():
         # Turbo sam najpierw (HEAD zapisuje stronę w cache bez odsłony),
         # potem silnik i Turbo — oba trafiają w ten sam wpis.
         if rozgrzej:
-            zadanie(klient, a.python, "HEAD", adres, {k: v for k, v in h.items()
-                                                       if k not in ("User-Agent",)})
+            zadanie(
+                klient,
+                a.python,
+                "HEAD",
+                adres,
+                {k: v for k, v in h.items() if k not in ("User-Agent",)},
+            )
         s = zadanie(klient, a.silnik, metoda, adres, h)
         t = zadanie(klient, a.python, metoda, adres, h)
         liczniki["porównania"] += 1
@@ -253,8 +283,12 @@ def main():
             s, _ = para(f"{metoda} {adres} [{nazwa}]", metoda, adres, h)
             if nazwa in ("br", "identity") and s.headers.get("etag"):
                 etag = s.headers["etag"]
-                for wariant, inm in (("inm", etag), ("inm-slaby", "W/" + etag.removeprefix("W/")),
-                                     ("inm-inny", '"inny"'), ("inm-gwiazdka", "*")):
+                for wariant, inm in (
+                    ("inm", etag),
+                    ("inm-slaby", "W/" + etag.removeprefix("W/")),
+                    ("inm-inny", '"inny"'),
+                    ("inm-gwiazdka", "*"),
+                ):
                     nr += 1
                     h2 = {**h, "User-Agent": f"parytet/{nr}", "If-None-Match": inm}
                     para(f"{metoda} {adres} [{nazwa}+{wariant}]", metoda, adres, h2)
@@ -276,8 +310,14 @@ def main():
     trzy = collections.Counter()
     for adres in sygnaly:
         for nazwa, h, metoda in kombinacje_signpostingu():
-            s, t = para(f"{metoda} {adres} [{nazwa}]", metoda, adres, h, sygnal=True,
-                        rozgrzej=False)
+            s, t = para(
+                f"{metoda} {adres} [{nazwa}]",
+                metoda,
+                adres,
+                h,
+                sygnal=True,
+                rozgrzej=False,
+            )
             r = zadanie(klient, a.rest, metoda, adres, h)
             trzy["porównania z REST"] += 1
             rr = []
@@ -286,20 +326,30 @@ def main():
             elif s.status_code < 300:
                 if ZNACZNIK.sub(b"", tresc(r)) != ZNACZNIK.sub(b"", tresc(s)):
                     rr.append("treść inna niż w REST")
-                ct = lambda o: (o.headers.get("content-type") or "").replace(" ", "").lower()
+                ct = lambda o: (
+                    (o.headers.get("content-type") or "").replace(" ", "").lower()
+                )
                 if ct(r) != ct(s):
                     rr.append(f"Content-Type silnik {ct(s)}, REST {ct(r)}")
-                for k in ("access-control-allow-origin", "access-control-allow-methods",
-                          "cache-control"):
+                for k in (
+                    "access-control-allow-origin",
+                    "access-control-allow-methods",
+                    "cache-control",
+                ):
                     if r.headers.get(k) != s.headers.get(k):
-                        rr.append(f"{k}: silnik {s.headers.get(k)}, REST {r.headers.get(k)}")
+                        rr.append(
+                            f"{k}: silnik {s.headers.get(k)}, REST {r.headers.get(k)}"
+                        )
             if rr:
                 roznice.append((f"REST {metoda} {adres} [{nazwa}]", rr))
 
     # 4. Reszta: zwykłe przekazanie do Turbo.
     for adres in reszta:
-        for nazwa, h, metoda in (("br", {"Accept-Encoding": "br"}, "GET"),
-                                 ("head", {}, "HEAD"), ("post", {}, "POST")):
+        for nazwa, h, metoda in (
+            ("br", {"Accept-Encoding": "br"}, "GET"),
+            ("head", {}, "HEAD"),
+            ("post", {}, "POST"),
+        ):
             zadanie(klient, a.python, metoda, adres, h)  # cache stron (home, search)
             s = zadanie(klient, a.silnik, metoda, adres, h)
             t = zadanie(klient, a.python, metoda, adres, h)
@@ -311,18 +361,28 @@ def main():
     od = {}
     for strona, atrapa in (("silnik", a.atrapa_silnik), ("python", a.atrapa_python)):
         od[strona] = collections.Counter(
-            json.dumps(o, sort_keys=True) for o in klient.get(atrapa + "/__odslony").json()
+            json.dumps(o, sort_keys=True)
+            for o in klient.get(atrapa + "/__odslony").json()
         )
     if od["silnik"] != od["python"]:
-        roznice.append(("odsłony", [
-            f"tylko silnik: {list((od['silnik'] - od['python']).elements())[:5]}",
-            f"tylko Turbo: {list((od['python'] - od['silnik']).elements())[:5]}",
-        ]))
+        roznice.append(
+            (
+                "odsłony",
+                [
+                    f"tylko silnik: {list((od['silnik'] - od['python']).elements())[:5]}",
+                    f"tylko Turbo: {list((od['python'] - od['silnik']).elements())[:5]}",
+                ],
+            )
+        )
 
-    print(f"adresy: {len(strony)} stron rekordów, {len(sygnaly)} Signposting, {len(reszta)} inne")
+    print(
+        f"adresy: {len(strony)} stron rekordów, {len(sygnaly)} Signposting, {len(reszta)} inne"
+    )
     for k, v in {**liczniki, **trzy}.items():
         print(f"{k}: {v}")
-    print(f"odsłony: silnik {sum(od['silnik'].values())}, Turbo {sum(od['python'].values())}")
+    print(
+        f"odsłony: silnik {sum(od['silnik'].values())}, Turbo {sum(od['python'].values())}"
+    )
     for k, v in znane.items():
         print(f"znana różnica {k} (304 bez Content-Length w silniku): {v}")
     print(f"różnice: {len(roznice)}")

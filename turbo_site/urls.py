@@ -7,6 +7,7 @@ from turbo import (
     branding,
     jezyk,
     obrazy,
+    silnik,
     views,
     views_aktualnosci,
     views_info,
@@ -14,7 +15,6 @@ from turbo import (
     views_signposting,
     views_statystyki,
     views_szukaj,
-    silnik,
     views_wyglad,
     wtyczki,
 )

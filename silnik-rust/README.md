@@ -30,7 +30,7 @@ nagłówek, brak kontekstu, błąd Redisa, cokolwiek spoza listy niżej), oddaje
 | ETag/304 (`If-None-Match`, słaby/mocny, `*`) | `get_conditional_response` | `django::testy::etagi`, parytet (`inm*`) |
 | Nagłówki middleware: Content-Length, Vary, Content-Language, Security | Common/Jezyk/GZip/SecurityMiddleware | parytet (porównanie wszystkich nagłówków) |
 | `ALLOWED_HOSTS` (zły Host → Python, który odpowie 400) | `HttpRequest.get_host` | `django::testy::hosty`, parytet (`zly-host`) |
-| Odsłony (viewevents, XSRF, kolejka 500, 2 wysyłające; bez HEAD, 304, prefetch) | `rest.zarejestruj_odslone`, `strona_rekordu` | parytet: atrapy REST-u zapisują odsłony obu stron i porównują (cel, IP, agent, referer) |
+| Odsłony (viewevents, XSRF, kolejka 500, 2 wysyłające; także przy 304, bez HEAD i prefetch) | `rest.zarejestruj_odslone`, `strona_rekordu` | `strona::testy::odslony`, parytet: atrapy REST-u zapisują odsłony obu stron i porównują (cel, IP, agent, referer) |
 | Signposting z bazy (`links`, `linksets`, `linksets/json`) | `turbo/signposting.py`, `views_signposting.py` | parytet trójstronny: silnik vs Turbo vs REST DSpace'a |
 | Reguły Signpostingu: metoda, `Origin`, `Accept` (`MediaType` Django), plik w kilku pakietach, tryb | `views_signposting.py` | `django::testy::accept`, parytet (12 kombinacji × 31 adresów) |
 | Przekazanie reszty `/signposting/*` do REST-u (nagłówki, sklejone `Vary`, gzip strumienia) | `views_signposting.do_rest` | parytet trójstronny |

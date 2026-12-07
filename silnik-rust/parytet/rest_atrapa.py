@@ -64,11 +64,15 @@ class Atrapa(BaseHTTPRequestHandler):
                     }
                 )
             return self._odpowiedz(201)
-        polaczenie = http.client.HTTPConnection(REST.hostname, REST.port or 80, timeout=10)
+        polaczenie = http.client.HTTPConnection(
+            REST.hostname, REST.port or 80, timeout=10
+        )
         naglowki = {k: v for k, v in self.headers.items() if k.lower() not in POMIJANE}
         naglowki["Host"] = REST.netloc
         try:
-            polaczenie.request(self.command, self.path, body=tresc or None, headers=naglowki)
+            polaczenie.request(
+                self.command, self.path, body=tresc or None, headers=naglowki
+            )
             odp = polaczenie.getresponse()
             dane = odp.read()
         except OSError as blad:
