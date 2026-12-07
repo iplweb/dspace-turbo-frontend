@@ -130,3 +130,53 @@ i przekazują resztę do prawdziwego REST-u.
 
 `silnik-rust/pomiar/pomiar.sh [ab|robot]` — każdy pomiar pod wspólną
 blokadą, na cichej maszynie (`pomiar/ab.sh`). Wyniki w `pomiar/wyniki/`.
+
+## Wyniki (bequiet, 32 rdzenie, 2026-12-07)
+
+Każdy przebieg sam na maszynie (wspólna blokada, load < nproc/4; load
+w czasie pomiarów 1–5, bo w tle szło przywracanie bazy innej sesji).
+Python = gunicorn `-w 32` sync, silnik z pulą bazy 4. ab: 5000 żądań,
+`Accept-Encoding: br, gzip`, bez keep-alive. „błędy” = non-2xx, connect,
+receive, wyjątki; Signposting ma różną długość każdej odpowiedzi (gzip
+Django z losowym dopełnieniem), ab liczy to jako „Failed: Length” — to nie błąd.
+Pełne dane: `pomiar/wyniki/ab.tsv`, `robot.tsv`, `rss.tsv`.
+
+| ab, req/s (p50 / p95 ms) | c=1 | c=8 | c=32 |
+|---|---|---|---|
+| trafienie Redis — Python | 634 (1,56 / 1,96) | 3939 (2,02 / 2,34) | 8382 (3,67 / 5,29) |
+| trafienie Redis — silnik | 7636 (0,11 / 0,19) | 33177 (0,22 / 0,34) | 35636 (0,87 / 1,05) |
+| trafienie memcached — Python | 645 (1,54 / 1,92) | 4168 (1,91 / 2,23) | 9737 (3,13 / 4,56) |
+| trafienie memcached — silnik | 8189 (0,11 / 0,17) | 35405 (0,21 / 0,31) | 35779 (0,86 / 1,11) |
+| Signposting linkset JSON — Python | 319 (3,14 / 3,75) | 2077 (3,76 / 4,80) | 4467 (6,65 / 10,61) |
+| Signposting linkset JSON — silnik | 2499 (0,37 / 0,54) | 9845 (0,79 / 1,01) | 10587 (2,92 / 3,70) |
+| chybienie przez silnik → Python | 510 (1,98 / 2,33) | 3349 (2,37 / 2,73) | 6586 (4,70 / 6,42) |
+
+Chybienie: pusty Redis (db 1) dla silnika, więc każde żądanie idzie do
+Pythona; koszt silnika na chybieniu ≈ 0,4 ms (odcisk z bazy + GET z Redisa
++ proxy). Przy c=32 z keep-alive (`ab -k`, 20 000 żądań) silnik daje
+~78 700 req/s na trafieniach (bez keep-alive ~33 700).
+
+RSS: silnik 14–21 MB; Python 32 workery 2,5 GB (ab) / 3,3–3,4 GB (robot).
+
+„Jak robot” (`robot.py`, 487 rekordów, 5 przebiegów z opróżnianiem Redisa
+= same chybienia; „ciepły” = 3 przebiegi bez opróżniania = same trafienia),
+wiersze „razem”: req/s (p50 / p95 ms):
+
+| | c=1 | c=8 | c=32 |
+|---|---|---|---|
+| zimny — Python | 76,8 (11,50 / 100,61) | 415,8 (16,89 / 152,39) | 666,7 (38,35 / 189,59) |
+| zimny — silnik + Python | 75,9 (11,55 / 104,76) | 463,5 (14,71 / 153,03) | 522,5 (20,35 / 310,08) |
+| ciepły — Python | 437,6 (2,29 / 3,23) | 1237,5 (6,17 / 10,29) | 1480,9 (20,08 / 35,44) |
+| ciepły — silnik + Python | 1611,4 (0,58 / 1,01) | 1723,1 (2,93 / 7,47) | 834,2 (26,57 / 145,69) |
+
+Robot to jeden proces Pythona (httpx) i przy ~1700 req/s mierzy już
+siebie, nie serwer. Otwarte: ciepły silnik przy c=32 jest wolniejszy niż
+przy c=8 (p95 146 ms, powtórzone: 925 req/s); pula bazy 16 zamiast 4 tego
+nie zmienia, a ab na tym samym silniku przy c=32 daje 35 tys. req/s —
+podejrzenie: kolejka odsłon (każde trafienie GET = viewevent do
+jednowątkowej atrapy REST-u) albo zachowanie keep-alive klienta httpx.
+Zimny c=32 silnik + Python słabiej niż sam Python — renderowanie dominuje,
+a przy chybieniu Python za silnikiem robi to samo co sam, plus proxy.
+
+Budowanie: czysty `cargo build --release -j 8` 16,7 s (czas ścienny),
+binarka 9,95 MB (strip, LTO thin).
