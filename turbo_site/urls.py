@@ -14,6 +14,7 @@ from turbo import (
     views_signposting,
     views_statystyki,
     views_szukaj,
+    silnik,
     views_wyglad,
     wtyczki,
 )
@@ -62,6 +63,8 @@ urlpatterns = [
     path("home", views.glowna, name="home"),
     path("robots.txt", views.robots),
     path("__turbo__/zdrowie", views.zdrowie, name="zdrowie"),
+    # Przepis klucza cache dla silnika przed Turbo (turbo/silnik.py, silnik-go/, silnik-rust/).
+    path("__turbo__/silnik/przepis", silnik.widok_przepisu),
     path("__turbo__/jezyk", jezyk.ustaw_jezyk, name="jezyk"),
     path("__turbo__/tryb", views_wyglad.tryb, name="tryb"),
     path("__turbo__/odslona", views.odslona, name="odslona"),
