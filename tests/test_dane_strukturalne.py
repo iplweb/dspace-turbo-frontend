@@ -177,3 +177,19 @@ def test_strona_rekordu(monkeypatch):
         assert (
             "ld+json" not in klient.get(f"/items/{uuid}", follow=True).content.decode()
         )
+
+
+@pytest.mark.parametrize(
+    "csl, oczekiwana",
+    [
+        (None, None),
+        ({}, None),
+        ({"raw": "wiosna 2019"}, None),
+        ({"literal": "ok. 1900"}, None),
+        ({"date-parts": [[2019]]}, "2019"),
+        ({"date-parts": [[2019, 3, 7]]}, "2019-03-07"),
+    ],
+)
+def test_data_bez_czesci_pominieta(csl, oczekiwana):
+    # Wcześniej {"raw": …} z cytowań dawało KeyError i 500 na stronie rekordu.
+    assert J._data(csl) == oczekiwana
