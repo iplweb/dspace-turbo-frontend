@@ -1,0 +1,12 @@
+silnik-rust+python-32w	razem	1	2435	11.55	13.90	104.76	315.09	75.9	32.10	200:2435	miss:2435	0
+silnik-rust+python-32w	razem	8	2435	14.71	17.32	153.03	176.11	463.5	5.25	200:2435	miss:2435	0
+silnik-rust+python-32w	razem	32	2435	20.35	188.49	310.08	473.09	522.5	4.66	200:2435	miss:2435	0
+silnik-rust+python-32w-cieply	razem	1	1461	0.58	0.80	1.01	24.11	1611.4	0.91	200:1461	hit:1461	0
+silnik-rust+python-32w-cieply	razem	8	1461	2.93	4.43	7.47	285.13	1723.1	0.85	200:1461	hit:1461	0
+silnik-rust+python-32w-cieply	razem	32	1461	26.57	99.93	145.69	244.61	834.2	1.75	200:1461	hit:1461	0
+python-szybszy-cache-32w	razem	1	2435	11.50	13.36	100.61	297.79	76.8	31.71	200:2435	miss:2435	0
+python-szybszy-cache-32w	razem	8	2435	16.89	21.04	152.39	174.75	415.8	5.86	200:2435	miss:2435	0
+python-szybszy-cache-32w	razem	32	2435	38.35	173.16	189.59	213.05	666.7	3.65	200:2435	miss:2435	0
+python-szybszy-cache-32w-cieply	razem	1	1461	2.29	2.88	3.23	21.11	437.6	3.34	200:1461	hit:1461	0
+python-szybszy-cache-32w-cieply	razem	8	1461	6.17	8.49	10.29	28.83	1237.5	1.18	200:1461	hit:1461	0
+python-szybszy-cache-32w-cieply	razem	32	1461	20.08	30.15	35.44	42.52	1480.9	0.99	200:1461	hit:1461	0

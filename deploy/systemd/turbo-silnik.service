@@ -1,0 +1,51 @@
+# Silnik Turbo (silnik-rust/) przed gunicornem: trafienia w cache stron
+# rekordów i Signposting obsługuje sam, resztę przekazuje do Turbo.
+# Instalacja: deploy/README.md ("Rust engine in front of gunicorn").
+# Binarka w /opt/turbo/silnik/turbo-silnik (deploy/wdroz-silnik.sh),
+# ustawienia bazy, REST-u i cache z tego samego /etc/turbo/turbo.env.
+
+[Unit]
+Description=DSpace Turbo engine (Rust, in front of gunicorn)
+After=network-online.target postgresql.service turbo.service
+Wants=network-online.target turbo.service
+
+[Service]
+Type=simple
+# Bez własnych plików: tylko gniazda (baza, cache, gunicorn, REST).
+DynamicUser=true
+EnvironmentFile=/etc/turbo/turbo.env
+Environment=TURBO_SILNIK_ADRES=127.0.0.1:8350
+Environment=TURBO_SILNIK_PYTHON=http://127.0.0.1:8100
+# nginx nadpisuje X-Forwarded-For adresem klienta, więc można mu ufać.
+Environment=TURBO_SILNIK_UFAJ_XFF=1
+Environment=TURBO_SILNIK_POLACZENIA=4
+ExecStart=/opt/turbo/silnik/turbo-silnik
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+UMask=0077
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

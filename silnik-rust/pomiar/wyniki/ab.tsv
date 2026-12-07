@@ -1,0 +1,22 @@
+etykieta	url	c	n	req_s	p50_ms	p95_ms	p99_ms	bajty	bledy	uwagi
+python-32w-trafienie-redis	http://127.0.0.1:8352/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	1	5000	633.72	1.561	1.956	2.130	18692	0	load=4.35 czekano_s=11 dlugosc_rozna=0
+python-32w-trafienie-redis	http://127.0.0.1:8352/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	8	5000	3938.60	2.023	2.342	2.579	18692	0	load=4.86 czekano_s=2 dlugosc_rozna=0
+python-32w-trafienie-redis	http://127.0.0.1:8352/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	32	5000	8381.68	3.673	5.292	6.125	18692	0	load=3.21 czekano_s=0 dlugosc_rozna=0
+python-32w-signposting	http://127.0.0.1:8352/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json	1	5000	318.97	3.142	3.751	4.315	409	0	load=3.30 czekano_s=17 dlugosc_rozna=4957
+python-32w-signposting	http://127.0.0.1:8352/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json	8	5000	2077.03	3.759	4.796	5.503	372	0	load=2.68 czekano_s=3 dlugosc_rozna=4954
+python-32w-signposting	http://127.0.0.1:8352/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json	32	5000	4467.37	6.649	10.606	13.665	369	0	load=2.20 czekano_s=1 dlugosc_rozna=4945
+silnik+python-32w-trafienie-redis	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	1	5000	7635.50	0.113	0.186	0.262	18692	0	load=3.34 czekano_s=1 dlugosc_rozna=0
+silnik+python-32w-trafienie-redis	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	8	5000	33177.18	0.219	0.340	0.436	18692	0	load=2.08 czekano_s=0 dlugosc_rozna=0
+silnik+python-32w-trafienie-redis	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	32	5000	35636.39	0.869	1.048	1.295	18692	0	load=1.51 czekano_s=0 dlugosc_rozna=0
+silnik+python-32w-signposting	http://127.0.0.1:8350/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json	1	5000	2499.37	0.371	0.543	0.695	326	0	load=1.89 czekano_s=2 dlugosc_rozna=4950
+silnik+python-32w-signposting	http://127.0.0.1:8350/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json	8	5000	9845.02	0.787	1.013	1.134	344	0	load=1.75 czekano_s=0 dlugosc_rozna=4957
+silnik+python-32w-signposting	http://127.0.0.1:8350/signposting/linksets/0157eef4-2dc8-4ddd-8124-94cdabc15f6e/json	32	5000	10586.90	2.923	3.698	4.098	343	0	load=2.11 czekano_s=1 dlugosc_rozna=4951
+silnik+python-32w-chybienie-proxy	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	1	5000	510.27	1.981	2.330	2.601	18692	0	load=2.25 czekano_s=12 dlugosc_rozna=0
+silnik+python-32w-chybienie-proxy	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	8	5000	3349.23	2.370	2.733	2.971	18692	0	load=2.03 czekano_s=1 dlugosc_rozna=0
+silnik+python-32w-chybienie-proxy	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	32	5000	6586.44	4.701	6.424	7.422	18692	0	load=2.47 czekano_s=1 dlugosc_rozna=0
+python-32w-trafienie-memcached	http://127.0.0.1:8352/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	1	5000	645.36	1.538	1.920	2.075	18683	0	load=1.06 czekano_s=10 dlugosc_rozna=0
+python-32w-trafienie-memcached	http://127.0.0.1:8352/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	8	5000	4168.06	1.907	2.228	2.447	18683	0	load=1.48 czekano_s=2 dlugosc_rozna=0
+python-32w-trafienie-memcached	http://127.0.0.1:8352/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	32	5000	9737.06	3.130	4.555	5.384	18683	0	load=1.35 czekano_s=0 dlugosc_rozna=0
+silnik+python-32w-trafienie-memcached	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	1	5000	8189.38	0.107	0.172	0.244	18683	0	load=1.50 czekano_s=1 dlugosc_rozna=0
+silnik+python-32w-trafienie-memcached	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	8	5000	35404.50	0.207	0.309	0.379	18683	0	load=1.31 czekano_s=0 dlugosc_rozna=0
+silnik+python-32w-trafienie-memcached	http://127.0.0.1:8350/entities/publication/0157eef4-2dc8-4ddd-8124-94cdabc15f6e	32	5000	35778.94	0.859	1.114	1.265	18683	0	load=1.17 czekano_s=0 dlugosc_rozna=0

@@ -21,38 +21,112 @@ concurrent clients. dspace-angular is measured with a browser User-Agent (its
 default server-side render cache, `cache.serverSide.botCache`, serves only
 bots; `anonymousCache` is off by default) and separately with a Googlebot
 User-Agent (bot cache). dspace-turbo-frontend is measured with its page cache
-(the default) and with `TURBO_CACHE=0`. dspace-angular renders search and
-browse pages in the browser only (the server sends an empty 1 KB shell), so
-those are compared in the browser test only.
+(the default; without `TURBO_CACHE_URL` each worker keeps its own copy in
+memory), with the cache in memcached shared by all workers
+(`TURBO_CACHE_URL=memcached://…`, the production setting), with
+`TURBO_CACHE=0`, and with 4 and 32 gunicorn workers. dspace-angular renders
+search and browse pages in the browser only (the server sends an empty 1 KB
+shell), so those are compared in the browser test only.
 
-## Results (6 December 2026)
+**Like a crawler** (`robot.py`): every public item once, in random order,
+with an empty page cache (memcached flushed before the run), Googlebot
+User-Agent, `Accept-Encoding: br, gzip`. Crawlers (search engines, AI
+bots, aggregators) visit thousands of different items once each, so almost
+every request misses the cache. The item list comes from the bench database
+(48,700 canonical item URLs); dspace-angular was given a random sample of
+2,000 of them, because the full list would take about three hours.
+
+## Results (7 December 2026, commit 08307d2)
+
+Measured on the same stack and data as on 6 December (the numbers from then
+are in brackets). Since then dspace-turbo-frontend gained Jinja2 templates, a
+page cache that stores ready compressed bytes, prepared statements, the item
+page in one SQL query returning JSON, Signposting from the database, and
+appearance themes, layouts and plugins. Load (1-minute average, 32 threads)
+at the start of the runs: 1.2–6.4 (`results/loads.txt`).
 
 ### Time to content in a browser (median of 5, cold browser cache)
 
 | Page | turbo | angular | turbo requests / KB | angular requests / KB |
 |---|---:|---:|---:|---:|
-| Home page | **27 ms** | 443 ms | 42 / 94 | 56 / 1,426 |
-| Item page | **23 ms** | 436 ms | 4 / 62 | 57 / 1,278 |
-| Person (190 publications) | **24 ms** | 392 ms | 2 / 57 | 86 / 1,204 |
-| Search "dengue" (11,300 hits) | **26 ms** | 1144 ms | 2 / 56 | 85 / 1,227 |
-| Search, all items, page 40 | **24 ms** | 992 ms | 8 / 59 | 86 / 1,420 |
-| Search, subject facet (800 hits) | **27 ms** | 1001 ms | 22 / 64 | 84 / 1,359 |
-| Browse by title, page 50 | **22 ms** | 938 ms | 2 / 56 | 55 / 1,167 |
-| Browse by author, page 20 | **23 ms** | 919 ms | 2 / 55 | 54 / 1,267 |
+| Home page | **43 ms** (27) | 396 ms (443) | 13 / 74 | 56 / 1,348 |
+| Item page | **47 ms** (23) | 399 ms (436) | 4 / 73 | 58 / 1,169 |
+| Person (190 publications) | **43 ms** (24) | 476 ms (392) | 2 / 68 | 86 / 1,349 |
+| Search "dengue" (11,300 hits) | **52 ms** (26) | 1042 ms (1144) | 2 / 70 | 85 / 1,392 |
+| Search, all items, page 40 | **52 ms** (24) | 924 ms (992) | 8 / 73 | 86 / 1,214 |
+| Search, subject facet (800 hits) | **56 ms** (27) | 955 ms (1001) | 22 / 76 | 84 / 1,408 |
+| Browse by title, page 50 | **47 ms** (22) | 914 ms (938) | 2 / 67 | 55 / 1,124 |
+| Browse by author, page 20 | **43 ms** (23) | 941 ms (919) | 2 / 67 | 54 / 1,291 |
 
 Second run on warm servers (each gunicorn worker had served the pages once).
 Raw data: `results/browser.json`.
 
+**Turbo is slower in the browser than on 6 December (43–56 ms instead of
+22–27 ms).** The server is not the cause: the HTML arrives 2–3 ms after
+navigation starts (cache hit). Most of the difference is the test
+environment: commit 6f33197, the code measured on 6 December, started on the
+same database and loaded by the same Playwright Chromium (159) today, shows
+the content after 35–36 ms (person and item page, median of 6). The rest,
+about 7 ms, is the heavier page: the appearance theme's CSS is inlined
+(47 KB) and the HTML of the person page grew from 17 KB to 70 KB
+uncompressed (18 KB compressed), so the browser spends longer on parsing and
+style before the first paint (DOMContentLoaded ~34 ms instead of ~30 ms).
+
 ### Server throughput (ApacheBench, requests/s, median latency)
+
+dspace-turbo-frontend: 5,000 requests per run after a warm-up of 2,000
+requests at 32 clients per URL (so every worker has the page), two runs,
+the mean is shown (both runs are in the TSV files; they differ by up to 10 %).
+dspace-angular: 400 requests per run, as on 6 December (at 4–8 requests/s a
+5,000-request run would take 20 minutes per URL).
 
 | Frontend | Home c=1 | Home c=8 | Item c=1 | Item c=8 | Person c=1 | Person c=8 | Search c=1 | Search c=8 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| turbo (page cache) | 2,449/s · 0 ms | 9,575/s · 1 ms | 688/s · 1 ms | 2,444/s · 3 ms | 662/s · 1 ms | 2,051/s · 4 ms | 2,537/s · 0 ms | 11,197/s · 1 ms |
-| turbo, TURBO_CACHE=0 | 228/s · 4 ms | 860/s · 9 ms | 85/s · 11 ms | 294/s · 27 ms | 45/s · 21 ms | 164/s · 47 ms | 204/s · 5 ms | 760/s · 10 ms |
-| angular SSR (browser UA) | 4/s · 235 ms | 8/s · 799 ms | 4/s · 261 ms | 7/s · 1217 ms | 4/s · 253 ms | 7/s · 1194 ms | n/a (rendered in browser) | n/a (rendered in browser) |
-| angular SSR bot cache (Googlebot UA) | 133/s · 7 ms | 675/s · 11 ms | 133/s · 7 ms | 739/s · 10 ms | 130/s · 7 ms | 687/s · 11 ms | n/a (rendered in browser) | n/a (rendered in browser) |
+| turbo, page cache per worker (4 workers) | 2,384/s · 0 ms | 10,310/s · 1 ms | 1,830/s · 1 ms | 8,450/s · 1 ms | 1,823/s · 1 ms | 8,148/s · 1 ms | 4,036/s · 0 ms | 17,455/s · 0 ms |
+| *6 December* | *2,449/s* | *9,575/s* | *688/s* | *2,444/s* | *662/s* | *2,051/s* | *2,537/s* | *11,197/s* |
+| turbo, page cache in memcached (4 workers) | 1,707/s · 1 ms | 6,663/s · 1 ms | 1,438/s · 1 ms | 6,074/s · 1 ms | 1,467/s · 1 ms | 6,176/s · 1 ms | 2,282/s · 0 ms | 8,822/s · 1 ms |
+| turbo, page cache per worker, 32 workers | 1,458/s · 1 ms | 9,789/s · 1 ms | 1,163/s · 1 ms | 8,536/s · 1 ms | 1,137/s · 1 ms | 8,525/s · 1 ms | 2,226/s · 0 ms | 16,473/s · 0 ms |
+| turbo, memcached, 32 workers | 1,019/s · 1 ms | 7,052/s · 1 ms | 887/s · 1 ms | 6,386/s · 1 ms | 888/s · 1 ms | 6,498/s · 1 ms | 1,381/s · 1 ms | 9,481/s · 1 ms |
+| turbo, TURBO_CACHE=0 (4 workers) | 165/s · 6 ms | 607/s · 13 ms | 325/s · 3 ms | 1,209/s · 7 ms | 259/s · 4 ms | 964/s · 8 ms | 139/s · 7 ms | 504/s · 16 ms |
+| *6 December* | *228/s* | *860/s* | *85/s* | *294/s* | *45/s* | *164/s* | *204/s* | *760/s* |
+| angular SSR (browser UA) | 4/s · 221 ms | 9/s · 904 ms | 4/s · 245 ms | 7/s · 1052 ms | 4/s · 238 ms | 7/s · 1073 ms | n/a (rendered in browser) | n/a (rendered in browser) |
+| angular SSR bot cache (Googlebot UA) | 139/s · 7 ms | 771/s · 10 ms | 142/s · 7 ms | 769/s · 10 ms | 138/s · 7 ms | 720/s · 11 ms | n/a (rendered in browser) | n/a (rendered in browser) |
 
-No errors (non-2xx or connection failures) in any run.
+No errors (non-2xx or connection failures) in any run. Raw data:
+`results/throughput-*.tsv`.
+
+- Item and person pages without the cache are 4–6 times faster than on
+  6 December (one prepared SQL query returning JSON instead of several
+  queries). A cache hit is 3–4 times faster (ready compressed bytes, no
+  gzip on every hit).
+- **The home page and search without the cache got slower** (home 860 → 607/s,
+  search 760 → 504/s at c=8): these pages now carry the theme layout,
+  sections and plugin slots. With the cache (the default) they are faster
+  than before.
+- 8 clients cannot keep 32 workers busy; at c=1 32 workers are even slower
+  than 4 (not investigated).
+  With 32 clients, item page, 5,000 requests (`results/throughput-c32.tsv`):
+
+| Item page, 32 clients | 4 workers | 32 workers |
+|---|---:|---:|
+| page cache per worker | 8,471/s · 4 ms | 17,300/s · 2 ms |
+| page cache in memcached | 5,956/s · 5 ms | 14,656/s · 2 ms |
+| TURBO_CACHE=0 | 1,203/s · 26 ms | 4,328/s · 7 ms |
+
+### Like a crawler: every item once, empty cache
+
+| | items | clients | requests/s | median | 95th pct. | errors |
+|---|---:|---:|---:|---:|---:|---:|
+| turbo, memcached, 4 workers | all 48,700 | 8 | **721** | 11 ms | 12 ms | 0 |
+| turbo, memcached, 32 workers | all 48,700 | 32 | **1,159** | 27 ms | 33 ms | 0 |
+| turbo, memcached, 4 workers | sample of 2,000, 3 runs | 8 | 704 | 11 ms | 12 ms | 0 |
+| angular SSR, Googlebot UA | sample of 2,000 | 8 | 4.5 | 1,807 ms | 2,960 ms | 4 |
+
+Every Turbo response was a cache miss (`X-Turbo-Cache: miss`). For
+dspace-angular the bot cache does not help a crawler that asks for each page
+once; 4 of 2,000 connections were closed before the end of the response
+(`incomplete chunked read`). Turbo reads all 48,700 items in 68 s (4 workers);
+dspace-angular would need about 3 hours. Raw data: `results/robot.tsv`.
 
 ## Page cache hit: compressed bytes instead of a pickled response (7 December 2026)
 
@@ -139,11 +213,17 @@ ab -n 5000 -c 8 -H 'Accept-Encoding: br, gzip' http://127.0.0.1:8097/entities/pu
   like Angular's "recent submissions", and page-cached), and HTTP connections
   to Solr/REST were dropped after 5 s idle while a new connection to Jetty
   costs 25–50 ms (keep-alive is now 60 s).
-- dspace-turbo-frontend's page cache here is per gunicorn worker (local
-  memory); use Redis or memcached (`TURBO_CACHE_URL`) in production so
-  workers share it.
-- Throughput runs were made while other work ran on the machine (load 7–8 on
-  32 threads); absolute numbers vary by ±10–20 % between runs.
+- dspace-turbo-frontend's page cache in the main rows is per gunicorn worker
+  (local memory, as on 6 December); in production use Redis or memcached
+  (`TURBO_CACHE_URL`) so workers share it — the memcached rows show what that
+  costs (memcached 1.6 in Docker on the same machine, 25–50 % fewer requests/s
+  than local memory at 4 workers and 8 clients).
+- The machine is shared with other work. Each run waited for a 1-minute load
+  below 8 (a quarter of 32 threads) and no other ApacheBench or pytest run;
+  load at the start of the runs was 1.2–6.4 (`results/loads.txt`; 7–8 on
+  6 December). Absolute numbers vary by ±10 % between runs.
+- The 7 December runs used `TURBO_STATYSTYKI=0` (no view events sent to
+  DSpace's statistics).
 - dspace-angular's rate limiter (`ui.rateLimiter`, 500 requests/minute per IP)
   is raised in `compose.yml`; with the default it answers 429 to a benchmark
   run from one address.
@@ -168,11 +248,20 @@ docker exec turbo-bench-backend-1 /dspace/bin/dspace index-discovery -b
 docker exec -i turbo-bench-db-1 psql -v haslo=<password> -U dspace -d dspace < sql/rola_turbo.sql
 #    .env: DSPACE_DB_PORT=54398, DSPACE_SOLR_URL=http://127.0.0.1:8984/solr,
 #          DSPACE_REST_URL=http://127.0.0.1:8085/server, TURBO_PANEL_URL=http://<host>:8098
-uv run --env-file <env> gunicorn turbo_site.wsgi -w 4 -b <host ip>:8097
+TURBO_STATYSTYKI=0 uv run --env-file <env> gunicorn turbo_site.wsgi -w 4 -b <host ip>:8097
+#    variants: -w 32; TURBO_CACHE=0; TURBO_CACHE_URL=memcached://127.0.0.1:11211
 # 4. measure
 uv run --with playwright python bench/browser.py --turbo http://<host>:8097 \
     --angular http://<host>:8098 --pages bench/pages.json --out bench/results/browser.json
-bench/throughput.sh http://<host>:8097 turbo /items/<uuid> > bench/results/throughput-turbo.tsv
+N=5000 bench/throughput.sh http://<host>:8097 turbo /items/<uuid> > bench/results/throughput-turbo.tsv
+UA=Googlebot/2.1 bench/throughput.sh http://<host>:8098 angular-ssr-botcache /items/<uuid> > bench/results/throughput-angular-botcache.tsv
+# 5. like a crawler: items.txt = one canonical item path per line (for every
+#    uuid in turbo.widocznosc.stany_rekordow() that is PUBLICZNY:
+#    turbo.rekord.wczytaj_rekord(uuid).sciezka), then every item once with an
+#    empty cache (--oproznij flushes memcached)
+uv run --with httpx python bench/robot.py http://<host>:8097 --adresy items.txt \
+    --wspolbieznosc 8 --przebiegi 1 --oproznij "<flush command>" \
+    --etykieta turbo --wyniki bench/results/robot.tsv
 ```
 
 The Angular UI must be opened under the address in `BENCH_PUBLIC_URL`

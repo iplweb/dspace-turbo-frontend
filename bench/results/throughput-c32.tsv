@@ -1,0 +1,7 @@
+variant	path	concurrency	req_per_s	p50_ms	p95_ms	errors
+w4	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	8471.40	4	4	0
+nocache-w4	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	1202.68	26	28	0
+nocache-w32	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	4327.71	7	9	0
+w32	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	17299.96	2	2	0
+memcached-w4	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	5956.37	5	6	0
+memcached-w32	/items/c319e900-e1b2-6f0a-cab8-efae74727fb1	32	14655.97	2	3	0

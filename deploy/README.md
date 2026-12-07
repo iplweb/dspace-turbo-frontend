@@ -105,6 +105,69 @@ TURBO_MOTYW=/opt/turbo/motyw
 TURBO_WTYCZKI=cytowania,/opt/turbo/wtyczki
 ```
 
+
+### Rust engine in front of gunicorn (optional)
+
+`silnik-rust/` (see its README) is a small HTTP server that answers page-cache
+hits of item pages and database-backed Signposting itself and passes
+everything else — every miss included — to gunicorn unchanged. It needs a
+shared page cache (`TURBO_CACHE_URL` with Redis or a single memcached; with
+the in-process cache it serves only Signposting itself). Files: `systemd/turbo-silnik.service`,
+`wdroz-silnik.sh`.
+
+1. **Binary.** `deploy/wdroz-silnik.sh <host>` builds it locally
+   (`cargo build --release`), checks that the host's glibc is new enough
+   (the binary needs glibc ≥ 2.34; otherwise build for
+   `x86_64-unknown-linux-musl`), installs it as
+   `/opt/turbo/silnik/turbo-silnik` (the previous one stays as
+   `turbo-silnik.prev`), restarts `turbo-silnik` and checks
+   `/__turbo__/zdrowie` through it. No Rust toolchain on the server.
+
+2. **Service** (first time, as root):
+
+   ```bash
+   cp /opt/turbo/app/deploy/systemd/turbo-silnik.service /etc/systemd/system/
+   systemctl daemon-reload && systemctl enable --now turbo-silnik
+   curl -s http://127.0.0.1:8350/__turbo__/zdrowie
+   ```
+
+   It reads the database, REST and cache settings from the same
+   `/etc/turbo/turbo.env`; its own variables are set in the unit:
+   `TURBO_SILNIK_ADRES` (listen address, `127.0.0.1:8350`),
+   `TURBO_SILNIK_PYTHON` (gunicorn, `http://127.0.0.1:8100`),
+   `TURBO_SILNIK_UFAJ_XFF=1` (nginx overwrites `X-Forwarded-For` with the
+   client address, so the engine may trust it and passes it on),
+   `TURBO_SILNIK_POLACZENIA` (its database pool, 4 is plenty: its queries take
+   ~0.2 ms), optionally `TURBO_SILNIK_KONTEKST_CO` (how often it fetches the
+   cache-key recipe from gunicorn, 5 s) and `TURBO_SILNIK_LOG=debug` (logs why
+   a request went to Python). It runs as a `DynamicUser` with no files of its
+   own and `MemoryMax=256M` (RSS is ~15–20 MB). Gunicorn stays as it is; for
+   view statistics behind the engine set `TURBO_UFAJ_X_FORWARDED_FOR=1` in
+   `turbo.env`, as behind nginx.
+
+3. **nginx**: point the pages at the engine, keep the rest as it was:
+
+   ```nginx
+   upstream silnik { server 127.0.0.1:8350; keepalive 16; }
+   # the recipe is for the engine only (it asks gunicorn directly)
+   location = /__turbo__/silnik/przepis { return 404; }
+   location / {
+       proxy_pass http://silnik;   # was: http://turbo
+       ...                         # headers as before (X-Forwarded-For $remote_addr)
+   }
+   ```
+
+   `/static/` and `/__turbo__/` may keep going straight to gunicorn. Then
+   `nginx -t && systemctl reload nginx`. Rolling back = `proxy_pass` back to
+   gunicorn and `systemctl disable --now turbo-silnik`; Turbo itself does not
+   change.
+
+   A hit served by the engine carries `X-Turbo-Cache: hit` exactly like one
+   served by Python; whether the engine or Python answered shows only in
+   `TURBO_SILNIK_LOG=debug`. Responses are the same as Python's except that a
+   304 has no `Content-Length: 0` and there is no `Server: gunicorn`
+   (`silnik-rust/README.md`, "Znane różnice").
+
 ## Docker Compose, standalone stack
 
 `compose/compose.yml`: Turbo built from this repository and a Redis for the page

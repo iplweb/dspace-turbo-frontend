@@ -163,6 +163,50 @@ def odpowiedz_z_wpisu(dane, request, etag, kodowanie, tresc=None):
     return odpowiedz
 
 
+# Przepis klucza: nazwy części w kolejności, w jakiej wchodzą do skrótu.
+# Silnik przed Pythonem (silnik-rust/README.md) dostaje go z
+# /__turbo__/silnik/kontekst i liczy klucz sam; nieznana nazwa = silnik
+# oddaje stronę Pythonowi. Zmiana tu wymaga zmiany w silniku.
+PRZEPIS_KLUCZA = (
+    # Ten sam adres bywa obsłużony różnymi widokami (rekord w HTML i w formacie
+    # wtyczki po nagłówku Accept).
+    "widok",
+    "adres",
+    "jezyk",
+    "hx",
+    "wersja_wygladu",
+    "czcionki",
+    # Kolory i czcionki z panelu (dspace.cms.theme), tryb jasny/ciemny
+    # i zestaw wybrany przez odwiedzającego.
+    "wyglad",
+    # Komunikat systemowy z panelu (turbo/alert.py).
+    "komunikat",
+    # Embargo mija o północy (strefa jak w widocznosc.DZIS), bez zmiany w bazie.
+    "data",
+    "odcisk",
+)
+
+
+def nazwa_widoku(widok):
+    return f"{widok.__module__}.{widok.__qualname__}"
+
+
+def czesci_klucza(request, widok, stan):
+    """Części klucza strony według ``PRZEPIS_KLUCZA``."""
+    return {
+        "widok": nazwa_widoku(widok),
+        "adres": request.get_full_path(),
+        "jezyk": request.LANGUAGE_CODE,
+        "hx": request.headers.get("HX-Request", ""),
+        "wersja_wygladu": settings.TURBO_WERSJA_WYGLADU,
+        "czcionki": str(settings.TURBO_APPEARANCE_FONTS),
+        "wyglad": wyglad.klucz_cache(request),
+        "komunikat": alert.klucz_cache(),
+        "data": timezone.localdate().isoformat(),
+        "odcisk": stan,
+    }
+
+
 def cache_strony(odcisk, *, ttl, max_age=60):
     def dekorator(widok):
         @functools.wraps(widok)
@@ -172,27 +216,8 @@ def cache_strony(odcisk, *, ttl, max_age=60):
             stan = odcisk(request, *args, **kwargs)
             if stan is None:
                 return widok(request, *args, **kwargs)
-            surowy = "|".join(
-                (
-                    # Ten sam adres bywa obsłużony różnymi widokami (rekord
-                    # w HTML i w formacie wtyczki po nagłówku Accept).
-                    f"{widok.__module__}.{widok.__qualname__}",
-                    request.get_full_path(),
-                    request.LANGUAGE_CODE,
-                    request.headers.get("HX-Request", ""),
-                    settings.TURBO_WERSJA_WYGLADU,
-                    str(settings.TURBO_APPEARANCE_FONTS),
-                    # Kolory i czcionki z panelu (dspace.cms.theme), tryb
-                    # jasny/ciemny i zestaw wybrany przez odwiedzającego.
-                    wyglad.klucz_cache(request),
-                    # Komunikat systemowy z panelu (turbo/alert.py).
-                    alert.klucz_cache(),
-                    # Embargo mija o północy (strefa jak w widocznosc.DZIS),
-                    # bez zmiany w bazie.
-                    timezone.localdate().isoformat(),
-                    stan,
-                )
-            )
+            czesci = czesci_klucza(request, widok, stan)
+            surowy = "|".join(czesci[nazwa] for nazwa in PRZEPIS_KLUCZA)
             skrot = hashlib.blake2b(surowy.encode(), digest_size=16).hexdigest()
             klucz = f"turbo:strona:{skrot}"
             etag = f'"{skrot}"'
