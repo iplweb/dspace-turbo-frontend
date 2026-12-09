@@ -28,7 +28,7 @@ korzysta dodatkowo z (Go je pomija):
 """
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.utils import translation
 
 from turbo import alert, cache, signposting, wtyczki
@@ -142,4 +142,9 @@ def przepis():
 
 
 def widok_przepisu(request):
+    # Tylko dla silnika, który pyta gunicorna wprost. Żądanie przez proxy (silnik,
+    # nginx, Caddy: wszystkie dopisują X-Forwarded-For) przyszło spoza serwera:
+    # 404, jak w deploy/nginx/turbo.conf. Przepis zawiera SQL, hosty i ustawienia.
+    if "HTTP_X_FORWARDED_FOR" in request.META:
+        raise Http404
     return JsonResponse(przepis())

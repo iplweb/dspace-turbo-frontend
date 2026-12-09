@@ -88,6 +88,11 @@ async fn obsluz(
     req: Request<Incoming>,
 ) -> Result<Response<Tresc>, Infallible> {
     let sciezka = req.uri().path().to_string();
+    if wewnetrzna(&sciezka) {
+        // /__turbo__/silnik/* (przepis klucza: SQL, hosty, ustawienia) jest tylko dla
+        // silnika, który pyta gunicorna wprost; z zewnątrz 404, jak w deploy/nginx.
+        return Ok(naglowki::pusta(404));
+    }
     // Kolejność jak w turbo_site/urls.py: strony rekordów, potem Signposting.
     if let Some(trasa) = strona::trasa(&sciezka) {
         if let Some(odp) = strona::obsluz(&stan, klient, &req, &trasa).await {
@@ -99,6 +104,54 @@ async fn obsluz(
         }
     }
     Ok(stan.proxy.przekaz(req, klient, &stan.konf).await)
+}
+
+/// Czy ścieżka prowadzi do wewnętrznych adresów silnika (`/__turbo__/silnik/…`),
+/// także zapisana inaczej: `%XX` (Django dekoduje ścieżkę przed dopasowaniem),
+/// podwójne ukośniki.
+fn wewnetrzna(sciezka: &str) -> bool {
+    let bajty = sciezka.as_bytes();
+    let mut zdekodowana = Vec::with_capacity(bajty.len());
+    let mut i = 0;
+    while i < bajty.len() {
+        let hex = |b: u8| (b as char).to_digit(16);
+        if bajty[i] == b'%'
+            && i + 2 < bajty.len()
+            && let (Some(h), Some(l)) = (hex(bajty[i + 1]), hex(bajty[i + 2]))
+        {
+            zdekodowana.push((h * 16 + l) as u8);
+            i += 3;
+            continue;
+        }
+        if bajty[i] == b'/' && zdekodowana.last() == Some(&b'/') {
+            i += 1;
+            continue;
+        }
+        zdekodowana.push(bajty[i]);
+        i += 1;
+    }
+    let s = String::from_utf8_lossy(&zdekodowana).to_ascii_lowercase();
+    s == "/__turbo__/silnik" || s.starts_with("/__turbo__/silnik/")
+}
+
+#[cfg(test)]
+mod testy {
+    use super::wewnetrzna;
+
+    #[test]
+    fn adresy_wewnetrzne_silnika() {
+        assert!(wewnetrzna("/__turbo__/silnik/przepis"));
+        assert!(wewnetrzna("/__turbo__/silnik/przepis/"));
+        assert!(wewnetrzna("//__turbo__//silnik/przepis"));
+        assert!(wewnetrzna("/__turbo__/silnik/%70rzepis"));
+        assert!(wewnetrzna("/%5F%5Fturbo%5F%5F/silnik/przepis"));
+        assert!(wewnetrzna("/__turbo__/silnik"));
+        assert!(!wewnetrzna("/__turbo__/podpowiedzi"));
+        assert!(!wewnetrzna("/items/abc"));
+        assert!(!wewnetrzna("/__turbo__/silniki"));
+        assert!(!wewnetrzna("/%"));
+        assert!(!wewnetrzna("/%4"));
+    }
 }
 
 #[tokio::main]

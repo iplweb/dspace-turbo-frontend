@@ -49,6 +49,9 @@ szablonów (`TURBO_WERSJA_WYGLADU`), wersja wyglądu po walidacji motywu
 z panelu, wersja komunikatu po `nh3.clean`, ustawienia. Python podaje je
 w `GET /__turbo__/silnik/przepis` (`turbo/silnik.py`, JSON bez sekretów),
 silnik pobiera go co 5 s w tle (`TURBO_SILNIK_KONTEKST_CO`).
+Z zewnątrz ten adres jest niedostępny: silnik odpowiada 404 na każde
+`/__turbo__/silnik/*` (także zapisane przez `%XX` albo z podwójnymi
+ukośnikami), a Python na żądanie z `X-Forwarded-For`, czyli przez proxy.
 
 - **Wspólny z silnik-go**: pola `wersja` (kontraktu), `cache`,
   `widok_rekordu`, `wersja_wygladu`, `fonty`, `jezyki` (`[kod, LANGUAGE_CODE]`),
