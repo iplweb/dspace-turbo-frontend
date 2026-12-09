@@ -1,5 +1,11 @@
 # dspace-turbo-frontend
 
+> **Archived (9 December 2026).** This was a comparative speed experiment, not
+> a product, and it is no longer developed. The maintained fast frontend for
+> DSpace is [dspace-plain-frontend](https://github.com/iplweb/dspace-plain-frontend),
+> the default web interface of [dspace-iplweb](https://github.com/iplweb/dspace-iplweb)
+> since 0.3.0. It talks to DSpace only through the REST API.
+
 A fast, simple, read-only frontend for **DSpace 10**, rendered entirely on the
 server (Django plus a little HTMX). It reads DSpace's PostgreSQL database and
 Solr directly. It serves the public part of a repository: item and entity
